@@ -5,6 +5,16 @@ Ders: Web Programlama · Final projesi
 
 Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalışandan uygun saate randevu alır. Çalışanlar yalnızca kendi takvimini görür ve başlamış randevularını tamamlar. Yönetici hizmetleri, çalışan yetkinliklerini, çalışma saatlerini ve kapalı saatleri yönetir. Tüm kalıcı kayıtlar aynı ilişkisel veritabanında tutulur.
 
+| Ana sayfa | Randevu al (müşteri) |
+|---|---|
+| ![Ana sayfa: başlık, fotoğraf ve günün boş saatlerini gösteren tarak](docs/ekranlar/ana-sayfa.jpg) | ![Randevu ekranı: çalışan seçimi, ay takvimi, saat dişleri ve randevu özeti](docs/ekranlar/randevu-al.jpg) |
+
+| Takvimim (çalışan) | Salon yönetimi (yönetici) |
+|---|---|
+| ![Çalışanın haftalık takvimi: gün taraklarının yanında randevular ve kapalı saatler](docs/ekranlar/calisan-takvimi.jpg) | ![Yönetim ekranı: çalışan listesi ve seçilen çalışanın verdiği hizmetler](docs/ekranlar/salon-yonetimi.jpg) |
+
+![Telefonda ana sayfa, randevu ekranı ve randevularım; menü ekranın altında](docs/ekranlar/telefon.jpg)
+
 ---
 
 ## 1. Grup üyeleri ve görev paylaşımı
@@ -84,15 +94,27 @@ Müşteri, çalışan ve yönetici ekranları aynı veritabanını kullanır; bi
 
 ## 3. Çalıştırma adımları
 
-Gereksinim: .NET 9 SDK; ilk derlemede NuGet paketleri indirildiği için internet bağlantısı gerekir. İsteğe bağlı: Visual Studio 2022 (17.12 veya üstü) ya da VS Code ve C# Dev Kit.
+Gereksinim: [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0); ilk derlemede NuGet paketleri indirildiği için internet bağlantısı gerekir. İsteğe bağlı: Visual Studio 2022 (17.12 veya üstü) ya da VS Code ve C# Dev Kit.
 
-Depo kök klasöründe (`KuaforRandevu.sln` ile aynı yerde):
+Kod GitHub'dan alınacaksa (git yoksa depo sayfasında **Code → Download ZIP** da olur):
+
+```powershell
+git clone https://github.com/omerabali/blazor.git
+```
+
+```powershell
+cd blazor
+```
+
+Kök klasörde (`KuaforRandevu.sln` ile aynı yerde):
 
 ```powershell
 dotnet run --project KuaforRandevu
 ```
 
 Tarayıcıda `http://localhost:5124` açılır. Visual Studio'da `KuaforRandevu.sln` açılıp `KuaforRandevu` projesi `http` profiliyle başlatılabilir.
+
+Giriş için 4. bölümdeki deneme hesapları, adım adım denemek için 5. bölümdeki senaryolar kullanılabilir. Kimin hangi dosyalardan sorumlu olduğu 1. bölümdedir.
 
 Veritabanını silip örnek verilerle baştan kurmak için (deneme kayıtları silinir):
 
@@ -255,7 +277,7 @@ KuaforRandevu/
   Models/         Ekran ve form modelleri (CustomerInfo, AppointmentSelection, BookingRequest …)
   Services/       İş kuralları ve veri erişimi
 KuaforRandevu.Tests/  xUnit testleri
-docs/                 Veritabanı ilişki diyagramı
+docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 ```
 
 | İstenen sayfa | Rol | Açıklama |
@@ -334,7 +356,7 @@ docs/                 Veritabanı ilişki diyagramı
 
 ## 12. Teslim paketi
 
-ZIP içinde kaynak kod, çözüm ve proje dosyaları, migration'lar, örnek veri dosyaları (`Data/Seed/*.json`), ilişki diyagramı ve bu doküman bulunur. Veritabanı ilk çalıştırmada kendiliğinden kurulduğu için `App_Data` eklenmez; derleme çıktıları (`bin`, `obj`) ve `.vs` de eklenmez. Depo kök klasöründe şu komut temiz bir paket oluşturur (Windows 10 ve üstündeki `tar` ile):
+ZIP içinde kaynak kod, çözüm ve proje dosyaları, migration'lar, örnek veri dosyaları (`Data/Seed/*.json`), ilişki diyagramı, ekran görüntüleri ve bu doküman bulunur. Veritabanı ilk çalıştırmada kendiliğinden kurulduğu için `App_Data` eklenmez; derleme çıktıları (`bin`, `obj`) ve `.vs` de eklenmez. Depo kök klasöründe şu komut temiz bir paket oluşturur (Windows 10 ve üstündeki `tar` ile):
 
 ```powershell
 tar -a -c -f KuaforRandevu-teslim.zip --exclude=bin --exclude=obj --exclude=.vs --exclude=App_Data --exclude=TestResults .config .gitignore README.md docs KuaforRandevu.sln KuaforRandevu KuaforRandevu.Tests
