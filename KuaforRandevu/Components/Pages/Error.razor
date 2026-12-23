@@ -1,0 +1,26 @@
+@page "/Error"
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Diagnostics
+
+<PageTitle>Hata</PageTitle>
+
+<div class="page">
+    <header class="page-head">
+        <h1>İsteğiniz işlenirken bir hata oluştu.</h1>
+        @if (!string.IsNullOrEmpty(RequestId))
+        {
+            <p>İstek kimliği: <code>@RequestId</code></p>
+        }
+        <a class="btn" href="">Ana sayfaya dön</a>
+    </header>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

@@ -1,0 +1,61 @@
+@* Günün tarağı: her diş bir yarım saattir, boyu o saatte boş olan çalışan sayısını gösterir. *@
+<div class="salon-day">
+    <div class="spine">
+        <div class="caption">
+            <p><strong>@Heading</strong> <span class="how">Diş ne kadar uzunsa o saatte o kadar çok çalışan boş.</span></p>
+            <p>@(NowIndex >= 0 ? "Şu an" : "Açılışta") <strong>@Counts[Math.Max(NowIndex, 0)] çalışan</strong> boş</p>
+        </div>
+        <div class="hours" aria-hidden="true">
+            @for (var index = 0; index < Counts.Count; index += 2)
+            {
+                <span>@SalonFormat.Clock(TimeAt(index))</span>
+            }
+        </div>
+    </div>
+    <div class="teeth" role="img" aria-label="@Summary">
+        <i class="end"></i>
+        <div class="row">
+            @for (var index = 0; index < Counts.Count; index++)
+            {
+                <span class="tooth @StateClass(index)" style="--h:@(Counts[index] * 100 / Longest);--i:@index">@Counts[index]</span>
+            }
+        </div>
+        <i class="end"></i>
+    </div>
+</div>
+
+@code {
+    /// <summary>Taraktaki gün: bugün, salon kapandıysa yarın.</summary>
+    [Parameter, EditorRequired] public DateOnly Date { get; set; }
+
+    /// <summary>09:00'dan başlayan her yarım saat için boş çalışan sayısı.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<int> Counts { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateTime Now { get; set; }
+
+    private bool IsToday => Date == DateOnly.FromDateTime(Now);
+
+    private int Longest => Math.Max(1, Counts.Max());
+
+    /// <summary>İçinde bulunulan yarım saatin dişi. Salon açılmadıysa veya gün yarınsa -1.</summary>
+    private int NowIndex
+    {
+        get
+        {
+            var minutes = (Now.TimeOfDay - AvailabilityService.Opens.ToTimeSpan()).TotalMinutes;
+            var index = (int)Math.Floor(minutes / AvailabilityService.StepMinutes);
+            return IsToday && index >= 0 && index < Counts.Count ? index : -1;
+        }
+    }
+
+    private string Heading => $"{(IsToday ? "Bugün" : "Yarın")}, {SalonFormat.DateAndDay(Date)}.";
+
+    private string Summary => "Saat saat boş çalışan sayısı. " + string.Join(", ",
+        Enumerable.Range(0, Counts.Count).Where(index => index % 2 == 0)
+            .Select(index => $"{SalonFormat.Clock(TimeAt(index))}: {Counts[index]}")) + ".";
+
+    private string StateClass(int index) =>
+        index == NowIndex ? "is-now" : index < NowIndex ? "is-past" : Counts[index] == 0 ? "is-none" : "is-open";
+
+    private static TimeOnly TimeAt(int index) => AvailabilityService.Opens.AddMinutes(index * AvailabilityService.StepMinutes);
+}

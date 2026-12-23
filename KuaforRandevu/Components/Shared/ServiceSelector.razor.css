@@ -1,0 +1,149 @@
+.groups {
+    display: grid;
+    gap: 56px;
+}
+
+.group {
+    display: grid;
+    gap: 10px;
+}
+
+.group h2 {
+    font-size: 2.82rem;
+    scroll-margin-top: 5.5rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+    gap: 0 56px;
+}
+
+.photo,
+.body {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.photo {
+    position: relative;
+    flex: none;
+    padding: 0;
+    border-radius: 6px;
+}
+
+.photo .price-photo {
+    display: block;
+}
+
+.letters {
+    display: grid !important;
+    place-items: center;
+    font-stretch: var(--narrow);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.zoom {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--paper);
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.photo:hover .zoom {
+    background: var(--ink);
+    stroke: #fff;
+}
+
+.body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 0;
+    border-radius: 6px;
+}
+
+.flag {
+    display: grid;
+    place-items: center;
+    min-width: 96px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    font-size: 0.9rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.body:hover .flag {
+    border-color: var(--ink);
+    background: var(--closed);
+}
+
+.is-selected {
+    --duration-text: var(--ink);
+    --duration-teeth: var(--ink);
+    border-color: transparent;
+    border-radius: 10px;
+    background: var(--lemon);
+}
+
+.is-selected .price-text,
+.is-selected .price-tag {
+    color: var(--ink);
+}
+
+.is-selected .flag,
+.is-selected .body:hover .flag {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .groups {
+        gap: var(--space-32);
+    }
+
+    .group h2 {
+        font-size: 2rem;
+    }
+
+    .price-row {
+        display: flex;
+        gap: 12px;
+    }
+
+    .body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        min-height: 56px;
+    }
+
+    .price-cost {
+        grid-area: 2 / 1;
+    }
+
+    .flag {
+        grid-area: 1 / 2 / 3 / 3;
+        min-width: 84px;
+        padding-inline: 10px;
+    }
+}

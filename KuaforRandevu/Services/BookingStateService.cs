@@ -1,0 +1,163 @@
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+
+namespace KuaforRandevu.Services;
+
+/// <summary>
+/// Müşterinin henüz onaylanmamış seçimleri (hizmetler, çalışan, gün, saat). Kalıcı bir iş kaydı değildir:
+/// devre (circuit) boyunca scoped serviste, sayfa yenilenince veya oturum açma yönlendirmesinde kaybolmaması için
+/// de tarayıcının sessionStorage alanında şifreli olarak tutulur.
+/// </summary>
+public sealed class BookingStateService(ProtectedSessionStorage storage, SalonClock clock, ILogger<BookingStateService> logger)
+{
+    private const string StorageKey = "kuafor.taslak";
+    private readonly List<int> _serviceIds = [];
+    private Task? _restore;
+    private bool _touched;
+
+    public IReadOnlyList<int> SelectedServiceIds => _serviceIds;
+    public int? EmployeeId { get; private set; }
+    public DateOnly? Date { get; private set; }
+    public TimeOnly? StartTime { get; private set; }
+    public string? LastCreatedCode { get; private set; }
+    public bool IsRestored { get; private set; }
+
+    public event Action? Changed;
+
+    /// <summary>Kaydedilmiş taslağı bir kez okur. Yalnızca etkileşimli işlemeden sonra (OnAfterRender) çağrılmalıdır.</summary>
+    public Task RestoreAsync() => _restore ??= RestoreCoreAsync();
+
+    private async Task RestoreCoreAsync()
+    {
+        try
+        {
+            var stored = await storage.GetAsync<BookingDraft>(StorageKey);
+            if (!_touched && stored.Success && stored.Value is { } draft)
+                Apply(draft);
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Randevu taslağı okunamadı; boş taslakla devam ediliyor.");
+        }
+        finally
+        {
+            IsRestored = true;
+            Changed?.Invoke();
+        }
+    }
+
+    public void ToggleService(int serviceId)
+    {
+        if (!_serviceIds.Remove(serviceId))
+            _serviceIds.Add(serviceId);
+
+        EmployeeId = null;
+        StartTime = null;
+        Commit();
+    }
+
+    public void SetEmployee(int employeeId)
+    {
+        if (EmployeeId == employeeId)
+            return;
+
+        EmployeeId = employeeId;
+        StartTime = null;
+        Commit();
+    }
+
+    public void SetDate(DateOnly date)
+    {
+        if (Date == date)
+            return;
+
+        Date = date;
+        StartTime = null;
+        Commit();
+    }
+
+    public void SetStartTime(TimeOnly? startTime)
+    {
+        if (StartTime == startTime)
+            return;
+
+        StartTime = startTime;
+        Commit();
+    }
+
+    /// <summary>Artık sunulmayan hizmetleri seçimden çıkarır. Değişiklik olduysa true döner.</summary>
+    public bool RetainServices(IReadOnlyCollection<int> availableIds)
+    {
+        var removed = _serviceIds.RemoveAll(id => !availableIds.Contains(id));
+        if (removed == 0)
+            return false;
+
+        EmployeeId = null;
+        StartTime = null;
+        Commit();
+        return true;
+    }
+
+    public void ClearEmployeeIfMissing(IEnumerable<int> eligibleIds)
+    {
+        if (EmployeeId is not { } employeeId || eligibleIds.Contains(employeeId))
+            return;
+
+        EmployeeId = null;
+        StartTime = null;
+        Commit();
+    }
+
+    /// <summary>Randevu kaydedildikten sonra taslağı temizler ve oluşan kodu bir sonraki sayfa için saklar.</summary>
+    public void CompleteBooking(string code)
+    {
+        _serviceIds.Clear();
+        EmployeeId = null;
+        Date = null;
+        StartTime = null;
+        LastCreatedCode = code;
+        Commit();
+    }
+
+    public string? TakeCreatedCode()
+    {
+        var code = LastCreatedCode;
+        LastCreatedCode = null;
+        return code;
+    }
+
+    private void Apply(BookingDraft draft)
+    {
+        _serviceIds.Clear();
+        _serviceIds.AddRange(draft.ServiceIds.Distinct());
+        EmployeeId = draft.EmployeeId;
+        Date = draft.Date;
+        StartTime = draft.StartTime;
+
+        if (Date is { } date && date < clock.Today)
+        {
+            Date = null;
+            StartTime = null;
+        }
+    }
+
+    private void Commit()
+    {
+        _touched = true;
+        Changed?.Invoke();
+        _ = SaveAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            await storage.SetAsync(StorageKey, new BookingDraft([.. _serviceIds], EmployeeId, Date, StartTime));
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Randevu taslağı kaydedilemedi.");
+        }
+    }
+
+    public sealed record BookingDraft(List<int> ServiceIds, int? EmployeeId, DateOnly? Date, TimeOnly? StartTime);
+}

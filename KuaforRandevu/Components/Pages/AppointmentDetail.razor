@@ -1,0 +1,97 @@
+@page "/my-appointments/{Code}"
+@attribute [Authorize(Roles = Roles.Customer)]
+@inject CustomerAppointmentService Appointments
+@inject SalonClock Clock
+
+<PageTitle>Randevu @NormalizedCode</PageTitle>
+
+@if (_access is null)
+{
+    <div class="page"><p class="status" role="status">Kayıt yükleniyor…</p></div>
+}
+else if (_access.Status == AccessStatus.Forbidden)
+{
+    <AccessDeniedNotice Title="Bu randevu size ait değil."
+                        Message="@($"{NormalizedCode} kodlu kayıt başka bir müşteriye ait. Sunucu bu kaydı göstermedi ve deneme kayda alındı.")"
+                        BackHref="my-appointments"
+                        BackText="Randevularıma dön" />
+}
+else if (_access.Status == AccessStatus.NotFound || _access.Value is null)
+{
+    <div class="page">
+        <header class="page-head">
+            <h1>Kayıt bulunamadı</h1>
+            <p>@NormalizedCode kodlu bir randevu yok. Kodu kontrol edin.</p>
+            <a class="btn" href="my-appointments">Randevularıma dön</a>
+        </header>
+    </div>
+}
+else
+{
+    var now = Clock.Now;
+    var item = _access.Value;
+    <div class="page">
+        <p class="back"><a href="my-appointments">← Randevularım</a></p>
+        <AppointmentRecord Appointment="item" Now="now">
+            @if (CustomerAppointmentService.CanCancel(item, now))
+            {
+                @if (_confirm)
+                {
+                    <button class="btn danger" type="button" disabled="@_working" @onclick="CancelAsync">@(_working ? "İptal ediliyor…" : "İptali onayla")</button>
+                    <button class="btn ghost" type="button" disabled="@_working" @onclick="() => _confirm = false">Vazgeç</button>
+                }
+                else
+                {
+                    <button class="btn ghost" type="button" @onclick="() => _confirm = true">Randevuyu iptal et</button>
+                }
+            }
+            else if (item.IsActive)
+            {
+                <p class="note">Başlamış veya geçmiş randevular iptal edilemez.</p>
+            }
+            <div role="status">
+                @if (_feedback is not null)
+                {
+                    <p class="feedback">@_feedback</p>
+                }
+            </div>
+        </AppointmentRecord>
+    </div>
+}
+
+@code {
+    private Access<AppointmentView>? _access;
+    private bool _confirm;
+    private bool _working;
+    private string? _feedback;
+
+    [Parameter] public string Code { get; set; } = "";
+
+    private string NormalizedCode => AppointmentCodes.Normalize(Code);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _access = await Appointments.GetMineAsync(Code);
+        _confirm = false;
+        _feedback = null;
+    }
+
+    private async Task CancelAsync()
+    {
+        if (_working)
+            return;
+
+        _working = true;
+        try
+        {
+            var result = await Appointments.CancelAsync(Code);
+            _feedback = result.Message;
+            _access = await Appointments.GetMineAsync(Code);
+            _confirm = false;
+        }
+        finally
+        {
+            _working = false;
+        }
+    }
+}

@@ -1,0 +1,73 @@
+@inherits LayoutComponentBase
+@inject SalonContentService Content
+
+<div class="shell">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="" aria-label="Atölye ana sayfa">
+                <CombMark />
+                <strong>Atölye</strong>
+            </a>
+            <NavMenu />
+        </div>
+    </header>
+    <main class="canvas">
+        <ErrorBoundary @ref="_errorBoundary">
+            <ChildContent>
+                @Body
+            </ChildContent>
+            <ErrorContent>
+                <div class="page">
+                    <div class="banner" role="alert">
+                        <p>Bu sayfa beklenmeyen bir hatayla karşılaştı. Kayıtlarınız değişmedi.</p>
+                        <button class="btn ghost" type="button" @onclick="Recover">Tekrar dene</button>
+                    </div>
+                </div>
+            </ErrorContent>
+        </ErrorBoundary>
+    </main>
+    <footer class="foot">
+        <div class="foot-inner">
+            <div class="foot-brand">
+                <p class="foot-mark">Atölye</p>
+                <p>@Blurb</p>
+                <a class="btn lemon" href="services">Hizmet seç</a>
+            </div>
+            <div>
+                <p class="foot-label">Saat</p>
+                <p>@Hours</p>
+            </div>
+            <div>
+                <p class="foot-label">Telefon</p>
+                <a href="@Tel">@Phone</a>
+            </div>
+            <div>
+                <p class="foot-label">Sayfalar</p>
+                <a href="services">Hizmetler</a>
+                <a href="ekip">Ekip</a>
+                <a href="salon">Salon</a>
+                <a href="my-appointments">Randevularım</a>
+            </div>
+        </div>
+        <p class="foot-copy">© @DateTime.Now.Year Atölye · Kırklareli</p>
+    </footer>
+</div>
+
+@code {
+    private SalonProfile _salon = new();
+    private ErrorBoundary? _errorBoundary;
+
+    private string Blurb => string.IsNullOrWhiteSpace(_salon.Tagline)
+        ? "Kırklareli'nde saç, sakal ve bakım."
+        : _salon.Tagline;
+
+    private string Hours => string.IsNullOrWhiteSpace(_salon.Hours) ? "Her gün 09:00 – 19:00" : _salon.Hours;
+    private string Phone => string.IsNullOrWhiteSpace(_salon.Phone) ? "0288 214 45 90" : _salon.Phone;
+    private string Tel => "tel:" + new string(Phone.Where(char.IsDigit).ToArray());
+
+    protected override async Task OnInitializedAsync() => _salon = await Content.GetSalonAsync();
+
+    protected override void OnParametersSet() => _errorBoundary?.Recover();
+
+    private void Recover() => _errorBoundary?.Recover();
+}

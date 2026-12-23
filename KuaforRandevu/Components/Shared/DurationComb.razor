@@ -1,0 +1,14 @@
+@* Hizmet süresi: yazının yanında her yarım saat için bir diş. *@
+<span class="duration">
+    <span class="teeth" aria-hidden="true">
+        @for (var minute = 0; minute < Minutes; minute += AvailabilityService.StepMinutes)
+        {
+            <i class="@(Minutes - minute < AvailabilityService.StepMinutes ? "is-half" : null)"></i>
+        }
+    </span>
+    @SalonFormat.Duration(Minutes)
+</span>
+
+@code {
+    [Parameter, EditorRequired] public int Minutes { get; set; }
+}

@@ -1,0 +1,28 @@
+<span class="badge @Style">@Label</span>
+
+@code {
+    [Parameter, EditorRequired] public AppointmentView Appointment { get; set; } = default!;
+    [Parameter] public DateTime Now { get; set; }
+
+    private (string Label, string Style) Status => Describe(Appointment, Now);
+    private string Label => Status.Label;
+    private string Style => Status.Style;
+
+    public static (string Label, string Style) Describe(AppointmentView item, DateTime now)
+    {
+        if (item.IsCancelled)
+            return ("İptal edildi", "is-cancelled");
+        if (item.IsCompleted)
+            return ("Tamamlandı", "is-completed");
+        if (item.EndAt <= now)
+            return ("Tamamlanmayı bekliyor", "is-past");
+        if (item.StartAt <= now)
+            return ("Sürüyor", "is-current");
+
+        var daysUntil = (item.StartAt.Date - now.Date).Days;
+        if (daysUntil == 0)
+            return ("Bugün", "is-today");
+        var label = daysUntil == 1 ? "Yarın" : $"{daysUntil} gün sonra";
+        return (label, daysUntil <= 7 ? "is-upcoming" : "is-later");
+    }
+}

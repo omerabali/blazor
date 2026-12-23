@@ -1,0 +1,99 @@
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.tabs {
+    display: flex;
+    gap: 28px;
+}
+
+.nav ::deep .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 3px 0 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--steel);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nav ::deep .link:hover {
+    color: var(--ink);
+}
+
+.nav ::deep .link.active {
+    border-bottom-color: var(--blue);
+    color: var(--ink);
+    font-weight: 650;
+}
+
+.nav ::deep .icon {
+    display: none;
+}
+
+/* Telefonda sayfa bağlantıları ekranın altına iner; giriş ve çıkış üstte kalır. */
+@media (max-width: 860px) {
+    .tabs {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 5;
+        gap: 0;
+        height: var(--tab-bar);
+        border-top: 1px solid var(--line);
+        background: var(--paper);
+    }
+
+    .tabs ::deep .link {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        padding: 0 2px;
+        border-top: 3px solid transparent;
+        border-bottom: 0;
+        font-stretch: var(--tight);
+        font-size: 0.82rem;
+        line-height: 1;
+    }
+
+    .tabs ::deep .link.active {
+        border-top-color: var(--blue);
+    }
+
+    .tabs ::deep .link:focus-visible {
+        outline-offset: -4px;
+    }
+
+    .tabs ::deep .icon {
+        display: block;
+        width: 22px;
+        height: 22px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .session ::deep .link {
+        color: var(--ink);
+        font-weight: 600;
+    }
+}
+
+/* Telefonda sekmeler yazıları kadar yer alır; uzun ad komşusuna ya da ekran kenarına değmez. */
+@media (max-width: 480px) {
+    .tabs ::deep .link {
+        flex: 1 1 auto;
+    }
+}

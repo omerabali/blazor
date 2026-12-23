@@ -1,0 +1,102 @@
+<article class="record" aria-labelledby="record-title">
+    <header class="record-head">
+        <div>
+            <p class="eyebrow">Randevu kodu <span class="code">@Appointment.Code</span></p>
+            <h1 id="record-title">@SalonFormat.Date(DateOnly.FromDateTime(Appointment.StartAt))</h1>
+            <p class="record-time">
+                <strong>@SalonFormat.DayName(Appointment.StartAt.DayOfWeek) · @SalonFormat.ClockRange(Appointment.StartAt, Appointment.EndAt)</strong>
+                <StatusBadge Appointment="Appointment" Now="Now" />
+            </p>
+        </div>
+        @if (ChildContent is not null)
+        {
+            <div class="record-actions">
+                @ChildContent
+            </div>
+        }
+    </header>
+
+    @if (!Appointment.IsCancelled)
+    {
+        <DayComb Large Date="DateOnly.FromDateTime(Appointment.StartAt)" Booked="[new Block(Appointment.StartAt, Appointment.EndAt)]" />
+    }
+
+    <div class="record-grid">
+        <div class="record-side">
+            <section class="panel">
+                <h2>Çalışan</h2>
+                <p class="record-staff">
+                    @if (Appointment.EmployeeImage is { Length: > 0 } face)
+                    {
+                        <img src="@face" alt="" loading="lazy" />
+                    }
+                    <span>
+                        <strong>@Appointment.EmployeeName</strong>
+                        <small>@Appointment.EmployeeTitle</small>
+                    </span>
+                </p>
+            </section>
+
+            <section class="panel">
+                <h2>Müşteri</h2>
+                <dl class="record-list">
+                    <div><dt>Ad soyad</dt><dd>@Appointment.CustomerName</dd></div>
+                    <div><dt>E-posta</dt><dd>@Appointment.CustomerEmail</dd></div>
+                    <div><dt>Telefon</dt><dd>@Appointment.CustomerPhone</dd></div>
+                </dl>
+            </section>
+        </div>
+
+        <div class="record-main">
+            <section class="panel">
+                <h2>Hizmetler</h2>
+                <p class="note">Süre ve ücretler onay anındaki değerlerdir; yönetici fiyatı sonradan değiştirse de bu kayıt değişmez.</p>
+                <table class="record-lines">
+                    <thead>
+                        <tr><th scope="col">Hizmet</th><th scope="col">Süre</th><th scope="col">Ücret</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in Appointment.Lines)
+                        {
+                            <tr>
+                                <td>@line.Name</td>
+                                <td>@SalonFormat.Duration(line.DurationMinutes)</td>
+                                <td>@SalonFormat.Money(line.Price)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Toplam</th>
+                            <td>@SalonFormat.Duration(Appointment.TotalMinutes)</td>
+                            <td>@SalonFormat.Money(Appointment.TotalPrice)</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+
+            <section class="panel">
+                <h2>Kayıt geçmişi</h2>
+                <ol class="record-history">
+                    <li><span>Oluşturuldu</span> @SalonFormat.DateTimeText(Appointment.CreatedAt)</li>
+                    @if (Appointment.CancelledAt is { } cancelled)
+                    {
+                        <li class="is-cancelled"><span>İptal edildi</span> @SalonFormat.DateTimeText(cancelled)</li>
+                    }
+                    @if (Appointment.CompletedAt is { } completed)
+                    {
+                        <li class="is-completed"><span>Tamamlandı</span> @SalonFormat.DateTimeText(completed)</li>
+                    }
+                </ol>
+            </section>
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public AppointmentView Appointment { get; set; } = default!;
+    [Parameter] public DateTime Now { get; set; }
+
+    /// <summary>Başlığın yanındaki işlemler ve sonuç mesajı; müşteri ve çalışan sayfaları kendi düğmelerini verir.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

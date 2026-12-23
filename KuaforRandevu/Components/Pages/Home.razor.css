@@ -1,0 +1,281 @@
+.wrap {
+    width: min(var(--page), 100% - 2 * var(--gutter));
+    margin-inline: auto;
+}
+
+h2 {
+    font-size: clamp(2.35rem, 4.6vw, 3.3rem);
+}
+
+/* Karşılama */
+.hero {
+    background: var(--blue);
+    color: #fff;
+}
+
+.hero :focus-visible {
+    outline-color: var(--lemon);
+}
+
+.hero-grid {
+    display: flex;
+    justify-content: space-between;
+    gap: 56px;
+}
+
+.hero-copy {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 22px;
+    padding-top: 60px;
+}
+
+.hero h1 {
+    font-size: clamp(4.6rem, 9.4vw, 8rem);
+    line-height: 0.88;
+}
+
+.lead {
+    max-width: 34ch;
+    color: #DCEDF6;
+    font-size: 1.18rem;
+}
+
+.hero .btn {
+    min-height: 54px;
+    padding-inline: 28px;
+    font-size: 1.06rem;
+}
+
+.hero-photo {
+    display: block;
+    width: 430px;
+    flex: 0 1 430px;
+    min-width: 0;
+    min-height: 430px;
+    object-fit: cover;
+    object-position: 46% 50%;
+}
+
+.section-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-24);
+}
+
+.section-line a {
+    font-weight: 600;
+}
+
+/* Hizmetler */
+.services {
+    display: grid;
+    grid-template-columns: minmax(0, 270px) minmax(0, 1fr);
+    gap: 40px 72px;
+    padding-top: 88px;
+}
+
+.categories {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+}
+
+.categories a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-stretch: var(--narrow);
+    font-size: 1.65rem;
+    font-weight: 650;
+    line-height: 1.1;
+    text-decoration: none;
+}
+
+.categories a:hover {
+    border-color: var(--ink);
+    color: var(--blue);
+}
+
+.categories span {
+    color: var(--steel);
+    font-stretch: var(--tight);
+    font-size: 1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.featured {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-8);
+}
+
+.featured h3 {
+    font-stretch: 100%;
+    font-size: 1.06rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    word-spacing: normal;
+}
+
+.price-row:hover .price-name {
+    color: var(--blue);
+}
+
+/* Ekip */
+.wrap:has(.team) {
+    padding-top: 96px;
+}
+
+.team {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--space-24) var(--space-16);
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team a {
+    display: grid;
+    gap: var(--space-8);
+    color: var(--ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+}
+
+.team a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+/* Yorumlar ve adres */
+.closing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 48px 72px;
+    padding-block: 96px;
+}
+
+.closing:not(:has(.reviews)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.reviews {
+    display: grid;
+    align-content: start;
+    gap: 30px;
+}
+
+figure {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+}
+
+blockquote {
+    margin: 0;
+    font-stretch: 88%;
+    font-size: 1.3rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+}
+
+figcaption {
+    color: var(--steel);
+    font-size: 0.9rem;
+}
+
+figcaption strong {
+    color: var(--ink);
+}
+
+.visit {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    overflow: hidden;
+}
+
+.visit img {
+    display: block;
+    width: 100%;
+    min-height: 260px;
+    flex: 1 1 260px;
+    object-fit: cover;
+}
+
+.visit > div {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-12);
+    padding: 28px 32px 32px;
+}
+
+.visit h2 {
+    font-size: 2.35rem;
+}
+
+.visit p + p {
+    color: var(--steel);
+}
+
+@media (max-width: 860px) {
+    .hero-photo,
+    .hero br {
+        display: none;
+    }
+
+    .hero-copy {
+        gap: var(--space-16);
+        padding-top: 30px;
+    }
+
+    .lead {
+        font-size: 1.06rem;
+        line-height: 1.4;
+    }
+
+    .services,
+    .closing {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services {
+        padding-top: 32px;
+    }
+
+    .wrap:has(.team) {
+        padding-top: 64px;
+    }
+
+    .team {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-16) 10px;
+        margin-top: 20px;
+    }
+
+    .team a {
+        font-stretch: 85%;
+        font-size: 0.82rem;
+    }
+
+    .closing {
+        padding-block: 64px;
+    }
+
+    .visit > div {
+        padding: 22px var(--space-16) 24px;
+    }
+}

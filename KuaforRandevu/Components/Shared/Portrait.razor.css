@@ -1,0 +1,26 @@
+.portrait {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--busy);
+    color: var(--ink);
+    aspect-ratio: 4 / 5;
+}
+
+.portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.letters {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-stretch: var(--narrow);
+    font-size: 2.4rem;
+    font-weight: 700;
+}

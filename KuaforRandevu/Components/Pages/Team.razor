@@ -1,0 +1,128 @@
+@page "/ekip"
+@inject CatalogService Catalog
+@inject IJSRuntime JS
+
+<PageTitle>Ekip</PageTitle>
+
+<div class="page">
+    @if (_loadError is not null)
+    {
+        <p class="banner" role="alert">@_loadError</p>
+    }
+    else if (!_ready)
+    {
+        <p class="status">Ekip yükleniyor…</p>
+    }
+    else
+    {
+        <header class="page-head">
+            <h1 @ref="_heading" tabindex="-1">Atölye ekibi</h1>
+            <p>Uzmanlık alanlarını ve sundukları hizmetleri görmek için bir ekip üyesinin profiline bakın.</p>
+        </header>
+
+        <ul class="grid">
+            @foreach (var employee in _employees)
+            {
+                var id = employee.Id;
+                <li @key="id">
+                    <button type="button" class="person" aria-haspopup="dialog" @onclick="() => ShowProfile(employee)">
+                        <Portrait Src="@employee.Image" Name="@employee.FullName" />
+                        <span class="person-copy">
+                            <strong>@employee.FullName</strong>
+                            <span>@employee.Title@(employee.Years > 0 ? $" · {employee.Years}\u00A0yıl" : "")</span>
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+<dialog @ref="_dialog" class="profile" aria-labelledby="profile-title">
+    @if (_profile is { } person)
+    {
+        <div class="detail">
+            <div class="profile-photo"><Portrait Src="@person.Image" Name="@person.FullName" /></div>
+            <div class="profile-copy">
+                <p class="eyebrow">@person.Title</p>
+                <h2 id="profile-title">@person.FullName</h2>
+                @if (!string.IsNullOrWhiteSpace(person.Bio))
+                {
+                    <p>@person.Bio</p>
+                }
+                <h3>Sunduğu hizmetler</h3>
+                <p class="skills">@SkillNames(person)</p>
+                <form class="profile-actions" method="dialog">
+                    <a class="btn" href="services">Hizmet seç</a>
+                    <button class="btn ghost" type="submit" autofocus>Kapat</button>
+                </form>
+            </div>
+        </div>
+    }
+</dialog>
+
+@code {
+    private IReadOnlyList<EmployeeItem> _employees = [];
+    private IReadOnlyList<ServiceItem> _services = [];
+    private EmployeeItem? _profile;
+    private int? _appliedProfile;
+    private bool _openDialog;
+    private ElementReference _dialog;
+    private ElementReference _heading;
+    private string? _loadError;
+    private bool _ready;
+
+    [SupplyParameterFromQuery(Name = "calisan")]
+    public int? Calisan { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _employees = await Catalog.GetEmployeesAsync();
+            _services = await Catalog.GetActiveServicesAsync();
+            _ready = true;
+            ApplyQuery();
+        }
+        catch (Exception)
+        {
+            _loadError = "Ekip yüklenemedi. Sayfayı yenileyin.";
+        }
+    }
+
+    protected override void OnParametersSet() => ApplyQuery();
+
+    private void ApplyQuery()
+    {
+        if (!_ready || _appliedProfile == Calisan)
+            return;
+
+        _appliedProfile = Calisan;
+        if (_employees.FirstOrDefault(employee => employee.Id == Calisan) is { } employee)
+            ShowProfile(employee);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_openDialog)
+            return;
+
+        _openDialog = false;
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dialog.js");
+        await module.InvokeVoidAsync("show", _dialog, _heading);
+    }
+
+    private void ShowProfile(EmployeeItem employee)
+    {
+        _profile = employee;
+        _openDialog = true;
+    }
+
+    private string SkillNames(EmployeeItem employee)
+    {
+        var names = _services
+            .Where(service => employee.ServiceIds.Contains(service.Id))
+            .Select(service => service.Name);
+        return string.Join(" · ", names);
+    }
+}

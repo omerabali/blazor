@@ -1,0 +1,399 @@
+@page "/my-appointments"
+@attribute [Authorize(Roles = Roles.Customer)]
+@inject CustomerAppointmentService Appointments
+@inject SalonContentService Content
+@inject BookingStateService Booking
+@inject SalonClock Clock
+@implements IDisposable
+
+<PageTitle>Randevularım</PageTitle>
+
+<div class="page">
+    <header class="page-head appointments-head">
+        <div>
+            <h1>Randevularım</h1>
+            <p>Yalnızca size ait kayıtlar listelenir. Başlamamış randevuları iptal edebilirsiniz; iptal edilen kayıt geçmişte kalır.</p>
+        </div>
+        @if (_items.Count > 0)
+        {
+            <a class="btn" href="services">Yeni randevu</a>
+        }
+    </header>
+
+    <div role="status">
+        @if (_createdCode is not null)
+        {
+            <p class="created">Randevunuz oluşturuldu. Kodunuz <strong>@_createdCode</strong> · <a href="@($"my-appointments/{_createdCode}")">Ayrıntıları gör</a></p>
+        }
+    </div>
+
+    @if (_refreshError is not null)
+    {
+        <div class="banner" role="alert">
+            <p>@_refreshError</p>
+            <button class="btn ghost" type="button" disabled="@(_refreshing || _workingCode is not null)" @onclick="ReloadAsync">Tekrar dene</button>
+        </div>
+    }
+
+    @if (_loadError is not null)
+    {
+        <p class="banner" role="alert">@_loadError</p>
+    }
+    else if (!_ready)
+    {
+        <p class="status" role="status">Randevular yükleniyor…</p>
+    }
+    else if (_items.Count == 0)
+    {
+        <div role="status">
+            @if (_feedbackCode is not null)
+            {
+                <p class="feedback feedback-summary" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
+            }
+        </div>
+        <div class="empty">
+            @if (_shot is not null)
+            {
+                <img src="@_shot.Image" alt="@_shot.Alt" />
+            }
+            <div>
+                <h2>Henüz randevunuz yok</h2>
+                <p>Bir hizmet seçerek ilk randevunuzu oluşturabilirsiniz.</p>
+                <a class="btn" href="services">Hizmet seç</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        var now = Clock.Now;
+        var grouped = _items.ToLookup(item => GroupOf(item, now));
+        var visibleGroups = Filters
+            .Where(filter => filter.View != View.All && (_view == View.All || _view == filter.View))
+            .Where(filter => grouped[filter.View].Any())
+            .ToArray();
+        var showFeedbackAbove = _feedbackCode is not null &&
+            !visibleGroups.Any(group => grouped[group.View].Any(item => item.Code == _feedbackCode));
+
+        <div class="filters" role="group" aria-label="Randevu filtreleri">
+            @foreach (var filter in Filters)
+            {
+                var selected = _view == filter.View;
+                var count = filter.View == View.All ? _items.Count : grouped[filter.View].Count();
+                <button type="button" class="chip" aria-pressed="@(selected ? "true" : "false")"
+                        disabled="@(_workingCode is not null)" @onclick="() => SelectView(filter.View)">
+                    @filter.Label <span>@count</span>
+                </button>
+            }
+        </div>
+
+        <div role="status">
+            @if (showFeedbackAbove)
+            {
+                <p class="feedback feedback-summary" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
+            }
+        </div>
+
+        @if (visibleGroups.Length == 0)
+        {
+            <div class="empty filtered-empty">
+                <div>
+                    <h2>@EmptyMessage(_view)</h2>
+                    <button class="btn ghost" type="button" @onclick="() => SelectView(View.All)">Tüm randevuları göster</button>
+                </div>
+            </div>
+        }
+
+        @foreach (var group in visibleGroups)
+        {
+            <section class="appointment-group" aria-labelledby="@($"group-{group.View}")">
+                <div class="group-heading">
+                    <h2 id="@($"group-{group.View}")">@group.Label</h2>
+                    @if (DateRangeHint(group.View) is { } hint)
+                    {
+                        <span>@hint</span>
+                    }
+                </div>
+                <ul class="list">
+                    @foreach (var item in OrderItems(group.View, grouped[group.View], now))
+                    {
+                        var itemCode = item.Code;
+                        var (_, style) = StatusBadge.Describe(item, now);
+                        <li @key="itemCode" class="card @style">
+                            <div class="card-main">
+                                <h3 class="when">
+                                    <span class="day-number">@item.StartAt.Day</span>
+                                    <span class="day-rest">
+                                        <strong>@SalonFormat.Month(DateOnly.FromDateTime(item.StartAt))</strong>
+                                        <span>@SalonFormat.DayName(item.StartAt.DayOfWeek)</span>
+                                    </span>
+                                </h3>
+                                <div class="booking">
+                                    <strong>@item.ServiceNames</strong>
+                                    <span class="staff">
+                                        @if (item.EmployeeImage is { Length: > 0 } face)
+                                        {
+                                            <img src="@face" alt="" loading="lazy" />
+                                        }
+                                        <span>@item.EmployeeName</span>
+                                    </span>
+                                </div>
+                                <div class="time">
+                                    <strong>@SalonFormat.ClockRange(item.StartAt, item.EndAt)</strong>
+                                    @if (!item.IsCancelled)
+                                    {
+                                        <DayComb Date="DateOnly.FromDateTime(item.StartAt)" Booked="[new Block(item.StartAt, item.EndAt)]" />
+                                    }
+                                </div>
+                                <div class="record-status">
+                                    <StatusBadge Appointment="item" Now="now" />
+                                    <strong>@SalonFormat.Money(item.TotalPrice)</strong>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <details class="record-details">
+                                    <summary>Randevu detayları</summary>
+                                    <dl>
+                                        <div><dt>Randevu kodu</dt><dd class="code">@itemCode</dd></div>
+                                        <div><dt>Süre</dt><dd>@SalonFormat.Duration(item.TotalMinutes)</dd></div>
+                                        <div><dt>Ad soyad</dt><dd>@item.CustomerName</dd></div>
+                                        <div><dt>E-posta</dt><dd>@item.CustomerEmail</dd></div>
+                                        <div><dt>Telefon</dt><dd>@item.CustomerPhone</dd></div>
+                                    </dl>
+                                    <a class="detail-link" href="@($"my-appointments/{itemCode}")">Tam kaydı aç</a>
+                                </details>
+                                @if (CustomerAppointmentService.CanCancel(item, now) || _workingCode == itemCode)
+                                {
+                                    <div class="actions">
+                                        @if (_confirmCode == itemCode)
+                                        {
+                                            <button class="btn danger" type="button" disabled="@(_workingCode is not null)" @onclick="() => CancelAsync(itemCode)">
+                                                @(_workingCode == itemCode ? "İptal ediliyor…" : "İptali onayla")
+                                            </button>
+                                            <button class="btn ghost" type="button" disabled="@(_workingCode is not null)" @onclick="CancelConfirm">Vazgeç</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn ghost" type="button" disabled="@(_workingCode is not null)" @onclick="() => AskCancel(itemCode)">İptal et</button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div role="status">
+                                @if (_feedbackCode == itemCode)
+                                {
+                                    <p class="feedback" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private const int UpcomingDays = 7;
+
+    private enum View { All, Today, Upcoming, Later, Past, Cancelled }
+
+    private static readonly (View View, string Label)[] Filters =
+    [
+        (View.All, "Tümü"),
+        (View.Today, "Bugün"),
+        (View.Upcoming, "Yaklaşan"),
+        (View.Later, "İleri tarihli"),
+        (View.Past, "Geçmiş"),
+        (View.Cancelled, "İptal edilenler")
+    ];
+
+    private readonly PeriodicTimer _refreshTimer = new(TimeSpan.FromSeconds(30));
+    private View _view;
+    private IReadOnlyList<AppointmentView> _items = [];
+    private string? _confirmCode;
+    private string? _workingCode;
+    private string? _feedbackCode;
+    private string? _feedback;
+    private bool _focusFeedback;
+    private ElementReference _feedbackElement;
+    private string? _loadError;
+    private string? _refreshError;
+    private bool _refreshing;
+    private bool _disposed;
+    private bool _ready;
+    private string? _createdCode;
+    private GalleryShot? _shot;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _items = await Appointments.GetMineAsync();
+            _ready = true;
+            _createdCode = Booking.TakeCreatedCode();
+        }
+        catch (Exception)
+        {
+            _loadError = "Randevular yüklenemedi. Sayfayı yenileyin.";
+            return;
+        }
+
+        if (_items.Count == 0)
+        {
+            try
+            {
+                _shot = (await Content.GetGalleryAsync()).FirstOrDefault();
+            }
+            catch (Exception)
+            {
+                _shot = null;
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Çalışanın "tamamlandı" işaretlemesi veya başka sekmedeki iptal 30 saniye içinde burada da görünür.
+        if (firstRender && _loadError is null)
+            _ = RefreshPeriodicallyAsync();
+
+        if (!_focusFeedback)
+            return;
+
+        _focusFeedback = false;
+        await _feedbackElement.FocusAsync();
+    }
+
+    private async Task RefreshPeriodicallyAsync()
+    {
+        try
+        {
+            while (await _refreshTimer.WaitForNextTickAsync())
+                await InvokeAsync(ReloadAsync);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_disposed || !_ready || _refreshing || _workingCode is not null)
+            return;
+
+        _refreshing = true;
+        try
+        {
+            var items = await Appointments.GetMineAsync();
+            if (_disposed || _workingCode is not null)
+                return;
+
+            _items = items;
+            _refreshError = null;
+            var pending = _confirmCode is null ? null : items.FirstOrDefault(item => item.Code == _confirmCode);
+            if (_confirmCode is not null && (pending is null || !CustomerAppointmentService.CanCancel(pending, Clock.Now)))
+                _confirmCode = null;
+        }
+        catch (Exception)
+        {
+            _refreshError = "Randevular güncellenemedi. Gösterilen bilgiler eski olabilir. Tekrar deneyin.";
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+
+        if (!_disposed)
+            StateHasChanged();
+    }
+
+    private void SelectView(View view)
+    {
+        _view = view;
+        _confirmCode = null;
+        _feedbackCode = null;
+    }
+
+    private void AskCancel(string code)
+    {
+        _confirmCode = code;
+        _feedbackCode = null;
+    }
+
+    private void CancelConfirm()
+    {
+        _confirmCode = null;
+        _feedbackCode = null;
+    }
+
+    private async Task CancelAsync(string code)
+    {
+        if (_workingCode is not null)
+            return;
+
+        _workingCode = code;
+        _feedbackCode = null;
+        try
+        {
+            var result = await Appointments.CancelAsync(code);
+            _confirmCode = null;
+            _feedback = result.Message;
+            if (result.Succeeded && _createdCode == code)
+                _createdCode = null; // az önce oluşturulan randevu iptal edilince kutlama mesajı kalmasın
+            _items = await Appointments.GetMineAsync();
+        }
+        catch (Exception)
+        {
+            _feedback = "Randevu güncellenemedi. Bağlantınızı kontrol edip tekrar deneyin.";
+        }
+        finally
+        {
+            _feedbackCode = code;
+            _focusFeedback = true;
+            _workingCode = null;
+        }
+    }
+
+    private static View GroupOf(AppointmentView item, DateTime now)
+    {
+        if (item.IsCancelled)
+            return View.Cancelled;
+        var daysUntil = (item.StartAt.Date - now.Date).Days;
+        if (daysUntil == 0)
+            return View.Today;
+        if (daysUntil < 0)
+            return View.Past;
+        return daysUntil <= UpcomingDays ? View.Upcoming : View.Later;
+    }
+
+    private static IEnumerable<AppointmentView> OrderItems(View group, IEnumerable<AppointmentView> items, DateTime now) =>
+        group switch
+        {
+            View.Today => items.Where(item => item.EndAt > now).OrderBy(item => item.StartAt)
+                .Concat(items.Where(item => item.EndAt <= now).OrderByDescending(item => item.StartAt)),
+            View.Upcoming or View.Later => items.OrderBy(item => item.StartAt),
+            _ => items.OrderByDescending(item => item.StartAt)
+        };
+
+    private static string? DateRangeHint(View view) => view switch
+    {
+        View.Upcoming => $"Sonraki {UpcomingDays} gün",
+        View.Later => $"{UpcomingDays + 1} gün ve sonrası",
+        _ => null
+    };
+
+    private static string EmptyMessage(View view) => view switch
+    {
+        View.Today => "Bugün için randevunuz yok",
+        View.Upcoming => $"Sonraki {UpcomingDays} günde randevunuz yok",
+        View.Later => "İleri tarihli randevunuz yok",
+        View.Past => "Önceki günlerden randevunuz yok",
+        _ => "İptal edilen randevunuz yok"
+    };
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _refreshTimer.Dispose();
+    }
+}

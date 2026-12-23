@@ -1,0 +1,38 @@
+@using KuaforRandevu.Components.Account.Shared
+
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <PageTitle>Erişim reddedildi</PageTitle>
+                    <AccessDeniedNotice />
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
+            </NotAuthorized>
+            <Authorizing>
+                <div class="page">
+                    <p class="status">Oturum denetleniyor…</p>
+                </div>
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Sayfa bulunamadı</PageTitle>
+        <LayoutView Layout="typeof(MainLayout)">
+            <div class="page">
+                <header class="page-head">
+                    <p class="eyebrow">404</p>
+                    <h1>Bu adreste bir sayfa yok.</h1>
+                    <p>Aradığınız sayfa taşınmış olabilir. Ana sayfadan hizmetlere dönebilirsiniz.</p>
+                    <a class="btn" href="">Ana sayfaya dön</a>
+                </header>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

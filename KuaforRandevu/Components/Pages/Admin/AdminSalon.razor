@@ -1,0 +1,123 @@
+@page "/admin/salon"
+@attribute [Authorize(Roles = Roles.Admin)]
+@inject AdminSalonService Admin
+
+<PageTitle>Salon yönetimi</PageTitle>
+
+<div class="page">
+    <header class="page-head">
+        <h1>Salon yönetimi</h1>
+        <p>Hizmetleri, çalışanların verdiği hizmetleri, çalışma saatlerini ve kapalı saatleri yönetin. Değişiklikler veritabanına kaydedilir ve müşteri ekranına hemen yansır.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Yönetim bölümleri">
+        <a class="tab" href="admin/salon" aria-current="@(IsServices ? "page" : null)">
+            Hizmetler <span class="tab-count">@_serviceCount</span>
+        </a>
+        <a class="tab" href="@EmployeeHref(_selectedId ?? _employees.FirstOrDefault()?.Id)" aria-current="@(IsServices ? null : "page")">
+            Çalışanlar <span class="tab-count">@_employees.Count</span>
+        </a>
+    </nav>
+
+    @if (_loadError is not null)
+    {
+        <p class="banner" role="alert">@_loadError</p>
+    }
+    else if (IsServices)
+    {
+        <ServiceEditor OnChanged="LoadListsAsync" />
+    }
+    else
+    {
+        <div class="employee-admin">
+            <aside class="employee-list" aria-label="Çalışanlar">
+                <ul>
+                    @foreach (var employee in _employees)
+                    {
+                        <li @key="employee.Id">
+                            <a href="@EmployeeHref(employee.Id)" class="employee-link" aria-current="@(employee.Id == _selectedId ? "true" : null)">
+                                <img src="@employee.Image" alt="" loading="lazy" />
+                                <span>
+                                    <strong>@employee.FullName</strong>
+                                    <small>@employee.Title · @employee.SkillCount hizmet</small>
+                                </span>
+                                @if (employee.HasAccount)
+                                {
+                                    <span class="account-dot" title="Personel hesabı var">Hesap</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </aside>
+
+            <div class="employee-detail">
+                @if (_detail is null)
+                {
+                    <p class="status">@(_selectedId is null ? "Düzenlemek için bir çalışan seçin." : "Çalışan yükleniyor…")</p>
+                }
+                else
+                {
+                    <header class="detail-head">
+                        <img src="@_detail.Image" alt="" />
+                        <div>
+                            <h2>@_detail.FullName</h2>
+                            <p>@_detail.Title · @(_detail.AccountName is { } account ? $"Personel hesabı: {account}" : "Personel hesabı yok")</p>
+                        </div>
+                    </header>
+                    <SkillsEditor Employee="_detail" Services="_services" OnSaved="ReloadDetailAsync" />
+                    <WorkingHoursEditor Employee="_detail" OnSaved="ReloadDetailAsync" />
+                    <BusySlotEditor Employee="_detail" OnSaved="ReloadDetailAsync" />
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<AdminEmployeeSummary> _employees = [];
+    private IReadOnlyList<ServiceItem> _services = [];
+    private AdminEmployeeDetail? _detail;
+    private int? _selectedId;
+    private int _serviceCount;
+    private string? _loadError;
+
+    [SupplyParameterFromQuery(Name = "sekme")]
+    public string? Sekme { get; set; }
+
+    [SupplyParameterFromQuery(Name = "calisan")]
+    public int? Calisan { get; set; }
+
+    private bool IsServices => !string.Equals(Sekme, "calisanlar", StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            await LoadListsAsync();
+            _selectedId = IsServices ? _selectedId : Calisan ?? _employees.FirstOrDefault()?.Id;
+            if (!IsServices)
+                await ReloadDetailAsync();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            _loadError = "Bu sayfa için yönetici yetkisi gerekir.";
+        }
+    }
+
+    private async Task LoadListsAsync()
+    {
+        _services = await Admin.GetServicesAsync();
+        _serviceCount = _services.Count;
+        _employees = await Admin.GetEmployeesAsync();
+    }
+
+    private async Task ReloadDetailAsync()
+    {
+        _detail = _selectedId is { } id ? await Admin.GetEmployeeAsync(id) : null;
+        _employees = await Admin.GetEmployeesAsync();
+    }
+
+    private static string EmployeeHref(int? id) =>
+        id is { } value ? $"admin/salon?sekme=calisanlar&calisan={value}" : "admin/salon?sekme=calisanlar";
+}

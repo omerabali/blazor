@@ -1,0 +1,138 @@
+@page "/Account/Register"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Register> Logger
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Kayıt ol</PageTitle>
+
+<div class="page auth">
+    <section class="auth-card">
+        <header class="page-head">
+            <h1>Kayıt ol</h1>
+            <p>Ad soyad, e-posta ve telefonunuz randevu formuna otomatik gelir. İsterseniz randevuda değiştirebilirsiniz.</p>
+        </header>
+
+        @if (_errors.Count > 0)
+        {
+            <div class="banner" role="alert">
+                @foreach (var error in _errors)
+                {
+                    <p>@error</p>
+                }
+            </div>
+        }
+
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" OnInvalidSubmit="ClearPasswords" FormName="register" class="auth-form" novalidate>
+            <DataAnnotationsValidator />
+            <div class="auth-field">
+                <label for="register-name">Ad soyad</label>
+                <InputText id="register-name" @bind-Value="Input.FullName" maxlength="80" autocomplete="name" aria-required="true" />
+                <ValidationMessage For="() => Input.FullName" />
+            </div>
+            <div class="auth-field">
+                <label for="register-email">E-posta</label>
+                <InputText id="register-email" type="email" @bind-Value="Input.Email" maxlength="120" autocomplete="email" aria-required="true" />
+                <small>Yalnızca gmail.com veya hotmail.com. Girişte kullanıcı adınız olur.</small>
+                <ValidationMessage For="() => Input.Email" />
+            </div>
+            <div class="auth-field">
+                <label for="register-phone">Telefon</label>
+                <InputText id="register-phone" type="tel" @bind-Value="Input.Phone" maxlength="10" inputmode="numeric" autocomplete="tel-national" aria-required="true" />
+                <small>Başında 0 olmadan, ör. 5321234567.</small>
+                <ValidationMessage For="() => Input.Phone" />
+            </div>
+            <div class="auth-field">
+                <label for="register-password">Şifre</label>
+                <InputText id="register-password" type="password" @bind-Value="Input.Password" autocomplete="new-password" aria-required="true" />
+                <small>En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli.</small>
+                <ValidationMessage For="() => Input.Password" />
+            </div>
+            <div class="auth-field">
+                <label for="register-confirm">Şifre (tekrar)</label>
+                <InputText id="register-confirm" type="password" @bind-Value="Input.ConfirmPassword" autocomplete="new-password" aria-required="true" />
+                <ValidationMessage For="() => Input.ConfirmPassword" />
+            </div>
+            <button class="btn" type="submit">Hesabı oluştur</button>
+        </EditForm>
+
+        <p class="auth-switch">Zaten hesabınız var mı? <a href="@LoginHref">Giriş yapın</a></p>
+    </section>
+
+    <img class="auth-photo" src="images/gallery/g11.jpg" alt="" loading="lazy" />
+</div>
+
+@code {
+    private readonly List<string> _errors = [];
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string LoginHref => ReturnUrls.Sanitize(ReturnUrl) is { } url
+        ? $"Account/Login?ReturnUrl={Uri.EscapeDataString(url)}"
+        : "Account/Login";
+
+    /// <summary>Girilen şifreler, hatalı denemede sayfaya geri yazılmaz.</summary>
+    private void ClearPasswords() => Input.Password = Input.ConfirmPassword = "";
+
+    private async Task RegisterUser()
+    {
+        var password = Input.Password;
+        ClearPasswords();
+
+        var email = Input.Email.Trim().ToLowerInvariant();
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            FullName = Input.FullName.Trim(),
+            PhoneNumber = Input.Phone.Trim()
+        };
+
+        var result = await UserManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            _errors.AddRange(result.Errors.Select(error => error.Description));
+            return;
+        }
+
+        await UserManager.AddToRoleAsync(user, Roles.Customer);
+        Logger.LogInformation("Yeni müşteri hesabı oluşturuldu: {User}.", user.UserName);
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        RedirectManager.RedirectTo(ReturnUrls.Sanitize(ReturnUrl) ?? "services");
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Ad soyad boş bırakılamaz.")]
+        [StringLength(80, ErrorMessage = "Ad soyad en fazla 80 karakter olabilir.")]
+        [TrimmedLength(3, 80, EmptyMessage = "Ad soyad boş bırakılamaz.", ErrorMessage = "Ad soyad 3 ile 80 karakter arasında olmalı.")]
+        public string FullName { get; set; } = "";
+
+        [Required(ErrorMessage = "E-posta boş bırakılamaz.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
+        [StringLength(120, ErrorMessage = "E-posta en fazla 120 karakter olabilir.")]
+        [RegularExpression(CustomerInfo.EmailPattern, ErrorMessage = "E-posta yalnızca gmail.com veya hotmail.com olabilir.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Telefon boş bırakılamaz.")]
+        [RegularExpression(@"^5[0-9]{9}$", ErrorMessage = "5 ile başlayan 10 rakam girin.")]
+        public string Phone { get; set; } = "";
+
+        [Required(ErrorMessage = "Şifre girin.")]
+        [StringLength(100, MinimumLength = 8, ErrorMessage = "Şifre en az 8 karakter olmalı.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Required(ErrorMessage = "Şifreyi tekrar girin.")]
+        [Compare(nameof(Password), ErrorMessage = "Şifreler aynı değil.")]
+        [DataType(DataType.Password)]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

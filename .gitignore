@@ -29,3 +29,11 @@ Desktop.ini
 *.log
 *.tmp
 *.cache
+
+## Teslim paketi (README bölüm 12)
+KuaforRandevu-teslim.zip
+## Yerel SQLite veritabanı (uygulama ilk açılışta oluşturur)
+App_Data/
+*.db
+*.db-wal
+*.db-shm

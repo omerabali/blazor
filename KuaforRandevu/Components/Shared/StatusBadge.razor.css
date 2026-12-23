@@ -1,0 +1,38 @@
+.badge {
+    display: inline-block;
+    padding: 3px 11px;
+    border: 1.5px solid transparent;
+    border-radius: 6px;
+    background: var(--closed);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.badge.is-upcoming {
+    background: var(--blue-soft);
+    color: var(--blue-deep);
+}
+
+.badge.is-today,
+.badge.is-current {
+    border-color: var(--ink);
+    background: var(--lemon);
+}
+
+.badge.is-completed {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.badge.is-cancelled {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+.badge.is-past {
+    border: 1.5px dashed var(--edge);
+    background: var(--paper);
+}

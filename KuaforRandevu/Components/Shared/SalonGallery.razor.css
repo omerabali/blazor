@@ -1,0 +1,83 @@
+/* On iki sütun: büyük kare altı, dik kareler dört, kalanlar üç sütun kaplar. */
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-24) var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    grid-column: span 3;
+}
+
+.large {
+    grid-column: span 6;
+    grid-row: span 2;
+}
+
+/* Dik kareler sona alınır; aralarda boşluk kalmaz. */
+.tall {
+    grid-column: span 4;
+    order: 1;
+}
+
+figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    height: 100%;
+    margin: 0;
+}
+
+img {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    background: var(--busy);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.large img {
+    flex: 1;
+    height: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+}
+
+.tall img {
+    aspect-ratio: 4 / 5;
+}
+
+figcaption {
+    color: var(--steel);
+    font-size: 0.92rem;
+    line-height: 1.35;
+}
+
+@media (max-width: 860px) {
+    .gallery {
+        gap: var(--space-16) 10px;
+    }
+
+    li {
+        grid-column: span 6;
+    }
+
+    .large {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+
+    .large img {
+        flex: none;
+        height: auto;
+        aspect-ratio: 3 / 2;
+    }
+
+    figcaption {
+        font-size: 0.86rem;
+    }
+}

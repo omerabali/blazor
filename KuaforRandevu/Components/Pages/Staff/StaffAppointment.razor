@@ -1,0 +1,102 @@
+@page "/staff/appointments/{Code}"
+@attribute [Authorize(Roles = Roles.Employee)]
+@inject StaffCalendarService Calendar
+@inject SalonClock Clock
+
+<PageTitle>Randevu @NormalizedCode</PageTitle>
+
+@if (_access is null)
+{
+    <div class="page"><p class="status" role="status">Kayıt yükleniyor…</p></div>
+}
+else if (_access.Status == AccessStatus.Forbidden)
+{
+    <AccessDeniedNotice Title="Bu randevu size ait değil."
+                        Message="@($"{NormalizedCode} kodlu kayıt başka bir çalışanın takviminde. Sunucu kaydı göstermedi, işlem yapılamaz ve deneme kayda alındı.")"
+                        BackHref="staff/calendar"
+                        BackText="Takvimime dön" />
+}
+else if (_access.Status == AccessStatus.NotFound || _access.Value is null)
+{
+    <div class="page">
+        <header class="page-head">
+            <h1>Kayıt bulunamadı</h1>
+            <p>@NormalizedCode kodlu bir randevu yok.</p>
+            <a class="btn" href="staff/calendar">Takvimime dön</a>
+        </header>
+    </div>
+}
+else
+{
+    var now = Clock.Now;
+    var item = _access.Value;
+    <div class="page">
+        <p class="back"><a href="@($"staff/calendar?hafta={WeekOf(item.StartAt):yyyy-MM-dd}")">← Takvimim</a></p>
+        <AppointmentRecord Appointment="item" Now="now">
+            @if (StaffCalendarService.CanComplete(item, now))
+            {
+                <button class="btn" type="button" disabled="@_working" @onclick="CompleteAsync">@(_working ? "Kaydediliyor…" : "Tamamlandı olarak işaretle")</button>
+            }
+            else if (item.IsCancelled)
+            {
+                <p class="note">İptal edilmiş randevu tamamlanamaz. Kayıt geçmişte kalır, saat yeniden açılmıştır.</p>
+            }
+            else if (item.IsCompleted)
+            {
+                <p class="note">Bu randevu tamamlandı.</p>
+            }
+            else
+            {
+                <p class="note">Randevunun zamanı henüz gelmedi. Başlangıç saatinden (@SalonFormat.Clock(item.StartAt)) sonra tamamlanabilir.</p>
+            }
+            <div role="status">
+                @if (_feedback is not null)
+                {
+                    <p class="@(_feedbackOk ? "ok-banner" : "banner")">@_feedback</p>
+                }
+            </div>
+        </AppointmentRecord>
+    </div>
+}
+
+@code {
+    private Access<AppointmentView>? _access;
+    private bool _working;
+    private string? _feedback;
+    private bool _feedbackOk;
+
+    [Parameter] public string Code { get; set; } = "";
+
+    private string NormalizedCode => AppointmentCodes.Normalize(Code);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _access = await Calendar.GetAppointmentAsync(Code);
+        _feedback = null;
+    }
+
+    private async Task CompleteAsync()
+    {
+        if (_working)
+            return;
+
+        _working = true;
+        try
+        {
+            var result = await Calendar.CompleteAsync(Code);
+            _feedback = result.Message;
+            _feedbackOk = result.Succeeded;
+            _access = await Calendar.GetAppointmentAsync(Code);
+        }
+        finally
+        {
+            _working = false;
+        }
+    }
+
+    private static DateOnly WeekOf(DateTime date)
+    {
+        var day = DateOnly.FromDateTime(date);
+        return day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+    }
+}

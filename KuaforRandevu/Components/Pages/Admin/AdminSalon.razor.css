@@ -1,0 +1,179 @@
+.tabs {
+    display: flex;
+    gap: 28px;
+    margin-bottom: var(--space-24);
+    border-bottom: 1px solid var(--line);
+}
+
+.tab {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin-bottom: -1px;
+    padding: 12px 0;
+    border-bottom: 3px solid transparent;
+    color: var(--steel);
+    font-size: 1.06rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tab:hover {
+    color: var(--ink);
+}
+
+.tab[aria-current="page"] {
+    border-bottom-color: var(--blue);
+    color: var(--ink);
+}
+
+.tab-count {
+    font-stretch: var(--tight);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.employee-admin {
+    display: grid;
+    grid-template-columns: 318px minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: start;
+}
+
+.employee-list {
+    position: sticky;
+    top: 5.5rem;
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    overflow: hidden;
+}
+
+.employee-list ul {
+    display: grid;
+    gap: var(--space-2);
+    max-height: calc(100dvh - 7rem);
+    margin: 0;
+    padding: var(--space-8);
+    list-style: none;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.employee-link {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-12);
+    padding: 7px 10px 7px 8px;
+    border-radius: 8px;
+    color: var(--ink);
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.employee-link:focus-visible {
+    outline-offset: -3px;
+}
+
+.employee-link:hover {
+    background: var(--closed);
+    color: var(--ink);
+}
+
+.employee-link[aria-current="true"] {
+    background: var(--lemon);
+}
+
+.employee-link img {
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 48px;
+    border-radius: 5px;
+    background: var(--busy);
+    object-fit: cover;
+}
+
+/* Ad ve hesap rozeti ilk satırda, unvan ikinci satırın tamamında durur. */
+.employee-link > span:not(.account-dot) {
+    display: contents;
+}
+
+.employee-link strong {
+    align-self: end;
+    font-weight: 650;
+}
+
+.employee-link small {
+    grid-area: 2 / 2 / 3 / -1;
+    align-self: start;
+    color: var(--steel);
+    font-size: 0.86rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.employee-link[aria-current="true"] small {
+    color: var(--ink);
+}
+
+.account-dot {
+    grid-area: 1 / 3;
+    align-self: end;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.employee-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+    min-width: 0;
+}
+
+.detail-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    margin-bottom: var(--space-4);
+}
+
+.detail-head img {
+    width: 72px;
+    height: 86px;
+    flex: none;
+    border-radius: 6px;
+    background: var(--busy);
+    object-fit: cover;
+}
+
+.detail-head > div {
+    display: grid;
+    gap: 6px;
+}
+
+.detail-head h2 {
+    font-size: 2.35rem;
+}
+
+.detail-head p {
+    color: var(--steel);
+}
+
+@media (max-width: 960px) {
+    .employee-admin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .employee-list {
+        position: static;
+    }
+
+    .employee-list ul {
+        max-height: 17rem;
+    }
+}

@@ -1,0 +1,230 @@
+@inject AdminSalonService Admin
+
+<section class="panel admin-section" aria-labelledby="services-heading">
+    <div class="section-head">
+        <div>
+            <h2 id="services-heading">Hizmetler</h2>
+            <p class="note">Ücret ve süre değişiklikleri yalnızca yeni randevulara uygulanır. Pasif hizmet müşteri ekranında görünmez.</p>
+        </div>
+        <button class="btn" type="button" disabled="@(_form is not null)" @ref="_newButton" @onclick="StartNew">Yeni hizmet</button>
+    </div>
+
+    <div role="status">
+        @if (_message is not null)
+        {
+            <p class="@(_ok ? "ok-banner" : "banner")" tabindex="-1" @ref="_messageElement">@_message</p>
+        }
+    </div>
+
+    @if (_form is not null)
+    {
+        <EditForm Model="_form" OnValidSubmit="SaveAsync" class="admin-form" novalidate>
+            <DataAnnotationsValidator />
+            <h3 tabindex="-1" @ref="_formHeading">@(_form.Id is null ? "Yeni hizmet" : "Hizmeti düzenle")</h3>
+            <div class="form-grid">
+                <div class="admin-field wide">
+                    <label for="svc-name">Hizmet adı</label>
+                    <InputText id="svc-name" @bind-Value="_form.Name" maxlength="80" />
+                    <ValidationMessage For="() => _form.Name" />
+                </div>
+                <div class="admin-field">
+                    <label for="svc-category">Kategori</label>
+                    <InputSelect id="svc-category" @bind-Value="_form.Category">
+                        @foreach (var category in ServiceCategories.All)
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => _form.Category" />
+                </div>
+                <div class="admin-field">
+                    <label for="svc-duration">Süre (dakika)</label>
+                    <InputNumber id="svc-duration" @bind-Value="_form.DurationMinutes" step="15" min="15" max="600" />
+                    <ValidationMessage For="() => _form.DurationMinutes" />
+                </div>
+                <div class="admin-field">
+                    <label for="svc-price">Ücret (₺)</label>
+                    <InputNumber id="svc-price" @bind-Value="_form.Price" step="10" min="1" />
+                    <ValidationMessage For="() => _form.Price" />
+                </div>
+                <div class="admin-field">
+                    <label for="svc-tag">Etiket</label>
+                    <InputText id="svc-tag" @bind-Value="_form.Tag" maxlength="30" placeholder="ör. Yeni" />
+                    <ValidationMessage For="() => _form.Tag" />
+                </div>
+                <div class="admin-field wide">
+                    <label for="svc-description">Açıklama</label>
+                    <InputTextArea id="svc-description" @bind-Value="_form.Description" maxlength="300" rows="2" />
+                    <ValidationMessage For="() => _form.Description" />
+                </div>
+                <div class="admin-field wide">
+                    <label for="svc-image">Görsel yolu</label>
+                    <InputText id="svc-image" @bind-Value="_form.Image" maxlength="200" placeholder="images/services/s01.jpg" />
+                    <ValidationMessage For="() => _form.Image" />
+                </div>
+                <label class="admin-check wide">
+                    <InputCheckbox @bind-Value="_form.IsActive" />
+                    <span>Aktif (müşteriler seçebilir)</span>
+                </label>
+            </div>
+            <div class="form-actions">
+                <button class="btn" type="submit" disabled="@_busy">@(_busy ? "Kaydediliyor…" : "Kaydet")</button>
+                <button class="btn ghost" type="button" disabled="@_busy" @onclick="CancelEdit">Vazgeç</button>
+            </div>
+        </EditForm>
+    }
+
+    @if (_services is null)
+    {
+        <p class="status">Hizmetler yükleniyor…</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table services">
+                <thead>
+                    <tr>
+                        <th scope="col">Hizmet</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col" class="num">Süre</th>
+                        <th scope="col" class="num">Ücret</th>
+                        <th scope="col">Durum</th>
+                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in _services)
+                    {
+                        <tr @key="service.Id" class="@(service.IsActive ? null : "is-inactive")">
+                            <td class="cell-name"><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</td>
+                            <td>@service.Category</td>
+                            <td class="num">@SalonFormat.Duration(service.DurationMinutes)</td>
+                            <td class="num cell-price">@SalonFormat.Money(service.Price)</td>
+                            <td class="cell-status">
+                                <span class="pill @(service.IsActive ? "is-on" : "is-off")">@(service.IsActive ? "Aktif" : "Pasif")</span>
+                            </td>
+                            <td class="row-actions">
+                                <button class="btn ghost small" type="button" disabled="@_busy" @ref="_editButtons[service.Id]"
+                                        aria-label="@($"{service.Name} düzenle")" @onclick="() => Edit(service)">Düzenle</button>
+                                <button class="btn ghost small" type="button" disabled="@_busy"
+                                        aria-label="@($"{service.Name}: {(service.IsActive ? "pasife al" : "aktif et")}")" @onclick="() => ToggleAsync(service)">
+                                    @(service.IsActive ? "Pasife al" : "Aktif et")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<ServiceItem>? _services;
+    private ServiceForm? _form;
+    private string? _message;
+    private bool _ok;
+    private bool _busy;
+    private readonly Dictionary<int, ElementReference> _editButtons = [];
+    private ElementReference _newButton;
+    private ElementReference _formHeading;
+    private ElementReference _messageElement;
+
+    /// <summary>Sıradaki çizimden sonra odaklanacak öge. Form listenin üstünde açıldığı için sayfa ona kaydırılır.</summary>
+    private Func<ElementReference>? _focusNext;
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusNext is not { } target)
+            return;
+
+        _focusNext = null;
+        await target().FocusAsync();
+    }
+
+    private async Task LoadAsync() => _services = await Admin.GetServicesAsync();
+
+    private void StartNew()
+    {
+        _form = new ServiceForm();
+        _message = null;
+        _focusNext = () => _formHeading;
+    }
+
+    private void Edit(ServiceItem service)
+    {
+        _form = new ServiceForm
+        {
+            Id = service.Id,
+            Name = service.Name,
+            Category = service.Category,
+            Description = service.Description,
+            DurationMinutes = service.DurationMinutes,
+            Price = service.Price / 1.0000000000000000000000000000m, // sondaki sıfırları atar: 250,0 yerine 250
+            Tag = service.Tag,
+            Image = service.Image,
+            IsActive = service.IsActive
+        };
+        _message = null;
+        _focusNext = () => _formHeading;
+    }
+
+    /// <summary>Vazgeçince odak, formu açan düğmeye döner.</summary>
+    private void CancelEdit()
+    {
+        var id = _form?.Id;
+        _form = null;
+        _focusNext = () => id is { } edited && _editButtons.TryGetValue(edited, out var button) ? button : _newButton;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null || _busy)
+            return;
+
+        _busy = true;
+        try
+        {
+            var result = await Admin.SaveServiceAsync(_form);
+            _message = result.Message;
+            _ok = result.Succeeded;
+            _focusNext = () => _messageElement;
+            if (result.Succeeded)
+            {
+                _form = null;
+                await LoadAsync();
+                await OnChanged.InvokeAsync();
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ToggleAsync(ServiceItem service)
+    {
+        if (_busy)
+            return;
+
+        _busy = true;
+        try
+        {
+            var result = await Admin.SetServiceActiveAsync(service.Id, !service.IsActive);
+            _message = result.Message;
+            _ok = result.Succeeded;
+            if (!_ok)
+                _focusNext = () => _messageElement;
+            await LoadAsync();
+            await OnChanged.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

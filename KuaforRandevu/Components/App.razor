@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F4F7F8" />
+    <base href="/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="@Assets["css/app.css"]" />
+    <link rel="stylesheet" href="@Assets["KuaforRandevu.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+
+<body>
+    <Routes @rendermode="PageRenderMode" />
+
+    <div id="components-reconnect-modal" class="reconnect" role="alertdialog" aria-live="assertive">
+        <div class="reconnect-card">
+            <p class="reconnect-show">Sunucuyla bağlantı yeniden kuruluyor…</p>
+            <p class="reconnect-failed">Bağlantı kurulamadı. <a href="" onclick="location.reload(); return false;">Sayfayı yenileyin</a>.</p>
+            <p class="reconnect-rejected">Oturum sona erdi. <a href="" onclick="location.reload(); return false;">Sayfayı yenileyin</a>.</p>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Beklenmeyen bir hata oluştu.
+        <a href="." class="reload">Yenile</a>
+        <span class="dismiss">✕</span>
+    </div>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // Oturum sayfaları ([ExcludeFromInteractiveRouting]) statik işlenir; diğer bütün sayfalar etkileşimli sunucu modundadır.
+    private IComponentRenderMode? PageRenderMode =>
+        HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;
+}

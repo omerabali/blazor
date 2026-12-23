@@ -1,0 +1,13 @@
+svg {
+    width: 44px;
+    height: 34px;
+    flex: none;
+    color: var(--blue);
+}
+
+@media (max-width: 860px) {
+    svg {
+        width: 35px;
+        height: 27px;
+    }
+}

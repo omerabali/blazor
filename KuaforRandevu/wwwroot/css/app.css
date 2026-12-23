@@ -1,0 +1,1125 @@
+/* Atölye tasarım sistemi
+   Renkler berber dükkânından gelir ve her ekranda aynı anlamı taşır:
+   mavi (dezenfektan kavanozu) = açık saat ve eylem, limon (kolonya) = size ait olan seçim, gri = dolu. */
+:root {
+    --ground: #F4F7F8;
+    --paper: #FFFFFF;
+    --ink: #14202A;
+    --steel: #53636E;
+    --line: #D2DCE1;
+    --edge: #7C8E99;
+    --busy: #D8E2E8;
+    --closed: #EAF0F3;
+
+    --blue: #00608F;
+    --blue-deep: #004A6E;
+    --blue-soft: #E1EFF6;
+    --blue-pale: #BBD6E4;
+    --lemon: #F2EC8C;
+    --lemon-deep: #E8E06A;
+    --lemon-soft: #FBF9DC;
+
+    --green: #17694A;
+    --green-soft: #DFF2E8;
+    --red: #B3261E;
+    --red-deep: #8E1D17;
+    --red-soft: #FBE8E6;
+
+    /* Tek yazı ailesi, üç genişlik: dar başlık, yarı dar rakam, normal metin. */
+    --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --narrow: 62%;
+    --tight: 75%;
+
+    --space-2: 2px;
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --space-64: 64px;
+    --space-96: 96px;
+    --page: 1192px;
+    --gutter: 24px;
+    --tab-bar: 66px;
+
+    --radius-control: 7px;
+    --radius-card: 12px;
+    --shadow-float: 0 8px 28px rgb(20 32 42 / 22%);
+
+    --ease-out: cubic-bezier(.2, .65, .3, 1);
+    --motion-fast: 120ms var(--ease-out);
+    --motion-medium: 160ms var(--ease-out);
+    --motion-slow: 200ms var(--ease-out);
+    color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-stretch: var(--narrow);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.006em;
+    word-spacing: 0.05em;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(2.9rem, 6.2vw, 4.95rem);
+    line-height: 0.93;
+}
+
+h2 {
+    font-size: 1.9rem;
+}
+
+h3 {
+    font-size: 1.55rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--blue);
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: var(--blue-deep);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    background: transparent;
+}
+
+:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+}
+
+/* Sayfa iskeleti */
+.page {
+    width: min(var(--page), 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--space-48) 0 var(--space-96);
+}
+
+.page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-16);
+    margin-bottom: var(--space-32);
+}
+
+.page-head p {
+    max-width: min(62ch, 100%);
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+    color: var(--steel);
+    font-size: 1.06rem;
+}
+
+.eyebrow {
+    color: var(--blue);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.page-head .eyebrow {
+    color: var(--blue);
+    font-size: 0.95rem;
+}
+
+.panel {
+    padding: 26px 28px 30px;
+    border-radius: var(--radius-card);
+    background: var(--paper);
+}
+
+.note,
+.muted {
+    color: var(--steel);
+}
+
+.note {
+    font-size: 0.95rem;
+}
+
+.num,
+.code {
+    font-stretch: var(--tight);
+    font-variant-numeric: tabular-nums;
+}
+
+.code {
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Düğmeler */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-height: 48px;
+    padding: var(--space-8) 22px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--blue);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.btn:hover {
+    background: var(--blue-deep);
+    color: #fff;
+}
+
+.btn:active {
+    background: var(--ink);
+}
+
+.btn.lemon {
+    background: var(--lemon);
+    color: var(--ink);
+}
+
+.btn.lemon:hover {
+    background: var(--lemon-deep);
+}
+
+.btn.ghost {
+    border-color: var(--edge);
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.btn.ghost:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--closed);
+}
+
+.btn.danger {
+    background: var(--red);
+}
+
+.btn.danger:hover:not(:disabled) {
+    background: var(--red-deep);
+}
+
+.btn.small {
+    min-height: 40px;
+    padding: var(--space-4) 14px;
+    font-size: 0.92rem;
+}
+
+.btn:disabled,
+.btn.ghost:disabled {
+    border-color: transparent;
+    background: var(--busy);
+    color: var(--steel);
+    cursor: not-allowed;
+}
+
+/* Bildirimler */
+.status {
+    color: var(--steel);
+}
+
+.banner,
+.ok-banner,
+.form-error {
+    padding: 14px 18px;
+    border-radius: var(--radius-control);
+    font-weight: 500;
+}
+
+.banner,
+.form-error {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+.ok-banner {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.banner p + p {
+    margin-top: var(--space-4);
+}
+
+.form-error ul {
+    margin: var(--space-4) 0 0;
+    padding-inline-start: 1.2rem;
+}
+
+/* Form alanları */
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: var(--space-8) 14px;
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+}
+
+textarea {
+    padding-block: var(--space-12);
+    resize: vertical;
+}
+
+input::placeholder {
+    color: var(--steel);
+    opacity: 1;
+}
+
+input:not([type="checkbox"], [type="radio"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    border-color: var(--blue);
+    outline-offset: 0;
+}
+
+input.invalid:not([type="checkbox"], [type="radio"]),
+select.invalid,
+textarea.invalid {
+    border-color: var(--red);
+    outline-color: var(--red);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin: 0;
+    accent-color: var(--ink);
+}
+
+select:disabled,
+input:not([type="checkbox"], [type="radio"]):disabled {
+    border-color: var(--line);
+    background: var(--closed);
+    color: var(--steel);
+}
+
+.validation-message {
+    color: var(--red);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+/* Oturum sayfaları (statik sunucu işlemesi) */
+.auth {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: var(--space-32) var(--space-64);
+    align-items: start;
+}
+
+.auth-card .page-head {
+    margin-bottom: var(--space-24);
+}
+
+.auth-form {
+    display: grid;
+    gap: 18px;
+    margin-top: var(--space-24);
+}
+
+.auth-field {
+    display: grid;
+    gap: 6px;
+}
+
+.auth-field label {
+    font-weight: 600;
+}
+
+.auth-field small,
+.auth-note {
+    color: var(--steel);
+    font-size: 0.92rem;
+}
+
+.auth-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    width: fit-content;
+}
+
+.auth-switch {
+    margin-top: var(--space-24);
+}
+
+.demo-accounts {
+    display: grid;
+    gap: var(--space-12);
+    padding: 26px 28px;
+    border-radius: var(--radius-card);
+    background: var(--paper);
+}
+
+.demo-accounts p {
+    color: var(--steel);
+}
+
+.demo-accounts table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.demo-accounts th,
+.demo-accounts td {
+    padding: 9px var(--space-12) 9px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+}
+
+.demo-accounts th {
+    color: var(--steel);
+    font-weight: 500;
+}
+
+.demo-accounts tr:last-child td {
+    border-bottom: 0;
+}
+
+.demo-accounts td small {
+    display: block;
+    color: var(--steel);
+    font-size: 0.88rem;
+}
+
+.demo-accounts code {
+    font-family: inherit;
+    font-stretch: var(--tight);
+    font-weight: 600;
+}
+
+/* Fotoğraf formun boyunu alır, satırı kendisi uzatmaz. */
+.auth-photo {
+    display: block;
+    width: 100%;
+    height: 0;
+    min-height: 100%;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+}
+
+@media (max-width: 860px) {
+    .auth {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .auth-photo {
+        display: none;
+    }
+
+    .demo-accounts {
+        padding: 20px var(--space-16);
+    }
+}
+
+/* Yönetici paneli */
+.admin-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+}
+
+/* Boş bildirim alanı ızgarada yer tutmaz ama ekran okuyucu için sayfada kalır. */
+.admin-section > [role="status"]:empty {
+    position: absolute;
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-12) var(--space-24);
+}
+
+.section-head > div {
+    flex: 1 1 20rem;
+    display: grid;
+    gap: 6px;
+}
+
+.section-head .note {
+    max-width: 70ch;
+}
+
+/* Uzun formda sonuç mesajı kaydet düğmesinin hemen üstünde çıkar. */
+.form-result > p {
+    margin-top: var(--space-16);
+}
+
+/* Form açılınca odak başlığa gider; altındaki alanlar da görünür kalsın. */
+.admin-form h3 {
+    scroll-margin-block: 7rem 28rem;
+}
+
+.admin-form {
+    display: grid;
+    gap: var(--space-16);
+    padding: 22px;
+    border-radius: 10px;
+    background: var(--ground);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-16);
+}
+
+.admin-field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+}
+
+.admin-field.wide,
+.admin-check.wide {
+    grid-column: 1 / -1;
+}
+
+.admin-field label {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.admin-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+}
+
+.table-wrap {
+    position: relative;
+    overflow-x: auto;
+}
+
+.form-result + .form-actions {
+    margin-top: var(--space-16);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 9px var(--space-12) 9px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    vertical-align: middle;
+}
+
+.admin-table thead th {
+    color: var(--steel);
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.admin-table tbody th {
+    font-weight: 650;
+}
+
+.admin-table .num + :not(.num) {
+    padding-inline-start: 20px;
+}
+
+.admin-table .num {
+    font-size: 1.06rem;
+    font-weight: 600;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.admin-table thead .num {
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.admin-table tr.is-inactive td,
+.admin-table tr.is-inactive th {
+    color: var(--steel);
+}
+
+.admin-table .tag {
+    margin-inline-start: var(--space-8);
+    color: var(--blue);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.admin-table select {
+    min-width: 5.6rem;
+    min-height: 44px;
+    padding-inline: 10px var(--space-4);
+    font-stretch: var(--tight);
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-table.hours tbody th,
+.admin-table.hours tbody td {
+    vertical-align: baseline;
+}
+
+.admin-table.hours input[type="checkbox"] {
+    vertical-align: middle;
+}
+
+.admin-table.hours .validation-message {
+    max-width: 11rem;
+    margin-top: 6px;
+}
+
+.cell-label {
+    display: none;
+}
+
+.admin-table .row-actions {
+    padding-inline-end: 0;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.row-actions .btn + .btn {
+    margin-inline-start: 6px;
+}
+
+.pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 650;
+}
+
+.pill.is-on {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.pill.is-off {
+    background: var(--busy);
+    color: var(--ink);
+}
+
+.skill-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-24);
+}
+
+.skill-group {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.skill-group legend {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 650;
+}
+
+.busy-list {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.busy-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-12);
+    padding: 10px 10px 10px 18px;
+    border-radius: 9px;
+    background: var(--ground);
+}
+
+.busy-when {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.busy-reason {
+    color: var(--steel);
+}
+
+@media (max-width: 860px) {
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-form.inline .admin-field:first-child,
+    .admin-form.inline .admin-field:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 720px) {
+    .busy-list li {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px;
+    }
+
+    .busy-list .btn {
+        justify-self: start;
+    }
+}
+
+/* Dar ekranda yönetici tabloları alt alta kartlara dönüşür; yana kaydırmak gerekmez. */
+@media (max-width: 640px) {
+    .admin-table,
+    .admin-table tbody,
+    .admin-table tbody th,
+    .admin-table tbody td {
+        display: block;
+    }
+
+    .admin-table thead {
+        display: none;
+    }
+
+    .admin-table tbody th,
+    .admin-table tbody td {
+        padding: 0;
+        border: 0;
+    }
+
+    .admin-table tbody tr {
+        gap: var(--space-8) var(--space-12);
+        padding-block: 14px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .admin-table.services tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        color: var(--steel);
+    }
+
+    .admin-table.services .cell-name {
+        flex: 1 1 calc(100% - 5rem);
+        order: -2;
+        color: var(--ink);
+    }
+
+    .admin-table.services .cell-status {
+        order: -1;
+    }
+
+    .admin-table.services .cell-price {
+        margin-inline-start: auto;
+        color: var(--ink);
+    }
+
+    .admin-table.services .row-actions {
+        flex: 1 1 100%;
+        text-align: start;
+    }
+
+    .admin-table .num + :not(.num) {
+        padding-inline-start: 0;
+    }
+
+    .admin-table.hours tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+    }
+
+    .admin-table.hours label {
+        display: grid;
+        gap: var(--space-4);
+    }
+
+    .admin-table.hours .cell-check label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        min-height: 44px;
+    }
+
+    .admin-table.hours .cell-works {
+        justify-self: end;
+    }
+
+    .admin-table.hours .cell-time {
+        align-self: start;
+    }
+
+    .admin-table.hours .cell-check:not(.cell-works) {
+        grid-column: 1 / -1;
+    }
+
+    .admin-table.hours select {
+        width: 100%;
+    }
+
+    .admin-table.hours .is-inactive td:not(.cell-works),
+    .admin-table.hours tr:not(.has-break) .cell-break {
+        display: none;
+    }
+
+    .cell-label {
+        display: inline;
+        color: var(--steel);
+        font-size: 0.92rem;
+    }
+}
+
+/* Sunucu bağlantısı koptuğunda gösterilen pencere */
+#components-reconnect-modal {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-show,
+#components-reconnect-modal.components-reconnect-retrying,
+#components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-rejected {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: grid;
+    place-items: center;
+    background: rgb(20 32 42 / 55%);
+}
+
+.reconnect-card {
+    max-width: 24rem;
+    padding: var(--space-24);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    text-align: center;
+}
+
+.reconnect-card p {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-show .reconnect-show,
+#components-reconnect-modal.components-reconnect-retrying .reconnect-show,
+#components-reconnect-modal.components-reconnect-failed .reconnect-failed,
+#components-reconnect-modal.components-reconnect-rejected .reconnect-rejected {
+    display: block;
+}
+
+#blazor-error-ui {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1000;
+    display: none;
+    padding: 14px 48px 14px 20px;
+    background: var(--red-soft);
+    color: var(--red);
+    box-shadow: var(--shadow-float);
+}
+
+#blazor-error-ui .dismiss {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    cursor: pointer;
+}
+
+@media (max-width: 860px) {
+    :root {
+        --gutter: 16px;
+    }
+
+    html {
+        scroll-padding-block: 1rem calc(var(--tab-bar) + 1rem);
+    }
+
+    .page {
+        padding: var(--space-24) 0 var(--space-64);
+    }
+
+    .page-head {
+        margin-bottom: var(--space-24);
+    }
+
+    .panel {
+        padding: 20px var(--space-16) 22px;
+    }
+
+    .admin-form {
+        padding: var(--space-16);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Fiyat listesi satırı: ana sayfa ve Hizmetler ortak kullanır. */
+.price-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.price-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-inline: -12px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.price-photo {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 6px;
+    background: var(--busy);
+    object-fit: cover;
+}
+
+.price-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    text-align: start;
+}
+
+.price-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    font-size: 1.06rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.price-tag {
+    color: var(--blue);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.price-text {
+    color: var(--steel);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.price-cost {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.price-cost strong {
+    font-stretch: var(--tight);
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+    .price-row {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        margin-inline: -10px;
+        padding: 10px;
+    }
+
+    .price-photo {
+        grid-row: 1 / 3;
+        width: 56px;
+        height: 56px;
+    }
+
+    .price-copy {
+        align-self: end;
+    }
+
+    .price-text {
+        display: none;
+    }
+
+    .price-cost {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        align-self: start;
+    }
+
+    .price-cost strong {
+        font-size: 1.06rem;
+    }
+}
+
+/* Ana sayfadaki tarağın dişleri bir kez uzar. Sayaç gövdede durduğu için sayfa etkileşimli hâle
+   geçerken içerik yeniden çizilse de hareket baştan başlamaz. */
+@property --grow {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+@keyframes grow {
+    from { --grow: 0; }
+    to { --grow: 1; }
+}
+
+body:has(.salon-day) {
+    animation: grow 900ms var(--ease-out);
+}
+
+/* Süzgeç düğmeleri: Hizmetler ve Randevularım */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+}
+
+.chip {
+    min-height: 44px;
+    padding: 0 var(--space-16);
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.chip:hover:not([aria-pressed="true"], :disabled) {
+    border-color: var(--ink);
+    background: var(--closed);
+}
+
+.chip[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+}
+
+.chip:disabled {
+    cursor: wait;
+}
+
+.chip span {
+    margin-inline-start: 2px;
+    font-stretch: var(--tight);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .filters {
+        gap: 6px;
+    }
+
+    .chip {
+        padding-inline: 12px;
+        font-size: 0.88rem;
+    }
+}

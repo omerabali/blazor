@@ -1,0 +1,291 @@
+.hours {
+    color: var(--steel);
+}
+
+.calendar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 36px;
+}
+
+.dates {
+    flex: 1 1 330px;
+    min-width: 0;
+}
+
+.times {
+    flex: 1 1 430px;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-16);
+}
+
+/* Ay ve gün */
+.month-switch {
+    display: flex;
+    gap: var(--space-4);
+    margin-bottom: var(--space-12);
+    padding: var(--space-4);
+    border-radius: 9px;
+    background: #E3EAEE;
+}
+
+.month-tab {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--steel);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.month-tab[aria-pressed="true"] {
+    background: var(--paper);
+    box-shadow: 0 1px 3px rgb(20 32 42 / 18%);
+    color: var(--ink);
+}
+
+.week,
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.days {
+    border-radius: var(--radius-control);
+    scroll-margin-top: 5.5rem;
+}
+
+.week {
+    margin-bottom: var(--space-4);
+    color: var(--steel);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+.day {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    font-stretch: var(--tight);
+    font-size: 1rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.day:hover:not(:disabled, .is-selected) {
+    background: var(--blue-soft);
+}
+
+.day.is-today {
+    text-decoration: underline 3px var(--blue);
+    text-underline-offset: 6px;
+}
+
+.day:disabled {
+    color: var(--edge);
+    font-weight: 450;
+    cursor: not-allowed;
+}
+
+.day.is-off {
+    text-decoration: line-through;
+}
+
+.day.is-selected {
+    background: var(--lemon);
+    box-shadow: inset 0 0 0 2px var(--ink);
+    color: var(--ink);
+    font-weight: 650;
+}
+
+/* Saatler: 20 yarım saatlik tarak. Uygun saat uzun, dolu saat kısa diştir. */
+.hint {
+    padding-top: 10px;
+    font-size: 1.06rem;
+    line-height: 1.4;
+}
+
+.retained-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    border-radius: var(--radius-control);
+    background: var(--lemon-soft);
+}
+
+.retained-slot strong {
+    display: block;
+}
+
+.slots {
+    --scale: 1;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 14px 0;
+}
+
+.tooth {
+    display: block;
+}
+
+.tooth::before {
+    content: "";
+    display: block;
+    height: 12px;
+    background: var(--blue);
+    box-shadow: 0.5px 0 0 var(--blue);
+}
+
+.tooth.is-covered::before {
+    background: var(--lemon);
+    box-shadow: 0.5px 0 0 var(--lemon);
+}
+
+.tooth.is-rest::after {
+    content: "";
+    display: block;
+    height: calc(26px * var(--scale));
+    margin: 0 2px;
+    border-radius: 0 0 14px 14px;
+    background: var(--closed);
+}
+
+.slots[aria-hidden="true"] .tooth::before {
+    background: var(--blue-pale);
+    box-shadow: 0.5px 0 0 var(--blue-pale);
+}
+
+.slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    width: calc(100% - 4px);
+    height: calc(96px * var(--scale));
+    margin: 0 2px;
+    padding: 9px 0 0;
+    border: 2px solid var(--blue);
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+    background: var(--blue);
+    color: #fff;
+    cursor: pointer;
+}
+
+.slot:disabled {
+    cursor: not-allowed;
+}
+
+.slot .clock {
+    font-stretch: 66%;
+    font-size: 0.88rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+.tooth:nth-child(odd) .clock {
+    font-weight: 700;
+}
+
+.slot .tag {
+    font-stretch: var(--tight);
+    font-size: 0.77rem;
+    line-height: 1.2;
+}
+
+.slot.is-available:hover:not(:disabled, .is-chosen) {
+    border-color: var(--blue-deep);
+    background: var(--blue-deep);
+}
+
+.slot.is-busy {
+    height: var(--busy-height, 62px);
+    border-color: var(--busy);
+    background: var(--busy);
+    color: var(--steel);
+}
+
+.slot.is-past {
+    height: var(--busy-height, 62px);
+    border-color: var(--blue-pale);
+    background: var(--blue-pale);
+    color: var(--ink);
+}
+
+.slot.is-closed {
+    height: 48px;
+    border-color: var(--closed);
+    background: var(--closed);
+    color: var(--steel);
+}
+
+.slot.is-chosen {
+    height: calc(112px * var(--scale));
+    border-color: var(--ink);
+    background: var(--lemon);
+    color: var(--ink);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    color: var(--steel);
+    font-size: 0.88rem;
+    list-style: none;
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.swatch {
+    width: 12px;
+    height: 18px;
+    border-radius: 0 0 6px 6px;
+    background: var(--blue);
+}
+
+.swatch.is-busy { background: var(--busy); }
+.swatch.is-past { background: var(--blue-pale); }
+.swatch.is-closed { background: var(--closed); box-shadow: inset 0 0 0 1px var(--line); }
+
+.swatch.is-chosen {
+    border: 1.5px solid var(--ink);
+    border-top: 0;
+    background: var(--lemon);
+}
+
+@media (max-width: 640px) {
+    .day {
+        height: 42px;
+    }
+
+    .slots {
+        --scale: 0.66;
+        --busy-height: 49px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px 0;
+    }
+
+    .slot.is-closed {
+        height: 46px;
+    }
+}

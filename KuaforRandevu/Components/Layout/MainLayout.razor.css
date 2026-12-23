@@ -1,0 +1,131 @@
+.shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Üst çubukta filter veya transform kullanılmaz: telefondaki alt menü bu çubuğun içindedir ve ekrana sabitlenir. */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--ground);
+}
+
+.topbar-inner {
+    width: min(var(--page), 100% - 2 * var(--gutter));
+    min-height: 72px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.brand strong {
+    font-stretch: var(--narrow);
+    font-size: 1.76rem;
+    line-height: 1;
+}
+
+.canvas {
+    width: 100%;
+    flex: 1;
+}
+
+.foot {
+    margin-top: auto;
+    background: var(--ink);
+    color: #fff;
+}
+
+.foot :focus-visible {
+    outline-color: var(--lemon);
+}
+
+.foot-inner {
+    width: min(var(--page), 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 56px 0 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 40px var(--space-64);
+}
+
+.foot-inner > div {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 6px;
+}
+
+.foot-inner > .foot-brand {
+    gap: var(--space-16);
+    color: #C5D3DB;
+}
+
+.foot-mark {
+    color: #fff;
+    font-stretch: var(--narrow);
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.foot-label,
+.foot-copy {
+    color: #9FB6C3;
+    font-size: 0.88rem;
+}
+
+.foot-inner > div:not(.foot-brand) > p:not(.foot-label) {
+    padding-block: 3px;
+}
+
+.foot-inner > div > a:not(.btn) {
+    padding-block: 3px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.foot-inner > div > a:not(.btn):hover {
+    text-decoration: underline;
+}
+
+.foot-copy {
+    width: min(var(--page), 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding-bottom: var(--space-32);
+}
+
+@media (max-width: 860px) {
+    .shell {
+        padding-bottom: var(--tab-bar);
+    }
+
+    .topbar {
+        position: static;
+    }
+
+    .topbar-inner {
+        min-height: 60px;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand strong {
+        font-size: 1.5rem;
+    }
+}

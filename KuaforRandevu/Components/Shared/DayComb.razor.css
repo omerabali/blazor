@@ -1,0 +1,109 @@
+.comb {
+    --height: 26px;
+    --spine: 4px;
+    --spine-color: var(--blue);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    width: 100%;
+}
+
+/* Tarağın sırtı; dişler bundan aşağı iner. */
+.comb::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 var(--height);
+    height: var(--spine);
+    background: var(--spine-color);
+}
+
+.cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.cell i {
+    display: block;
+    height: var(--height);
+    margin-top: var(--spine);
+}
+
+.cell i::before {
+    content: "";
+    display: block;
+    height: 80%;
+    margin: 0 1px;
+    border-radius: 0 0 4px 4px;
+    background: var(--blue);
+}
+
+.cell i.is-past::before {
+    background: var(--blue-pale);
+}
+
+.cell i.is-closed::before {
+    height: 42%;
+    background: var(--busy);
+}
+
+.cell i.is-other::before {
+    height: 60%;
+    background: var(--busy);
+}
+
+.cell i.is-booked::before {
+    height: 100%;
+    background: var(--lemon);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.is-plain {
+    --height: 22px;
+    --spine-color: #9FB6C3;
+}
+
+.is-large {
+    --height: 64px;
+    --spine: 12px;
+}
+
+.is-large .cell i::before {
+    margin: 0 12%;
+    border-radius: 0 0 14px 14px;
+}
+
+.is-large .cell i.is-booked::before {
+    box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.hour {
+    padding-bottom: 6px;
+    color: var(--steel);
+    font-stretch: var(--tight);
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-align: center;
+}
+
+@media (max-width: 860px) {
+    .is-large {
+        --height: 48px;
+    }
+
+    .is-large .cell i::before {
+        margin: 0 1px;
+        border-radius: 0 0 6px 6px;
+    }
+
+    .hour {
+        width: 400%;
+        text-align: start;
+    }
+
+    .cell:nth-child(4n + 3) .hour {
+        display: none;
+    }
+}

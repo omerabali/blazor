@@ -1,0 +1,173 @@
+.booking-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-16) var(--space-32);
+}
+
+.booking-head > div {
+    display: grid;
+    gap: var(--space-12);
+}
+
+.booking-head h1 {
+    font-size: clamp(2.9rem, 5.4vw, 4.24rem);
+}
+
+.booking-head .chosen {
+    max-width: none;
+    color: var(--ink);
+}
+
+.chosen span {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.chosen a {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.notice {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: var(--radius-control);
+    background: var(--lemon-soft);
+}
+
+.page-head .notice {
+    max-width: none;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-24);
+    margin: 0;
+    padding: 0;
+    color: var(--steel);
+    font-size: 0.95rem;
+    font-weight: 500;
+    list-style: none;
+}
+
+.steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.step-no {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border: 1.5px solid var(--edge);
+    border-radius: 50%;
+    font-stretch: var(--tight);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.steps .is-done {
+    color: var(--ink);
+}
+
+.is-done .step-no {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #fff;
+}
+
+.steps .is-current {
+    color: var(--ink);
+    font-weight: 650;
+}
+
+.is-current .step-no {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+}
+
+.load-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+    margin-top: var(--space-16);
+}
+
+.book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: var(--space-24);
+    align-items: start;
+}
+
+.book .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+}
+
+.section-action {
+    justify-self: start;
+}
+
+.step-staff { grid-column: 1; grid-row: 1; }
+.step-time { grid-column: 1; grid-row: 2; }
+.step-form { grid-column: 1; grid-row: 3; }
+
+.step-summary {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 5.4rem;
+}
+
+@media (max-width: 960px) {
+    .booking-head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .book {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-12);
+    }
+
+    .step-staff,
+    .step-time,
+    .step-summary,
+    .step-form {
+        grid-column: 1;
+        grid-row: auto;
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+        width: 100%;
+        font-stretch: var(--tight);
+        font-size: 0.85rem;
+        line-height: 1.2;
+    }
+
+    .steps li {
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 6px;
+        text-align: center;
+    }
+}

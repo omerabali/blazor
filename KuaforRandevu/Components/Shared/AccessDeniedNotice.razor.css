@@ -1,0 +1,26 @@
+.denied {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-16);
+    max-width: 46rem;
+}
+
+.denied p:not(.eyebrow) {
+    max-width: 58ch;
+    color: var(--steel);
+    font-size: 1.06rem;
+}
+
+.denied .eyebrow {
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+.denied-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: var(--space-8);
+}

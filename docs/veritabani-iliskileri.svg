@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1210" width="1360" height="1210" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif" role="img" aria-labelledby="baslik aciklama">
+<title id="baslik">Atölye veritabanı ilişki diyagramı</title>
+<desc id="aciklama">Kullanıcı hesapları, çalışanlar, hizmetler, çalışma ve dolu saatler, randevular ve randevu hizmet satırları arasındaki ilişkiler.</desc>
+<rect width="1360" height="1210" fill="#f7f2ea"/>
+<text x="40" y="58" font-size="28" font-weight="600" fill="#1d1815">Atölye: veritabanı ilişki diyagramı</text>
+<text x="40" y="86" font-size="15" fill="#6f655c">SQLite ve Entity Framework Core. Identity tablolarının (AspNet…) yalnızca ilgili sütunları gösterilir.</text>
+<path d="M340 190 L400 190" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="354" y="181" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="386" y="181" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M710 190 L650 190" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="696" y="181" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="664" y="181" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M710 300 L190 300 L190 410" fill="none" stroke="#a3213b" stroke-width="3" stroke-linejoin="round"/>
+<text x="696" y="290" font-size="15" fill="#a3213b" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="205" y="398" font-size="15" fill="#a3213b" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<text x="445" y="289" font-size="14" fill="#a3213b" text-anchor="middle" font-weight="600" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">randevunun sahibi olan müşteri</text>
+<path d="M850 327 L850 410" fill="none" stroke="#a3213b" stroke-width="3" stroke-linejoin="round"/>
+<text x="835" y="347" font-size="15" fill="#a3213b" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="828" y="400" font-size="15" fill="#a3213b" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">0..1</text>
+<text x="864" y="373" font-size="14" fill="#a3213b" text-anchor="start" font-weight="600" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">çalışanın hesabı</text>
+<path d="M710 500 L340 500" fill="none" stroke="#a3213b" stroke-width="3" stroke-linejoin="round"/>
+<text x="696" y="490" font-size="15" fill="#a3213b" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="354" y="490" font-size="15" fill="#a3213b" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<text x="525" y="489" font-size="14" fill="#a3213b" text-anchor="middle" font-weight="600" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">randevunun çalışanı</text>
+<path d="M990 500 L1060 500" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="1004" y="491" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="1046" y="491" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M990 570 L1025 570 L1025 720 L1060 720" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="1004" y="561" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="1046" y="711" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M850 617 L850 910" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="864" y="637" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="864" y="900" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M650 985 L710 985" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="664" y="976" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="696" y="976" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M190 842 L190 910" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="204" y="860" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="204" y="902" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<path d="M400 985 L340 985" fill="none" stroke="#8d8177" stroke-width="2" stroke-linejoin="round"/>
+<text x="386" y="976" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="354" y="976" font-size="15" fill="#6f655c" text-anchor="middle" font-weight="700" stroke="#f7f2ea" stroke-width="6" stroke-linejoin="round" paint-order="stroke">n</text>
+<rect x="40" y="120" width="300" height="107" rx="8" fill="#fffdf9" stroke="#5d5148" stroke-width="1.5"/>
+<path d="M40 168 V128 a8 8 0 0 1 8 -8 H332 a8 8 0 0 1 8 8 V168 Z" fill="#5d5148"/>
+<text x="54" y="141" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Rol</text>
+<text x="54" y="159" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">AspNetRoles</text>
+<text x="54" y="188" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="102" y="188" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="50" y1="195" x2="330" y2="195" stroke="#e6dccf"/>
+<text x="54" y="213" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="213" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Name</text>
+<text x="328" y="213" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">Musteri, Calisan, Yonetici</text>
+<rect x="400" y="120" width="250" height="107" rx="8" fill="#fffdf9" stroke="#5d5148" stroke-width="1.5"/>
+<path d="M400 168 V128 a8 8 0 0 1 8 -8 H642 a8 8 0 0 1 8 8 V168 Z" fill="#5d5148"/>
+<text x="414" y="141" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Kullanıcının rolü</text>
+<text x="414" y="159" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">AspNetUserRoles</text>
+<text x="414" y="188" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">PK FK</text>
+<text x="462" y="188" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">UserId</text>
+<line x1="410" y1="195" x2="640" y2="195" stroke="#e6dccf"/>
+<text x="414" y="213" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">PK FK</text>
+<text x="462" y="213" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">RoleId</text>
+<rect x="710" y="120" width="280" height="207" rx="8" fill="#fffdf9" stroke="#5d5148" stroke-width="1.5"/>
+<path d="M710 168 V128 a8 8 0 0 1 8 -8 H982 a8 8 0 0 1 8 8 V168 Z" fill="#5d5148"/>
+<text x="724" y="141" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Kullanıcı hesabı</text>
+<text x="724" y="159" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">AspNetUsers</text>
+<text x="724" y="188" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="772" y="188" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="720" y1="195" x2="980" y2="195" stroke="#e6dccf"/>
+<text x="724" y="213" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">U</text>
+<text x="772" y="213" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">UserName</text>
+<text x="978" y="213" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">giriş adı</text>
+<line x1="720" y1="220" x2="980" y2="220" stroke="#e6dccf"/>
+<text x="724" y="238" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="238" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">FullName</text>
+<text x="978" y="238" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">ad soyad</text>
+<line x1="720" y1="245" x2="980" y2="245" stroke="#e6dccf"/>
+<text x="724" y="263" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="263" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Email</text>
+<line x1="720" y1="270" x2="980" y2="270" stroke="#e6dccf"/>
+<text x="724" y="288" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="288" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">PhoneNumber</text>
+<line x1="720" y1="295" x2="980" y2="295" stroke="#e6dccf"/>
+<text x="724" y="313" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="313" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">PasswordHash</text>
+<text x="978" y="313" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">şifre özeti</text>
+<rect x="40" y="410" width="300" height="432" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M40 458 V418 a8 8 0 0 1 8 -8 H332 a8 8 0 0 1 8 8 V458 Z" fill="#1d1815"/>
+<text x="54" y="431" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Randevu</text>
+<text x="54" y="449" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">Appointments</text>
+<text x="54" y="478" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="102" y="478" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="50" y1="485" x2="330" y2="485" stroke="#e6dccf"/>
+<text x="54" y="503" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">U</text>
+<text x="102" y="503" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Code</text>
+<text x="328" y="503" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">benzersiz kod</text>
+<line x1="50" y1="510" x2="330" y2="510" stroke="#e6dccf"/>
+<text x="54" y="528" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="102" y="528" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">CustomerId</text>
+<text x="328" y="528" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">müşteri hesabı</text>
+<line x1="50" y1="535" x2="330" y2="535" stroke="#e6dccf"/>
+<text x="54" y="553" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="102" y="553" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">EmployeeId</text>
+<text x="328" y="553" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">çalışan</text>
+<line x1="50" y1="560" x2="330" y2="560" stroke="#e6dccf"/>
+<text x="54" y="578" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="578" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">StartAt</text>
+<text x="328" y="578" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">başlangıç</text>
+<line x1="50" y1="585" x2="330" y2="585" stroke="#e6dccf"/>
+<text x="54" y="603" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="603" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">EndAt</text>
+<text x="328" y="603" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">bitiş</text>
+<line x1="50" y1="610" x2="330" y2="610" stroke="#e6dccf"/>
+<text x="54" y="628" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="628" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">TotalMinutes</text>
+<text x="328" y="628" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">onay anındaki süre</text>
+<line x1="50" y1="635" x2="330" y2="635" stroke="#e6dccf"/>
+<text x="54" y="653" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="653" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">TotalPrice</text>
+<text x="328" y="653" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">onay anındaki ücret</text>
+<line x1="50" y1="660" x2="330" y2="660" stroke="#e6dccf"/>
+<text x="54" y="678" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="678" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Status</text>
+<text x="328" y="678" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">aktif, tamamlandı, iptal</text>
+<line x1="50" y1="685" x2="330" y2="685" stroke="#e6dccf"/>
+<text x="54" y="703" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="703" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">CustomerName</text>
+<text x="328" y="703" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">ad soyad</text>
+<line x1="50" y1="710" x2="330" y2="710" stroke="#e6dccf"/>
+<text x="54" y="728" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="728" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">CustomerEmail</text>
+<text x="328" y="728" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">e-posta</text>
+<line x1="50" y1="735" x2="330" y2="735" stroke="#e6dccf"/>
+<text x="54" y="753" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="753" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">CustomerPhone</text>
+<text x="328" y="753" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">telefon</text>
+<line x1="50" y1="760" x2="330" y2="760" stroke="#e6dccf"/>
+<text x="54" y="778" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="778" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">CreatedAt</text>
+<text x="328" y="778" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">oluşturulma</text>
+<line x1="50" y1="785" x2="330" y2="785" stroke="#e6dccf"/>
+<text x="54" y="803" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="803" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">CancelledAt?</text>
+<text x="328" y="803" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">iptal zamanı</text>
+<line x1="50" y1="810" x2="330" y2="810" stroke="#e6dccf"/>
+<text x="54" y="828" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="828" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">CompletedAt?</text>
+<text x="328" y="828" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">tamamlanma</text>
+<rect x="710" y="410" width="280" height="207" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M710 458 V418 a8 8 0 0 1 8 -8 H982 a8 8 0 0 1 8 8 V458 Z" fill="#1d1815"/>
+<text x="724" y="431" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Çalışan</text>
+<text x="724" y="449" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">Employees</text>
+<text x="724" y="478" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="772" y="478" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="720" y1="485" x2="980" y2="485" stroke="#e6dccf"/>
+<text x="724" y="503" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK U</text>
+<text x="772" y="503" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">UserId?</text>
+<text x="978" y="503" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">çalışan hesabı</text>
+<line x1="720" y1="510" x2="980" y2="510" stroke="#e6dccf"/>
+<text x="724" y="528" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="528" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">FullName</text>
+<text x="978" y="528" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">ad soyad</text>
+<line x1="720" y1="535" x2="980" y2="535" stroke="#e6dccf"/>
+<text x="724" y="553" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="553" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Title</text>
+<text x="978" y="553" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">unvan</text>
+<line x1="720" y1="560" x2="980" y2="560" stroke="#e6dccf"/>
+<text x="724" y="578" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="578" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">ScheduleVersion</text>
+<text x="978" y="578" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">eşzamanlılık</text>
+<line x1="720" y1="585" x2="980" y2="585" stroke="#e6dccf"/>
+<text x="724" y="603" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="772" y="603" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Bio, Years, Image</text>
+<text x="978" y="603" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">tanıtım</text>
+<rect x="1060" y="410" width="260" height="182" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M1060 458 V418 a8 8 0 0 1 8 -8 H1312 a8 8 0 0 1 8 8 V458 Z" fill="#1d1815"/>
+<text x="1074" y="431" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Çalışma aralığı</text>
+<text x="1074" y="449" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">WorkingHours</text>
+<text x="1074" y="478" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="1122" y="478" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="1070" y1="485" x2="1310" y2="485" stroke="#e6dccf"/>
+<text x="1074" y="503" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="1122" y="503" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">EmployeeId</text>
+<text x="1308" y="503" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">çalışan</text>
+<line x1="1070" y1="510" x2="1310" y2="510" stroke="#e6dccf"/>
+<text x="1074" y="528" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="1122" y="528" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Day</text>
+<text x="1308" y="528" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">haftanın günü</text>
+<line x1="1070" y1="535" x2="1310" y2="535" stroke="#e6dccf"/>
+<text x="1074" y="553" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="1122" y="553" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Start</text>
+<text x="1308" y="553" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">başlangıç</text>
+<line x1="1070" y1="560" x2="1310" y2="560" stroke="#e6dccf"/>
+<text x="1074" y="578" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="1122" y="578" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">End</text>
+<text x="1308" y="578" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">bitiş</text>
+<rect x="1060" y="640" width="260" height="182" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M1060 688 V648 a8 8 0 0 1 8 -8 H1312 a8 8 0 0 1 8 8 V688 Z" fill="#1d1815"/>
+<text x="1074" y="661" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Dolu / kapalı saat</text>
+<text x="1074" y="679" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">BusySlots</text>
+<text x="1074" y="708" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="1122" y="708" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="1070" y1="715" x2="1310" y2="715" stroke="#e6dccf"/>
+<text x="1074" y="733" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="1122" y="733" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">EmployeeId</text>
+<text x="1308" y="733" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">çalışan</text>
+<line x1="1070" y1="740" x2="1310" y2="740" stroke="#e6dccf"/>
+<text x="1074" y="758" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="1122" y="758" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">StartAt</text>
+<text x="1308" y="758" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">başlangıç</text>
+<line x1="1070" y1="765" x2="1310" y2="765" stroke="#e6dccf"/>
+<text x="1074" y="783" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="1122" y="783" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">EndAt</text>
+<text x="1308" y="783" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">bitiş</text>
+<line x1="1070" y1="790" x2="1310" y2="790" stroke="#e6dccf"/>
+<text x="1074" y="808" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="1122" y="808" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Reason</text>
+<text x="1308" y="808" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">neden</text>
+<rect x="40" y="910" width="300" height="207" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M40 958 V918 a8 8 0 0 1 8 -8 H332 a8 8 0 0 1 8 8 V958 Z" fill="#1d1815"/>
+<text x="54" y="931" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Randevunun hizmet satırı</text>
+<text x="54" y="949" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">AppointmentLines</text>
+<text x="54" y="978" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="102" y="978" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="50" y1="985" x2="330" y2="985" stroke="#e6dccf"/>
+<text x="54" y="1003" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="102" y="1003" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">AppointmentId</text>
+<text x="328" y="1003" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">randevu</text>
+<line x1="50" y1="1010" x2="330" y2="1010" stroke="#e6dccf"/>
+<text x="54" y="1028" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="102" y="1028" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">ServiceId</text>
+<text x="328" y="1028" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">hizmet</text>
+<line x1="50" y1="1035" x2="330" y2="1035" stroke="#e6dccf"/>
+<text x="54" y="1053" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="1053" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">ServiceName</text>
+<text x="328" y="1053" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">onay anındaki ad</text>
+<line x1="50" y1="1060" x2="330" y2="1060" stroke="#e6dccf"/>
+<text x="54" y="1078" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="1078" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">DurationMinutes</text>
+<text x="328" y="1078" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">onay anındaki süre</text>
+<line x1="50" y1="1085" x2="330" y2="1085" stroke="#e6dccf"/>
+<text x="54" y="1103" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="102" y="1103" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Price</text>
+<text x="328" y="1103" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">onay anındaki ücret</text>
+<rect x="400" y="910" width="250" height="257" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M400 958 V918 a8 8 0 0 1 8 -8 H642 a8 8 0 0 1 8 8 V958 Z" fill="#1d1815"/>
+<text x="414" y="931" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Hizmet</text>
+<text x="414" y="949" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">Services</text>
+<text x="414" y="978" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="462" y="978" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Id</text>
+<line x1="410" y1="985" x2="640" y2="985" stroke="#e6dccf"/>
+<text x="414" y="1003" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700">U</text>
+<text x="462" y="1003" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">Name</text>
+<text x="638" y="1003" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">hizmet adı</text>
+<line x1="410" y1="1010" x2="640" y2="1010" stroke="#e6dccf"/>
+<text x="414" y="1028" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="462" y="1028" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Category</text>
+<text x="638" y="1028" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">kategori</text>
+<line x1="410" y1="1035" x2="640" y2="1035" stroke="#e6dccf"/>
+<text x="414" y="1053" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="462" y="1053" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">DurationMinutes</text>
+<text x="638" y="1053" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">süre (dk)</text>
+<line x1="410" y1="1060" x2="640" y2="1060" stroke="#e6dccf"/>
+<text x="414" y="1078" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="462" y="1078" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Price</text>
+<text x="638" y="1078" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">ücret</text>
+<line x1="410" y1="1085" x2="640" y2="1085" stroke="#e6dccf"/>
+<text x="414" y="1103" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="462" y="1103" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">IsActive</text>
+<text x="638" y="1103" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">aktiflik</text>
+<line x1="410" y1="1110" x2="640" y2="1110" stroke="#e6dccf"/>
+<text x="414" y="1128" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="462" y="1128" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Description</text>
+<text x="638" y="1128" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">açıklama</text>
+<line x1="410" y1="1135" x2="640" y2="1135" stroke="#e6dccf"/>
+<text x="414" y="1153" font-size="11" fill="#6f655c" text-anchor="start" font-weight="700"></text>
+<text x="462" y="1153" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">Image, Tag</text>
+<text x="638" y="1153" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">görsel, etiket</text>
+<rect x="710" y="910" width="280" height="107" rx="8" fill="#fffdf9" stroke="#1d1815" stroke-width="1.5"/>
+<path d="M710 958 V918 a8 8 0 0 1 8 -8 H982 a8 8 0 0 1 8 8 V958 Z" fill="#1d1815"/>
+<text x="724" y="931" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Çalışanın verdiği hizmet</text>
+<text x="724" y="949" font-size="13" fill="#d9cfc4" text-anchor="start" font-weight="400">EmployeeServices</text>
+<text x="724" y="978" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">PK FK</text>
+<text x="772" y="978" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">EmployeeId</text>
+<text x="978" y="978" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">çalışan</text>
+<line x1="720" y1="985" x2="980" y2="985" stroke="#e6dccf"/>
+<text x="724" y="1003" font-size="11" fill="#a3213b" text-anchor="start" font-weight="700">PK FK</text>
+<text x="772" y="1003" font-size="14" fill="#1d1815" text-anchor="start" font-weight="600">ServiceId</text>
+<text x="978" y="1003" font-size="12.5" fill="#6f655c" text-anchor="end" font-weight="400">hizmet</text>
+<rect x="1060" y="120" width="260" height="207" rx="8" fill="none" stroke="#e6dccf" stroke-width="1.5"/>
+<text x="1074" y="147" font-size="16" fill="#1d1815" text-anchor="start" font-weight="600">Gösterim</text>
+<text x="1074" y="173" font-size="13" fill="#6f655c" text-anchor="start" font-weight="700">PK</text>
+<text x="1122" y="173" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">birincil anahtar</text>
+<text x="1074" y="196" font-size="13" fill="#a3213b" text-anchor="start" font-weight="700">FK</text>
+<text x="1122" y="196" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">yabancı anahtar</text>
+<text x="1074" y="219" font-size="13" fill="#6f655c" text-anchor="start" font-weight="700">U</text>
+<text x="1122" y="219" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">benzersiz</text>
+<text x="1074" y="242" font-size="13" fill="#6f655c" text-anchor="start" font-weight="700">?</text>
+<text x="1122" y="242" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">boş olabilir</text>
+<text x="1074" y="265" font-size="13" fill="#6f655c" text-anchor="start" font-weight="700">1, n</text>
+<text x="1122" y="265" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">bire çok ilişki</text>
+<line x1="1074" y1="291" x2="1110" y2="291" stroke="#a3213b" stroke-width="3"/>
+<text x="1122" y="296" font-size="14" fill="#1d1815" text-anchor="start" font-weight="400">kayıt sahipliği</text>
+<text x="525" y="560" font-size="16" fill="#a3213b" text-anchor="middle" font-weight="600">Kayıt kime ait?</text>
+<text x="525" y="581" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">Müşteri: CustomerId değeri kendi</text>
+<text x="525" y="602" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">hesabı olan randevuları görür</text>
+<text x="525" y="623" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">ve iptal eder.</text>
+<text x="525" y="665" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">Çalışan: UserId ile hesabına bağlı</text>
+<text x="525" y="686" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">çalışan kaydının takvimini görür</text>
+<text x="525" y="707" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">ve randevularını tamamlar.</text>
+<text x="525" y="749" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">Yönetici: rolü gereği hizmetleri,</text>
+<text x="525" y="770" font-size="14" fill="#1d1815" text-anchor="middle" font-weight="400">eşleştirmeleri ve saatleri yönetir.</text>
+</svg>

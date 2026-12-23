@@ -1,0 +1,249 @@
+.record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+}
+
+.record-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px var(--space-32);
+}
+
+.record-head > div:first-child {
+    display: grid;
+    gap: var(--space-12);
+}
+
+.record-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-16);
+}
+
+.record-time strong {
+    font-stretch: var(--tight);
+    font-size: 1.42rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-8);
+    max-width: 30rem;
+}
+
+.record-actions ::deep [role="status"] {
+    flex: 1 0 100%;
+}
+
+/* Boş bildirim alanı yer tutmaz ama ekran okuyucu için sayfada kalır. */
+.record-actions ::deep [role="status"]:empty {
+    position: absolute;
+}
+
+.record-grid {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: start;
+}
+
+.record-side,
+.record-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+}
+
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+.record-staff {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+}
+
+.record-staff img {
+    width: 64px;
+    height: 76px;
+    flex: none;
+    border-radius: 6px;
+    background: var(--busy);
+    object-fit: cover;
+}
+
+.record-staff span {
+    display: grid;
+    line-height: 1.35;
+}
+
+.record-staff strong {
+    font-size: 1.12rem;
+    font-weight: 650;
+}
+
+.record-staff small {
+    color: var(--steel);
+    font-size: 0.92rem;
+}
+
+.record-list {
+    display: grid;
+    margin: 0;
+}
+
+.record-list div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px var(--space-16);
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+.record-list div:last-child {
+    padding-bottom: 0;
+}
+
+.record-list dt {
+    color: var(--steel);
+}
+
+.record-list dd {
+    min-width: 0;
+    margin: 0;
+    margin-inline-start: auto;
+    font-weight: 600;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+.record-lines {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.record-lines th,
+.record-lines td {
+    padding: 11px 0 11px var(--space-12);
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+}
+
+.record-lines th:first-child,
+.record-lines td:first-child {
+    padding-inline-start: 0;
+}
+
+.record-lines thead th {
+    color: var(--steel);
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.record-lines tbody td:first-child {
+    font-weight: 600;
+}
+
+.record-lines td:not(:first-child),
+.record-lines thead th:not(:first-child) {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+
+.record-lines tbody tr:last-child td {
+    border-bottom: 2px solid var(--ink);
+}
+
+.record-lines tfoot th,
+.record-lines tfoot td {
+    padding-bottom: 0;
+    border-bottom: 0;
+    font-weight: 600;
+    vertical-align: baseline;
+}
+
+.record-lines tfoot td:last-child {
+    font-stretch: var(--narrow);
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.record-history {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.record-history span {
+    display: inline-block;
+    min-width: 8rem;
+    color: var(--steel);
+}
+
+.record-history .is-cancelled span {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.record-history .is-completed span {
+    color: var(--green);
+    font-weight: 600;
+}
+
+@media (max-width: 960px) {
+    .record {
+        gap: 20px;
+    }
+
+    .record-actions {
+        width: 100%;
+        max-width: none;
+    }
+
+    .record-actions ::deep .btn {
+        flex: 1 1 auto;
+    }
+
+    .record-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .record-grid,
+    .record-side,
+    .record-main {
+        gap: var(--space-12);
+    }
+
+    .record-main {
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .record-lines {
+        font-size: 0.94rem;
+    }
+
+    .record-lines th,
+    .record-lines td {
+        padding-inline-start: var(--space-8);
+    }
+}

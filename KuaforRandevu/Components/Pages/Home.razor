@@ -1,0 +1,177 @@
+@page "/"
+@inject CatalogService Catalog
+@inject SalonContentService Content
+@inject ScheduleService Schedule
+@inject SalonClock Clock
+
+<PageTitle>Atölye</PageTitle>
+
+@if (_loadError is not null)
+{
+    <div class="page">
+        <p class="banner" role="alert">@_loadError</p>
+    </div>
+}
+else if (!_ready)
+{
+    <div class="page">
+        <p class="status">Salon açılıyor…</p>
+    </div>
+}
+else
+{
+    <section class="hero">
+        <div class="wrap hero-grid">
+            <div class="hero-copy">
+                <h1>Saçınız için <br />sakin bir saat.</h1>
+                <p class="lead">Hizmeti seçin, o işi yapan çalışanı ve uygun saati ayırın.</p>
+                <a class="btn lemon" href="services">Hizmet seç</a>
+            </div>
+            <img class="hero-photo" src="images/services/s01.jpg" alt="Berber mavi bir tarak ve makasla saç kesiyor" fetchpriority="high" />
+        </div>
+    </section>
+    <SalonDayComb Date="_combDate" Counts="_freeCounts" Now="_now" />
+
+    <section class="wrap services" aria-labelledby="services-heading">
+        <div class="categories">
+            <h2 id="services-heading">Hizmetler</h2>
+            <nav aria-label="Hizmet kategorileri">
+                @foreach (var category in _services.GroupBy(service => service.Category))
+                {
+                    <a href="@($"services?kategori={Uri.EscapeDataString(category.Key)}")">@category.Key <span>@category.Count() hizmet</span></a>
+                }
+            </nav>
+        </div>
+        <div class="featured">
+            <header class="section-line">
+                <h3>Öne çıkan hizmetler</h3>
+                <a href="services">Tüm hizmetler</a>
+            </header>
+            <ul class="price-list">
+                @foreach (var service in Featured)
+                {
+                    <li @key="service.Id">
+                        <a class="price-row" href="@($"services?hizmet={service.Id}")">
+                            @if (!string.IsNullOrWhiteSpace(service.Image))
+                            {
+                                <img class="price-photo" src="@service.Image" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="price-photo"></span>
+                            }
+                            <span class="price-copy">
+                                <span class="price-name">@service.Name</span>
+                                <span class="price-text">@service.Description</span>
+                            </span>
+                            <span class="price-cost">
+                                <strong>@SalonFormat.Money(service.Price)</strong>
+                                <DurationComb Minutes="service.DurationMinutes" />
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="team-heading">
+        <header class="section-line">
+            <h2 id="team-heading">Atölye ekibi</h2>
+            <a href="ekip">Tüm ekip</a>
+        </header>
+        <ul class="team">
+            @foreach (var employee in _employees)
+            {
+                <li @key="employee.Id">
+                    <a href="@($"ekip?calisan={employee.Id}")">
+                        <Portrait Src="@employee.Image" Name="@employee.FullName" />
+                        <span>@employee.FullName</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <div class="wrap closing">
+        @if (_quotes.Count > 0)
+        {
+            <section class="reviews" aria-labelledby="reviews-heading">
+                <h2 id="reviews-heading">Müşteri yorumları</h2>
+                @foreach (var quote in _quotes.Take(3))
+                {
+                    <figure>
+                        <blockquote>“@quote.Text”</blockquote>
+                        <figcaption><strong>@quote.Name</strong> · @quote.Service · 5 üzerinden @quote.Rating</figcaption>
+                    </figure>
+                }
+            </section>
+        }
+        <section class="visit" aria-labelledby="visit-heading">
+            <img src="images/hero.jpg" alt="Atölye salonunun içi" loading="lazy" />
+            <div>
+                <h2 id="visit-heading">Atölye’ye uğrayın</h2>
+                <p>@_salon.Address</p>
+                <p>@_salon.Hours · <a href="@Tel(_salon.Phone)">@_salon.Phone</a> · <a href="@InstagramUrl(_salon.Instagram)">@_salon.Instagram</a></p>
+                <a class="btn ghost" href="salon">Salon hakkında</a>
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    private const int FeaturedCount = 6;
+
+    /// <summary>Son başlangıç saati geçince tarak ertesi günü gösterir.</summary>
+    private static readonly TimeOnly LastStart = AvailabilityService.Closes.AddMinutes(-AvailabilityService.StepMinutes);
+
+    private IReadOnlyList<ServiceItem> _services = [];
+    private IReadOnlyList<EmployeeItem> _employees = [];
+    private IReadOnlyList<Testimonial> _quotes = [];
+    private SalonProfile _salon = new();
+    private IReadOnlyList<int> _freeCounts = [];
+    private DateOnly _combDate;
+    private DateTime _now;
+    private string? _loadError;
+    private bool _ready;
+
+    private IReadOnlyList<ServiceItem> Featured
+    {
+        get
+        {
+            var popular = _services.Where(service => service.Tag == "Popüler").Take(FeaturedCount).ToList();
+            return popular.Count >= FeaturedCount ? popular : _services.Take(FeaturedCount).ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _now = Clock.Now;
+            _combDate = DateOnly.FromDateTime(_now).AddDays(TimeOnly.FromDateTime(_now) < LastStart ? 0 : 1);
+            _freeCounts = await Schedule.GetFreeStaffCountsAsync(_combDate);
+            _services = await Catalog.GetActiveServicesAsync();
+            _employees = await Catalog.GetEmployeesAsync();
+            _salon = await Content.GetSalonAsync();
+            _quotes = await Content.GetTestimonialsAsync();
+            _ready = true;
+        }
+        catch (Exception)
+        {
+            _loadError = "Salon bilgileri yüklenemedi. Sayfayı yenileyin.";
+        }
+    }
+
+    private static string Tel(string phone)
+    {
+        var digits = new string((phone ?? "").Where(char.IsDigit).ToArray());
+        return string.IsNullOrEmpty(digits) ? "tel:02882144590" : "tel:" + digits;
+    }
+
+    private static string InstagramUrl(string handle)
+    {
+        var name = (handle ?? "").Trim().TrimStart('@');
+        return string.IsNullOrEmpty(name) ? "https://instagram.com/atolye.kirklareli" : "https://instagram.com/" + name;
+    }
+}

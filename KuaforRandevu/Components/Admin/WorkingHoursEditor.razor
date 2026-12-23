@@ -1,0 +1,145 @@
+@inject AdminSalonService Admin
+
+<section class="panel admin-section" aria-labelledby="hours-heading">
+    <div class="section-head">
+        <div>
+            <h3 id="hours-heading">Çalışma saatleri</h3>
+            <p class="note">Salon 09:00–19:00 açıktır. Randevu, çalışanın bu aralıklarına tamamen sığmalıdır; mola saatleri randevuya kapalıdır.</p>
+        </div>
+    </div>
+    <EditForm Model="_week" OnSubmit="SaveAsync" Context="form" novalidate>
+        <DataAnnotationsValidator />
+        <div class="table-wrap">
+            <table class="admin-table hours">
+                <thead>
+                    <tr>
+                        <th scope="col">Gün</th>
+                        <th scope="col">Çalışıyor</th>
+                        <th scope="col">Başlangıç</th>
+                        <th scope="col">Bitiş</th>
+                        <th scope="col">Mola</th>
+                        <th scope="col">Mola başı</th>
+                        <th scope="col">Mola sonu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var day in _week.Days)
+                    {
+                        var name = SalonFormat.DayName(day.Day);
+                        <tr @key="day.Day" class="@(day.Works ? null : "is-inactive") @(day.HasBreak ? "has-break" : null)">
+                            <th scope="row">@name</th>
+                            <td class="cell-check cell-works"><label><InputCheckbox @bind-Value="day.Works" @bind-Value:after="() => OnChanged(form, day)" aria-label="@($"{name} çalışıyor")" /><span class="cell-label">Çalışıyor</span></label></td>
+                            <td class="cell-time">
+                                <label><span class="cell-label">Başlangıç</span><TimeSelect @bind-Value="day.Start" @bind-Value:after="() => OnChanged(form, day)" disabled="@(!day.Works)" aria-label="@($"{name} başlangıç")" /></label>
+                                <ValidationMessage For="() => day.Start" />
+                            </td>
+                            <td class="cell-time">
+                                <label><span class="cell-label">Bitiş</span><TimeSelect @bind-Value="day.End" @bind-Value:after="() => OnChanged(form, day)" disabled="@(!day.Works)" aria-label="@($"{name} bitiş")" /></label>
+                                <ValidationMessage For="() => day.End" />
+                            </td>
+                            <td class="cell-check"><label><InputCheckbox @bind-Value="day.HasBreak" @bind-Value:after="() => OnChanged(form, day)" disabled="@(!day.Works)" aria-label="@($"{name} mola var")" /><span class="cell-label">Mola var</span></label></td>
+                            <td class="cell-time cell-break">
+                                <label><span class="cell-label">Mola başı</span><TimeSelect @bind-Value="day.BreakStart" @bind-Value:after="() => OnChanged(form, day)" disabled="@(!day.Works || !day.HasBreak)" aria-label="@($"{name} mola başı")" /></label>
+                                <ValidationMessage For="() => day.BreakStart" />
+                            </td>
+                            <td class="cell-time cell-break">
+                                <label><span class="cell-label">Mola sonu</span><TimeSelect @bind-Value="day.BreakEnd" @bind-Value:after="() => OnChanged(form, day)" disabled="@(!day.Works || !day.HasBreak)" aria-label="@($"{name} mola sonu")" /></label>
+                                <ValidationMessage For="() => day.BreakEnd" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="form-result" role="status">
+            @if (_message is not null)
+            {
+                <p class="@(_ok ? "ok-banner" : "banner")">@_message</p>
+            }
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit" disabled="@_busy">@(_busy ? "Kaydediliyor…" : "Saatleri kaydet")</button>
+            <button class="btn ghost" type="button" disabled="@_busy" @onclick="Reset">Değişiklikleri geri al</button>
+        </div>
+    </EditForm>
+</section>
+
+@code {
+    private WeekForm _week = new();
+    private int? _loadedFor;
+    private string? _message;
+    private bool _ok;
+    private bool _busy;
+
+    [Parameter, EditorRequired] public AdminEmployeeDetail Employee { get; set; } = default!;
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_loadedFor == Employee.Id)
+            return;
+        Reset();
+        _loadedFor = Employee.Id;
+    }
+
+    private void Reset()
+    {
+        _message = null;
+        _week = new WeekForm
+        {
+            Days = Employee.WorkingDays.Select(day => new WorkingDayForm
+            {
+                Day = day.Day,
+                Works = day.Works,
+                Start = day.Start,
+                End = day.End,
+                HasBreak = day.HasBreak,
+                BreakStart = day.BreakStart,
+                BreakEnd = day.BreakEnd
+            }).ToList()
+        };
+    }
+
+    /// <summary>Günün saatleri birbirine bağlıdır: biri değişince o günde görünen hatalar yeniden denetlenir.</summary>
+    private void OnChanged(EditContext form, WorkingDayForm day)
+    {
+        _message = null;
+        form.RefreshErrors(day, WorkingDayForm.TimeFields);
+    }
+
+    private async Task SaveAsync(EditContext form)
+    {
+        var invalidDays = new List<string>();
+        foreach (var day in _week.Days)
+        {
+            if (!form.ValidateFields(day, WorkingDayForm.TimeFields))
+                invalidDays.Add(SalonFormat.DayName(day.Day));
+        }
+
+        if (invalidDays.Count > 0)
+        {
+            _message = $"Kaydedilmedi. İşaretli saatleri düzeltin: {string.Join(", ", invalidDays)}.";
+            _ok = false;
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await Admin.SaveWorkingHoursAsync(Employee.Id, _week.Days);
+            _message = result.Message;
+            _ok = result.Succeeded;
+            if (result.Succeeded)
+                await OnSaved.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private sealed class WeekForm
+    {
+        public List<WorkingDayForm> Days { get; set; } = [];
+    }
+}

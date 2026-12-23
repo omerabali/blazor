@@ -1,0 +1,21 @@
+.back {
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.back a {
+    display: inline-block;
+    padding-block: 9px;
+    text-decoration: none;
+}
+
+.back a:hover {
+    text-decoration: underline;
+}
+
+.feedback {
+    padding: 14px 18px;
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    font-weight: 500;
+}

@@ -1,0 +1,154 @@
+.salon-day {
+    --tooth: 150px;
+}
+
+/* Üstteki mavi alanla ve dişlerle birer piksel üst üste biner; ölçek ne olursa olsun arada çizgi görünmez. */
+.spine {
+    margin-top: -1px;
+    background: var(--blue);
+    color: #fff;
+}
+
+.caption,
+.hours {
+    width: min(var(--page), 100% - 2 * var(--gutter));
+    margin-inline: auto;
+}
+
+.caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-32);
+    padding-top: 36px;
+    color: #DCEDF6;
+    font-size: 0.95rem;
+}
+
+.caption strong {
+    color: #fff;
+}
+
+.hours,
+.row {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+}
+
+.hours {
+    padding: 14px 0 10px;
+    font-stretch: var(--tight);
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.hours span {
+    justify-self: center;
+}
+
+.hours span:nth-child(n) {
+    grid-column: span 2;
+    justify-self: start;
+    width: 50%;
+    text-align: center;
+}
+
+.teeth {
+    display: grid;
+    grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--page)) minmax(var(--gutter), 1fr);
+    height: var(--tooth);
+    margin-top: -1px;
+}
+
+.end {
+    border-radius: 0 0 16px 0;
+    background: var(--blue);
+}
+
+.end:last-child {
+    border-radius: 0 0 0 16px;
+}
+
+.row {
+    align-items: start;
+}
+
+.tooth {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    justify-self: center;
+    width: 54%;
+    max-width: 34px;
+    min-height: 38px;
+    height: calc(var(--h) / 100 * var(--tooth) * clamp(0, var(--grow) * 1.5 - var(--i) * 0.025, 1));
+    padding-bottom: 11px;
+    border-radius: 0 0 20px 20px;
+    background: var(--blue);
+    color: #fff;
+    font-stretch: var(--tight);
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.tooth.is-past {
+    background: var(--blue-pale);
+    color: var(--ink);
+}
+
+.tooth.is-now {
+    border: 2px solid var(--ink);
+    border-top: 0;
+    background: var(--lemon);
+    color: var(--ink);
+}
+
+.tooth.is-none {
+    background: var(--busy);
+    color: var(--ink);
+}
+
+@media (max-width: 860px) {
+    .salon-day {
+        --tooth: 112px;
+    }
+
+    .caption {
+        padding-top: 30px;
+    }
+
+    .how {
+        display: none;
+    }
+
+    .hours span:nth-child(even) {
+        visibility: hidden;
+    }
+
+    .hours span:nth-child(n) {
+        width: auto;
+    }
+
+    .end {
+        border-radius: 0 0 10px 0;
+    }
+
+    .end:last-child {
+        border-radius: 0 0 0 10px;
+    }
+
+    .tooth {
+        width: 62%;
+        min-height: 14px;
+        padding: 0;
+        border-radius: 0 0 6px 6px;
+        font-size: 0;
+    }
+
+    .tooth.is-now {
+        border-width: 1.5px;
+    }
+}

@@ -1,0 +1,27 @@
+<div class="page">
+    <section class="denied" role="alert">
+        <p class="eyebrow">403 · Erişim reddedildi</p>
+        <h1>@Title</h1>
+        <p>@Message</p>
+        <div class="denied-actions">
+            <a class="btn" href="@BackHref">@BackText</a>
+        </div>
+    </section>
+</div>
+
+@code {
+    // Yalnızca sayfa sunucuda ilk kez çizilirken doludur; etkileşimli bağlantıda null olur.
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [Parameter] public string Title { get; set; } = "Bu sayfa için yetkiniz yok.";
+    [Parameter] public string Message { get; set; } = "Hesabınızın rolü bu işleme izin vermiyor. Farklı bir hesapla giriş yapabilir veya ana sayfaya dönebilirsiniz.";
+    [Parameter] public string BackHref { get; set; } = "";
+    [Parameter] public string BackText { get; set; } = "Ana sayfaya dön";
+
+    /// <summary>Ekranda yazan 403, sunucunun HTTP yanıt kodu da olur.</summary>
+    protected override void OnInitialized()
+    {
+        if (HttpContext is { Response.HasStarted: false })
+            HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+    }
+}

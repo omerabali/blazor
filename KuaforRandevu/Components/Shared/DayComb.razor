@@ -1,0 +1,51 @@
+@* Bir günün küçük tarağı: 09:00–19:00 arasındaki 20 yarım saat. Aynı bilgi yanında yazıyla da verilir. *@
+<span class="comb @(Working is null ? "is-plain" : null) @(Large ? "is-large" : null)" aria-hidden="true">
+    @for (var index = 0; index < ToothCount; index++)
+    {
+        <span class="cell">
+            @if (Large && index % 2 == 0)
+            {
+                <span class="hour">@SalonFormat.Clock(TimeAt(index))</span>
+            }
+            <i class="@StateClass(TimeAt(index))"></i>
+        </span>
+    }
+</span>
+
+@code {
+    private static readonly int ToothCount = AvailabilityService.MaxDurationMinutes / AvailabilityService.StepMinutes;
+
+    [Parameter, EditorRequired] public DateOnly Date { get; set; }
+
+    /// <summary>Randevuların kapladığı aralıklar.</summary>
+    [Parameter] public IReadOnlyCollection<Block> Booked { get; set; } = [];
+
+    /// <summary>Çalışanın o günkü çalışma aralıkları. Verilmezse yalnızca randevunun günün neresinde olduğu gösterilir.</summary>
+    [Parameter] public IReadOnlyList<TimeRange>? Working { get; set; }
+
+    /// <summary>Çalışana kapatılmış aralıklar.</summary>
+    [Parameter] public IReadOnlyCollection<Block> Closed { get; set; } = [];
+
+    /// <summary>Verilirse geçmiş boş saatler soluk çizilir.</summary>
+    [Parameter] public DateTime? Now { get; set; }
+
+    /// <summary>Saat yazılı, büyük çizim (randevu kaydı sayfası).</summary>
+    [Parameter] public bool Large { get; set; }
+
+    private static TimeOnly TimeAt(int index) => AvailabilityService.Opens.AddMinutes(index * AvailabilityService.StepMinutes);
+
+    private string StateClass(TimeOnly time)
+    {
+        var start = Date.ToDateTime(time);
+        var end = start.AddMinutes(AvailabilityService.StepMinutes);
+        if (Booked.Any(block => start < block.End && end > block.Start))
+            return "is-booked";
+        if (Working is null)
+            return "is-other";
+
+        var works = Working.Any(range => range.Start <= time && time < range.End);
+        if (!works || Closed.Any(block => start < block.End && end > block.Start))
+            return "is-closed";
+        return end <= Now ? "is-past" : "is-free";
+    }
+}

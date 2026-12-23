@@ -1,0 +1,69 @@
+<div class="groups">
+    @foreach (var group in Groups)
+    {
+        <section class="group" aria-label="@group.Key">
+            <h2>@group.Key</h2>
+            <ul class="price-list grid">
+                @foreach (var service in group)
+                {
+                    var id = service.Id;
+                    var selected = SelectedIds.Contains(id);
+                    <li @key="id" class="price-row @(selected ? "is-selected" : null)">
+                        <button type="button" class="photo" aria-label="@($"{service.Name} incele")" title="İncele" @onclick="() => OnInspect.InvokeAsync(service)">
+                            @if (!string.IsNullOrWhiteSpace(service.Image))
+                            {
+                                <img class="price-photo" src="@service.Image" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="price-photo letters">@(string.IsNullOrEmpty(service.Name) ? "?" : service.Name[..1])</span>
+                            }
+                            <svg class="zoom" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                <circle cx="8.5" cy="8.5" r="4.5" />
+                                <path d="m12 12 4 4" />
+                            </svg>
+                        </button>
+                        <button type="button" class="body" aria-pressed="@(selected ? "true" : "false")" @onclick="() => OnToggle.InvokeAsync(id)">
+                            <span class="price-copy">
+                                <span class="price-name">
+                                    @service.Name
+                                    @if (!string.IsNullOrWhiteSpace(service.Tag))
+                                    {
+                                        <span class="price-tag">@service.Tag</span>
+                                    }
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(service.Description))
+                                {
+                                    <span class="price-text">@service.Description</span>
+                                }
+                            </span>
+                            <span class="price-cost">
+                                <strong>@SalonFormat.Money(service.Price)</strong>
+                                <DurationComb Minutes="service.DurationMinutes" />
+                            </span>
+                            <span class="flag" aria-hidden="true">@(selected ? "✓ Seçili" : "+ Ekle")</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly string[] CategoryOrder = ServiceCategories.All;
+
+    [Parameter] public IReadOnlyList<ServiceItem> Services { get; set; } = [];
+    [Parameter] public IReadOnlyCollection<int> SelectedIds { get; set; } = [];
+    [Parameter] public EventCallback<int> OnToggle { get; set; }
+    [Parameter] public EventCallback<ServiceItem> OnInspect { get; set; }
+
+    private IEnumerable<IGrouping<string, ServiceItem>> Groups =>
+        Services
+            .GroupBy(service => string.IsNullOrWhiteSpace(service.Category) ? "Diğer" : service.Category)
+            .OrderBy(group =>
+            {
+                var index = Array.IndexOf(CategoryOrder, group.Key);
+                return index < 0 ? CategoryOrder.Length : index;
+            });
+}

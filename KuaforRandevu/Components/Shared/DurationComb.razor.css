@@ -1,0 +1,26 @@
+.duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--duration-text, var(--steel));
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.teeth {
+    display: inline-flex;
+    gap: 2px;
+    height: 12px;
+    border-top: 2px solid var(--duration-teeth, var(--blue));
+}
+
+i {
+    width: 4px;
+    height: 100%;
+    border-radius: 0 0 2px 2px;
+    background: var(--duration-teeth, var(--blue));
+}
+
+.is-half {
+    height: 50%;
+}

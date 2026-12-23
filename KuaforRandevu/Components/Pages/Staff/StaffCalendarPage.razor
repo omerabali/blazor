@@ -1,0 +1,259 @@
+@page "/staff/calendar"
+@attribute [Authorize(Roles = Roles.Employee)]
+@using System.Globalization
+@inject StaffCalendarService Calendar
+@inject SalonClock Clock
+@implements IDisposable
+
+<PageTitle>Takvimim</PageTitle>
+
+<div class="page">
+@if (_loadError is not null)
+{
+    <p class="banner" role="alert">@_loadError</p>
+}
+else if (!_loaded)
+{
+    <p class="status" role="status">Takvim yükleniyor…</p>
+}
+else if (_calendar is null)
+{
+    <header class="page-head">
+        <h1>Takvim bulunamadı</h1>
+        <p>Hesabınız bir çalışan kaydına bağlı değil. Yöneticiyle görüşün.</p>
+    </header>
+}
+else
+{
+    var now = Clock.Now;
+    var appointments = _calendar.Days.SelectMany(day => day.Appointments).ToList();
+    var waiting = appointments.Count(item => StaffCalendarService.CanComplete(item, now));
+    <header class="page-head staff-head">
+        @if (_calendar.EmployeeImage is { Length: > 0 } face)
+        {
+            <img src="@face" alt="" />
+        }
+        <div>
+            <h1>Takvimim</h1>
+            <p>@_calendar.EmployeeName · @_calendar.EmployeeTitle. Yalnızca size atanmış randevular ve kapalı saatleriniz görünür.</p>
+        </div>
+    </header>
+
+    <div class="week-bar">
+        <nav class="week-nav" aria-label="Hafta seçimi">
+            <a class="btn ghost small" href="@WeekHref(_weekStart.AddDays(-7))">← Önceki hafta</a>
+            <strong aria-live="polite">@SalonFormat.Week(_weekStart, _weekStart.AddDays(6))</strong>
+            <a class="btn ghost small" href="@WeekHref(_weekStart.AddDays(7))">Sonraki hafta →</a>
+            @if (_weekStart != WeekOf(Clock.Today))
+            {
+                <a class="this-week" href="staff/calendar">Bu haftaya dön</a>
+            }
+        </nav>
+
+        <ul class="week-stats" aria-label="Hafta özeti">
+            <li><strong>@appointments.Count(item => item.IsActive)</strong> aktif</li>
+            <li><strong>@appointments.Count(item => item.IsCompleted)</strong> tamamlandı</li>
+            <li><strong>@appointments.Count(item => item.IsCancelled)</strong> iptal</li>
+            <li class="@(waiting > 0 ? "is-waiting" : null)"><strong>@waiting</strong> tamamlanmayı bekliyor</li>
+        </ul>
+    </div>
+
+    <div role="status">
+        @if (_feedback is not null)
+        {
+            <p class="@(_feedbackOk ? "ok-banner" : "banner")">@_feedback</p>
+        }
+    </div>
+
+    <ol class="week">
+        @foreach (var day in _calendar.Days)
+        {
+            var isToday = day.Date == Clock.Today;
+            var entries = Entries(day).ToList();
+            <li @key="day.Date" class="day @(isToday ? "is-today" : null) @(day.WorkingRanges.Count == 0 ? "is-off" : null)">
+                <header class="day-head">
+                    <h2>
+                        @SalonFormat.DayName(day.Date.DayOfWeek)
+                        @if (isToday)
+                        {
+                            <span class="today-tag">Bugün</span>
+                        }
+                    </h2>
+                    <p>@SalonFormat.DayAndMonth(day.Date) · @WorkingText(day)</p>
+                    @if (day.WorkingRanges.Count > 0)
+                    {
+                        <DayComb Date="day.Date" Now="now" Working="day.WorkingRanges" Closed="ClosedBlocks(day)" Booked="BookedBlocks(day)" />
+                    }
+                </header>
+
+                @if (entries.Count == 0)
+                {
+                    <p class="day-empty">@(day.WorkingRanges.Count == 0 ? "Bu gün çalışmıyorsunuz." : "Randevu yok.")</p>
+                }
+                else
+                {
+                    <ul class="entries">
+                        @foreach (var entry in entries)
+                        {
+                            if (entry.Appointment is { } item)
+                            {
+                                var (_, style) = StatusBadge.Describe(item, now);
+                                <li @key="item.Code" class="entry appointment @style">
+                                    <div class="entry-time">@SalonFormat.ClockRange(item.StartAt, item.EndAt)</div>
+                                    <div class="entry-body">
+                                        <strong>@item.ServiceNames</strong>
+                                        <span>@item.CustomerName · @item.CustomerPhone</span>
+                                    </div>
+                                    <div class="entry-meta">
+                                        <StatusBadge Appointment="item" Now="now" />
+                                        <span class="code">@item.Code</span>
+                                    </div>
+                                    <div class="entry-actions">
+                                        <a class="btn ghost small" href="@($"staff/appointments/{item.Code}")">Ayrıntı</a>
+                                        @if (StaffCalendarService.CanComplete(item, now))
+                                        {
+                                            <button class="btn small" type="button" disabled="@(_working is not null)" @onclick="() => CompleteAsync(item.Code)">
+                                                @(_working == item.Code ? "Kaydediliyor…" : "Tamamlandı")
+                                            </button>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                            else if (entry.Busy is { } busy)
+                            {
+                                <li class="entry busy">
+                                    <div class="entry-time">@SalonFormat.ClockRange(busy.StartAt, busy.EndAt)</div>
+                                    <div class="entry-body">
+                                        <strong>Kapalı</strong>
+                                        <span>@(string.IsNullOrWhiteSpace(busy.Reason) ? "Dolu" : busy.Reason)</span>
+                                    </div>
+                                </li>
+                            }
+                        }
+                    </ul>
+                }
+            </li>
+        }
+    </ol>
+}
+</div>
+
+@code {
+    private readonly PeriodicTimer _refreshTimer = new(TimeSpan.FromSeconds(30));
+    private StaffCalendar? _calendar;
+    private DateOnly _weekStart;
+    private bool _loaded;
+    private string? _loadError;
+    private string? _working;
+    private string? _feedback;
+    private bool _feedbackOk;
+    private bool _disposed;
+
+    [SupplyParameterFromQuery(Name = "hafta")]
+    public string? Hafta { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var week = DateOnly.TryParseExact(Hafta, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+            ? parsed
+            : Clock.Today;
+        _weekStart = WeekOf(week);
+        _feedback = null;
+        await LoadAsync();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Müşterilerin yeni randevuları ve iptalleri 30 saniye içinde takvime yansır.
+        if (firstRender)
+            _ = RefreshPeriodicallyAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _calendar = await Calendar.GetWeekAsync(_weekStart);
+            _loadError = null;
+        }
+        catch (Exception)
+        {
+            _loadError = "Takvim yüklenemedi. Sayfayı yenileyin.";
+        }
+        finally
+        {
+            _loaded = true;
+        }
+    }
+
+    private async Task RefreshPeriodicallyAsync()
+    {
+        try
+        {
+            while (await _refreshTimer.WaitForNextTickAsync())
+            {
+                if (_disposed || _working is not null)
+                    continue;
+                await InvokeAsync(async () =>
+                {
+                    await LoadAsync();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private async Task CompleteAsync(string code)
+    {
+        if (_working is not null)
+            return;
+
+        _working = code;
+        try
+        {
+            var result = await Calendar.CompleteAsync(code);
+            _feedback = $"{code}: {result.Message}";
+            _feedbackOk = result.Succeeded;
+            await LoadAsync();
+        }
+        catch (Exception)
+        {
+            _feedback = "Randevu güncellenemedi. Tekrar deneyin.";
+            _feedbackOk = false;
+        }
+        finally
+        {
+            _working = null;
+        }
+    }
+
+    private static IEnumerable<(DateTime Start, AppointmentView? Appointment, BusySlotView? Busy)> Entries(StaffDay day) =>
+        day.Appointments.Select(item => (item.StartAt, (AppointmentView?)item, (BusySlotView?)null))
+            .Concat(day.BusySlots.Select(slot => (slot.StartAt, (AppointmentView?)null, (BusySlotView?)slot)))
+            .OrderBy(entry => entry.Item1)
+            .Select(entry => (entry.Item1, entry.Item2, entry.Item3));
+
+    private static string WorkingText(StaffDay day) => day.WorkingRanges.Count == 0
+        ? "İzinli"
+        : string.Join(", ", day.WorkingRanges.Select(range => SalonFormat.ClockRange(range.Start, range.End)));
+
+    private static List<Block> ClosedBlocks(StaffDay day) =>
+        day.BusySlots.Select(slot => new Block(slot.StartAt, slot.EndAt)).ToList();
+
+    private static List<Block> BookedBlocks(StaffDay day) =>
+        day.Appointments.Where(item => !item.IsCancelled).Select(item => new Block(item.StartAt, item.EndAt)).ToList();
+
+    private static DateOnly WeekOf(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
+
+    private static string WeekHref(DateOnly weekStart) =>
+        $"staff/calendar?hafta={weekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _refreshTimer.Dispose();
+    }
+}
