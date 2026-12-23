@@ -1,6 +1,7 @@
 # Atölye — Online Kuaför Randevu ve Hizmet Rezervasyon Uygulaması
 
 Kırklareli Üniversitesi · Mühendislik Fakültesi · Yazılım Mühendisliği Bölümü
+
 Ders: Web Programlama · Final projesi
 
 Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalışandan uygun saate randevu alır. Çalışanlar yalnızca kendi takvimini görür ve başlamış randevularını tamamlar. Yönetici hizmetleri, çalışan yetkinliklerini, çalışma saatlerini ve kapalı saatleri yönetir. Tüm kalıcı kayıtlar aynı ilişkisel veritabanında tutulur.
