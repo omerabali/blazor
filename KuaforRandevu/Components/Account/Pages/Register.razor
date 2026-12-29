@@ -8,8 +8,9 @@
 
 <PageTitle>Kayıt ol</PageTitle>
 
-<div class="page auth">
-    <section class="auth-card">
+<div class="page work">
+<div class="auth wide">
+    <section class="panel auth-card">
         <header class="page-head">
             <h1>Kayıt ol</h1>
             <p>Ad soyad, e-posta ve telefonunuz randevu formuna otomatik gelir. İsterseniz randevuda değiştirebilirsiniz.</p>
@@ -27,7 +28,7 @@
 
         <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" OnInvalidSubmit="ClearPasswords" FormName="register" class="auth-form" novalidate>
             <DataAnnotationsValidator />
-            <div class="auth-field">
+            <div class="auth-field full">
                 <label for="register-name">Ad soyad</label>
                 <InputText id="register-name" @bind-Value="Input.FullName" maxlength="80" autocomplete="name" aria-required="true" />
                 <ValidationMessage For="() => Input.FullName" />
@@ -61,7 +62,10 @@
         <p class="auth-switch">Zaten hesabınız var mı? <a href="@LoginHref">Giriş yapın</a></p>
     </section>
 
-    <img class="auth-photo" src="images/gallery/g11.jpg" alt="" loading="lazy" />
+    <div class="auth-side">
+        <img src="images/gallery/g01.jpg" alt="" />
+    </div>
+</div>
 </div>
 
 @code {

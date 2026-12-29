@@ -4,128 +4,194 @@
     flex-direction: column;
 }
 
-/* Üst çubukta filter veya transform kullanılmaz: telefondaki alt menü bu çubuğun içindedir ve ekrana sabitlenir. */
-.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    background: var(--ground);
-}
-
-.topbar-inner {
-    width: min(var(--page), 100% - 2 * var(--gutter));
-    min-height: 72px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-24);
-}
-
-.brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-12);
-    min-height: 44px;
-    color: var(--ink);
-    text-decoration: none;
-}
-
-.brand strong {
-    font-stretch: var(--narrow);
-    font-size: 1.76rem;
-    line-height: 1;
-}
-
 .canvas {
-    width: 100%;
     flex: 1;
+    min-width: 0;
 }
 
+/* Koyu zeminde odak çerçevesi bal rengidir; mürekkep rengi orada seçilmez. */
+.strip,
 .foot {
-    margin-top: auto;
-    background: var(--ink);
-    color: #fff;
+    --focus: var(--honey);
+    background: var(--green-deep);
 }
 
-.foot :focus-visible {
-    outline-color: var(--lemon);
-}
-
-.foot-inner {
-    width: min(var(--page), 100% - 2 * var(--gutter));
-    margin: 0 auto;
-    padding: 56px 0 28px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 40px var(--space-64);
-}
-
-.foot-inner > div {
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 6px;
-}
-
-.foot-inner > .foot-brand {
-    gap: var(--space-16);
-    color: #C5D3DB;
-}
-
-.foot-mark {
-    color: #fff;
-    font-stretch: var(--narrow);
-    font-size: 2.6rem;
-    font-weight: 700;
-    line-height: 1;
-}
-
-.foot-label,
-.foot-copy {
-    color: #9FB6C3;
+/* Ziyaretçiye salonun saati, adresi ve telefonu */
+.strip {
+    color: #DDEBE5;
     font-size: 0.88rem;
 }
 
-.foot-inner > div:not(.foot-brand) > p:not(.foot-label) {
-    padding-block: 3px;
+.strip .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 28px;
+    min-height: 42px;
 }
 
-.foot-inner > div > a:not(.btn) {
-    padding-block: 3px;
-    color: #fff;
+.strip span,
+.strip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Salonun o anki durumu: açıkken nokta bal rengi, kapalıyken yalnızca çemberdir. */
+.open-state {
+    color: var(--white);
+    font-weight: 600;
+}
+
+.open-state::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 2px solid #8FB3A6;
+    border-radius: 50%;
+}
+
+.open-state.is-open::before {
+    border-color: var(--honey);
+    background: var(--honey);
+}
+
+.strip a {
+    min-height: 32px;
+    margin-inline-start: auto;
+    color: var(--white);
+    font-weight: 600;
     text-decoration: none;
 }
 
-.foot-inner > div > a:not(.btn):hover {
+.strip a:hover {
+    text-decoration: underline;
+}
+
+.topbar {
+    border-bottom: 1px solid var(--line);
+    background: var(--white);
+}
+
+.topbar .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 clamp(24px, 4vw, 64px);
+    min-height: var(--header);
+}
+
+.home-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--green-deep);
+    font-size: 2.06rem;
+    text-decoration: none;
+}
+
+.foot {
+    color: #BFD6CD;
+}
+
+.foot .wrap {
+    padding-block: 72px 36px;
+}
+
+.foot-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
+    gap: 40px 56px;
+}
+
+.foot-columns > div {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 4px;
+}
+
+.foot h2 {
+    margin-bottom: 10px;
+    color: var(--white);
+    font-size: 0.94rem;
+    letter-spacing: 0;
+}
+
+/* Ad burada tabela boyundadır; sayfa onunla kapanır. */
+.foot-brand {
+    margin: -0.08em 0 22px -0.04em;
+    color: var(--white);
+    font-size: clamp(4.2rem, 8.4vw, 8.4rem);
+    line-height: 1;
+}
+
+.foot-about {
+    max-width: 34ch;
+}
+
+.foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.foot a:hover {
+    color: var(--white);
     text-decoration: underline;
 }
 
 .foot-copy {
-    width: min(var(--page), 100% - 2 * var(--gutter));
-    margin: 0 auto;
-    padding-bottom: var(--space-32);
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid #2A5A4B;
+    font-size: 0.88rem;
 }
 
-@media (max-width: 860px) {
-    .shell {
-        padding-bottom: var(--tab-bar);
-    }
-
+/* Menü, ekran yeterince yüksekse kayarken üstte kalır. */
+@media (min-width: 1001px) and (min-height: 700px) {
     .topbar {
-        position: static;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+}
+
+/* Adres sığmadığında şerit ikinci satıra taşmasın; adres sayfanın altında da yazar. */
+@media (max-width: 1080px) {
+    .strip-address {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1000px) {
+    /* Menü alt satıra indiği için ilk satırın yüksekliğini marka verir. */
+    .home-link {
+        min-height: 66px;
     }
 
-    .topbar-inner {
-        min-height: 60px;
+    .foot .wrap {
+        padding-block: 48px 28px;
     }
 
-    .brand {
-        gap: 10px;
+    .foot-columns {
+        grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
     }
 
-    .brand strong {
-        font-size: 1.5rem;
+    .foot-lead {
+        grid-column: 1 / -1;
+    }
+
+    .foot-copy {
+        margin-top: 36px;
+    }
+}
+
+/* Telefonda şerit tek satır kalır: açık mı, telefonu ne. Saatler sayfanın altında da yazar. */
+@media (max-width: 520px) {
+    .strip-hours {
+        display: none !important;
     }
 }

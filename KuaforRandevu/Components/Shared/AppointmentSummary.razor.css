@@ -1,73 +1,91 @@
-dl {
-    margin: 0;
-    font-size: 0.95rem;
-}
-
-dl > div {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-16);
-    padding: 11px 0;
-    border-top: 1px solid var(--line);
-}
-
-dl > div:first-child {
+/* Yeşil randevu fişinin (.ticket) içi */
+.summary {
     display: grid;
-    justify-content: stretch;
-    gap: var(--space-4);
-    padding-top: 0;
-    border-top: 0;
+    align-content: start;
+    gap: 10px;
 }
 
-dt {
-    color: var(--steel);
+.when {
+    display: grid;
+    gap: 4px;
+    line-height: 1.1;
 }
 
-dd {
-    margin: 0;
+.when strong {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.when .missing {
+    color: var(--muted);
+}
+
+.when span {
+    font-size: 1.3rem;
     font-weight: 600;
-    text-align: end;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+}
+
+.who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+}
+
+.photo {
+    flex: none;
+    width: 42px;
+}
+
+.photo ::deep .portrait {
+    border-radius: 50%;
+    aspect-ratio: 1;
 }
 
 ul {
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--line);
     list-style: none;
 }
 
 li {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-12);
-    text-align: start;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.35;
 }
 
 li span:last-child {
     white-space: nowrap;
 }
 
-dl > .total {
-    align-items: baseline;
-    padding: 14px 0 0;
-    border-top: 2px solid var(--ink);
-}
-
-.total dt {
-    color: var(--ink);
-}
-
-.total dd {
-    font-stretch: var(--narrow);
-    font-size: 2.35rem;
-    font-weight: 700;
-    line-height: 1;
+small {
+    margin-inline-start: 4px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 400;
     white-space: nowrap;
 }
 
-.missing {
-    display: block;
-    color: var(--steel);
-    font-weight: 400;
-    text-align: start;
+.total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-weight: 600;
+}
+
+.total strong {
+    font-size: 1.76rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
 }

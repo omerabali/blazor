@@ -1,214 +1,125 @@
-@{
-    var chosenIndex = ChosenIndex;
-}
-<p class="hours">Salon 09:00–19:00 açıktır. Başlangıçlar 30 dakikada birdir ve bitiş 19:00’ı geçemez.</p>
+@using System.Globalization
+
 <div class="calendar">
-    <div class="dates">
-        <div class="month-switch" role="group" aria-label="Takvim ayı">
-            @for (var index = 0; index < 2; index++)
-            {
-                var monthIndex = index;
-                var active = _monthIndex == monthIndex;
-                <button type="button" class="month-tab" aria-pressed="@(active ? "true" : "false")"
-                        disabled="@Disabled" @onclick="() => _monthIndex = monthIndex">@SalonFormat.Month(FirstMonth.AddMonths(index))</button>
-            }
+    <div class="head">
+        <div>
+            <h2>@ChildContent@SalonFormat.Week(First, Days[^1].Date)</h2>
+            <p class="note" role="status">@(FreeCount == 0 ? "Bu yedi günde boş saat yok." : $"{FreeCount} boş saat")</p>
         </div>
-
-        <div class="week" aria-hidden="true">
-            @foreach (var name in Weekdays)
-            {
-                <span>@name</span>
-            }
+        <div class="moves">
+            <label>
+                <span>Güne git</span>
+                <input type="date" title="Güne git" value="@Iso(First)" min="@Iso(FirstDay)" max="@Iso(LastDay)" disabled="@Disabled" @onchange="JumpAsync" />
+            </label>
+            <button type="button" class="square" aria-label="Önceki 7 gün" disabled="@(Disabled || First <= FirstDay)" @onclick="() => ShowAsync(First.AddDays(-Days.Count))"><Icon Name="sol" /></button>
+            <button type="button" class="square" aria-label="Sonraki 7 gün" disabled="@(Disabled || First >= LastDay)" @onclick="() => ShowAsync(First.AddDays(Days.Count))"><Icon Name="sag" /></button>
         </div>
-        <div @ref="_days" class="days" role="group" aria-label="@SalonFormat.Month(CurrentMonth)" tabindex="-1">
-            @foreach (var cell in Cells(CurrentMonth))
-            {
-                if (cell is not { } date)
+    </div>
+    <div class="scroll">
+        <div class="days" style="--rows: @((LastHour - FirstHour) * SlotsPerHour); --length: @(Days.SelectMany(day => day.Free).Select(SlotBand.LengthOf).FirstOrDefault(1))">
+            <div class="axis" aria-hidden="true">
+                @for (var hour = FirstHour; hour < LastHour; hour++)
                 {
-                    <span aria-hidden="true"></span>
-                    continue;
+                    <span>@SalonFormat.Clock(new TimeOnly(hour, 0))</span>
                 }
-
-                var selected = SelectedDate == date;
-                var off = IsOff(date);
-                <button @key="date" type="button"
-                        class="day @(selected ? "is-selected" : null) @(date == Today ? "is-today" : null) @(off ? "is-off" : null)"
-                        disabled="@(Disabled || IsPast(date) || off)"
-                        aria-current="@(date == Today ? "date" : null)"
-                        aria-pressed="@(selected ? "true" : "false")"
-                        aria-label="@(off ? $"{SalonFormat.Date(date)}, çalışan izinli" : SalonFormat.Date(date))"
-                        @onclick="() => PickDay(date)">
-                    @date.Day
-                </button>
+            </div>
+            @foreach (var day in Days)
+            {
+                var name = SalonFormat.DateAndDay(day.Date);
+                var chosen = day.Date == SelectedDate ? day.Free.FirstOrDefault(slot => slot.Start == SelectedStart) : null;
+                <div @key="day.Date" class="day @(chosen is not null ? "is-selected" : null) @(day.Date == Today ? "is-today" : null)" role="group" aria-label="@name">
+                    <p class="day-head">
+                        <span class="weekday">@(day.Date == Today ? "Bugün" : SalonFormat.DayName(day.Date.DayOfWeek))</span>
+                        <span class="weekday-short" aria-hidden="true">@(day.Date == Today ? "Bugün" : SalonFormat.ShortDayName(day.Date.DayOfWeek))</span>
+                        <strong>@day.Date.Day</strong>
+                    </p>
+                    <div class="hours @(day.Free.Any() ? null : "is-empty")">
+                        @if (chosen is not null)
+                        {
+                            <span class="block" style="grid-row: @RowOf(chosen.Start) / span @SlotBand.LengthOf(chosen)" aria-hidden="true">
+                                @if (SlotBand.LengthOf(chosen) > 1)
+                                {
+                                    <span>– @SalonFormat.Clock(chosen.EndAt)</span>
+                                }
+                            </span>
+                        }
+                        @for (var index = 0; index < day.Slots.Count; index++)
+                        {
+                            var slot = day.Slots[index];
+                            var isSelected = slot == chosen;
+                            var isCovered = chosen is not null && slot.StartAt > chosen.StartAt && slot.StartAt < chosen.EndAt;
+                            @if (slot.IsSelectable)
+                            {
+                                <button @key="slot.Start" type="button" class="slot@(SlotBand.ClassOf(day.Slots, index)) @(isCovered ? "is-covered" : null)"
+                                        style="grid-row: @RowOf(slot.Start)" disabled="@Disabled"
+                                        aria-label="@($"{name} {SalonFormat.Clock(slot.Start)}")"
+                                        aria-pressed="@(isSelected ? "true" : "false")"
+                                        @onclick="() => OnSelected.InvokeAsync(slot.StartAt)">@SalonFormat.Clock(slot.Start)</button>
+                            }
+                            @if (isSelected)
+                            {
+                                <button type="button" class="continue" style="--row-start: @RowOf(slot.Start)" disabled="@Disabled" @onclick="OnContinue">Devam et</button>
+                            }
+                        }
+                        @if (!day.Free.Any())
+                        {
+                            <p class="none">@day.EmptyText</p>
+                        }
+                    </div>
+                </div>
             }
         </div>
     </div>
-    <div class="times">
-        <p class="hint" role="status">
-            @if (ShowCurrentSlots && SelectedDate is { } shownDate)
-            {
-                <text><strong>@SalonFormat.Date(shownDate).</strong> @SlotHint</text>
-            }
-            else
-            {
-                @(ShowSlots ? "Saatleri görmek için bu aydan bir gün seçin." : SlotHint)
-            }
-        </p>
-        @if (!ShowCurrentSlots && SelectedDate is { } chosenDate && SelectedStart is { } chosenTime)
-        {
-            <div class="retained-slot">
-                <span>Seçili randevu <strong>@SalonFormat.Date(chosenDate), @SalonFormat.Clock(chosenTime)</strong></span>
-                <button class="btn ghost" type="button" disabled="@Disabled" @onclick="JumpToSelection">Seçili güne dön</button>
-            </div>
-        }
-        @if (ShowCurrentSlots && Slots.Count > 0)
-        {
-            <div @key="SelectedDate" class="slots" role="group" aria-label="Başlangıç saatleri">
-                @for (var index = 0; index < ToothCount; index++)
-                {
-                    if (index >= Slots.Count)
-                    {
-                        <span class="tooth is-rest @(IsCovered(index, chosenIndex) ? "is-covered" : null)" aria-hidden="true"></span>
-                        continue;
-                    }
-
-                    var slot = Slots[index];
-                    var chosen = index == chosenIndex;
-                    <span class="tooth @(IsCovered(index, chosenIndex) ? "is-covered" : null)">
-                        <button type="button"
-                                class="slot @StateClass(slot.State) @(chosen ? "is-chosen" : null)"
-                                disabled="@(Disabled || !slot.IsSelectable)"
-                                aria-pressed="@(chosen ? "true" : "false")"
-                                @onclick="() => PickSlot(slot.Start, slot.IsSelectable)">
-                            <span class="clock">@SalonFormat.Clock(slot.Start)</span>
-                            <span class="tag">@(chosen ? "Seçili" : slot.StatusText)</span>
-                        </button>
-                    </span>
-                }
-            </div>
-            <ul class="legend">
-                @foreach (var state in Slots.Select(slot => slot.State).Distinct().Order())
-                {
-                    <li><span class="swatch @StateClass(state)"></span> @LegendText(state)</li>
-                }
-                @if (chosenIndex >= 0)
-                {
-                    <li><span class="swatch is-chosen"></span> Sizin saatiniz</li>
-                }
-            </ul>
-        }
-        else
-        {
-            <div class="slots" aria-hidden="true">
-                @for (var index = 0; index < ToothCount; index++)
-                {
-                    <span class="tooth is-rest"></span>
-                }
-            </div>
-        }
-    </div>
+    <p class="note">Yeşil saatler boştur. Salon 09:00–19:00 açıktır; başlangıçlar 30 dakikada birdir ve bitiş 19:00’ı geçemez.</p>
 </div>
 
 @code {
-    /// <summary>09:00–19:00 arasındaki yarım saatler; tarağın diş sayısı.</summary>
-    private static readonly int ToothCount = AvailabilityService.MaxDurationMinutes / AvailabilityService.StepMinutes;
+    private const int SlotsPerHour = 60 / AvailabilityService.StepMinutes;
 
-    private static readonly string[] Weekdays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+    /// <summary>Hiç boş saat yokken çizelgenin yüksekliği.</summary>
+    private const int EmptyHours = 3;
 
+    /// <summary>Ekrandaki yedi gün; ilki takvimin başladığı gündür.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DayAvailability> Days { get; set; } = [];
+
+    /// <summary>Randevu alınabilecek ilk gün; daha geriye gidilemez.</summary>
+    [Parameter] public DateOnly FirstDay { get; set; }
+
+    [Parameter] public DateOnly Today { get; set; }
     [Parameter] public DateOnly? SelectedDate { get; set; }
-    [Parameter] public EventCallback<DateOnly> OnDateSelected { get; set; }
     [Parameter] public TimeOnly? SelectedStart { get; set; }
-    [Parameter] public EventCallback<TimeOnly> OnTimeSelected { get; set; }
-    [Parameter] public IReadOnlyList<TimeSlotOption> Slots { get; set; } = [];
-    [Parameter] public bool ShowSlots { get; set; }
-
-    /// <summary>Seçilen hizmetlerin toplam süresi. Tarakta randevunun kapladığı yarım saatler bununla işaretlenir.</summary>
-    [Parameter] public int DurationMinutes { get; set; }
     [Parameter] public bool Disabled { get; set; }
-    [Parameter] public string? SlotHint { get; set; }
 
-    /// <summary>Çalışanın çalıştığı günler. Verilmezse bütün günler açık kabul edilir.</summary>
-    [Parameter] public IReadOnlySet<DayOfWeek>? WorkingDays { get; set; }
+    /// <summary>Gösterilecek yedi günün ilki.</summary>
+    [Parameter] public EventCallback<DateOnly> OnWeekChanged { get; set; }
 
-    private int _monthIndex;
-    private bool _focusDays;
-    private ElementReference _days;
-    private DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
-    private DateOnly FirstMonth => new(Today.Year, Today.Month, 1);
-    private DateOnly CurrentMonth => FirstMonth.AddMonths(_monthIndex);
-    private bool ShowCurrentSlots => ShowSlots && SelectedDate is { } date &&
-        date.Year == CurrentMonth.Year && date.Month == CurrentMonth.Month;
+    [Parameter] public EventCallback<DateTime> OnSelected { get; set; }
 
-    private int ChosenIndex => Slots.ToList().FindIndex(slot => slot.Start == SelectedStart && slot.IsSelectable);
+    /// <summary>Klavyeyle seçim yapan kişiyi kalan saatlerin tümünü geçmeden özete götürür.</summary>
+    [Parameter] public EventCallback OnContinue { get; set; }
 
-    /// <summary>Bu yarım saat, seçilen başlangıçtan itibaren toplam sürenin içinde mi?</summary>
-    private bool IsCovered(int index, int chosenIndex) =>
-        chosenIndex >= 0 && index >= chosenIndex && (index - chosenIndex) * AvailabilityService.StepMinutes < DurationMinutes;
+    /// <summary>Başlığın önünde duran adım numarası.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    protected override void OnInitialized()
-        => ReturnToSelection();
+    private DateOnly First => Days[0].Date;
+    private DateOnly LastDay => FirstDay.AddYears(1);
+    private int FreeCount => Days.Sum(day => day.Free.Count());
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!_focusDays)
-            return;
+    /// <summary>Çizelge, haftanın ilk boş saatinden son boş aralığın bitişine kadar uzanır; bütün günler aynı satırları paylaşır.</summary>
+    private int FirstHour => Days.SelectMany(day => day.Free).Select(slot => slot.Start.Hour).DefaultIfEmpty(AvailabilityService.Opens.Hour).Min();
 
-        _focusDays = false;
-        await _days.FocusAsync();
-    }
+    private int LastHour => Days.SelectMany(day => day.Free).Select(slot => slot.EndAt.AddMinutes(59).Hour).DefaultIfEmpty(FirstHour + EmptyHours).Max();
 
-    private void JumpToSelection()
-    {
-        ReturnToSelection();
-        _focusDays = true;
-    }
+    private int RowOf(TimeOnly start) =>
+        (int)(start - new TimeOnly(FirstHour, 0)).TotalMinutes / AvailabilityService.StepMinutes + 1;
 
-    private void ReturnToSelection()
-        => _monthIndex = SelectedDate is { } date && date >= FirstMonth.AddMonths(1) ? 1 : 0;
+    private Task ShowAsync(DateOnly first) =>
+        OnWeekChanged.InvokeAsync(first < FirstDay ? FirstDay : first > LastDay ? LastDay : first);
 
-    private static IEnumerable<DateOnly?> Cells(DateOnly month)
-    {
-        var first = new DateOnly(month.Year, month.Month, 1);
-        var pad = ((int)first.DayOfWeek + 6) % 7;
-        for (var index = 0; index < pad; index++)
-            yield return null;
+    private Task JumpAsync(ChangeEventArgs change) =>
+        DateOnly.TryParseExact(change.Value as string, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? ShowAsync(date)
+            : Task.CompletedTask;
 
-        var count = DateTime.DaysInMonth(month.Year, month.Month);
-        for (var day = 1; day <= count; day++)
-            yield return new DateOnly(month.Year, month.Month, day);
-    }
-
-    private bool IsPast(DateOnly date) => date < Today;
-
-    private bool IsOff(DateOnly date) => WorkingDays is { } days && !days.Contains(date.DayOfWeek);
-
-    private Task PickDay(DateOnly date)
-    {
-        if (Disabled || IsPast(date) || IsOff(date))
-            return Task.CompletedTask;
-        return OnDateSelected.InvokeAsync(date);
-    }
-
-    private Task PickSlot(TimeOnly start, bool selectable)
-    {
-        if (Disabled || !selectable)
-            return Task.CompletedTask;
-        return OnTimeSelected.InvokeAsync(start);
-    }
-
-    private static string LegendText(SlotState state) => state switch
-    {
-        SlotState.Busy => "Dolu",
-        SlotState.Past => "Geçti",
-        SlotState.Closed => "Kapalı (mesai dışı)",
-        _ => "Uygun"
-    };
-
-    private static string StateClass(SlotState state) => state switch
-    {
-        SlotState.Busy => "is-busy",
-        SlotState.Past => "is-past",
-        SlotState.Closed => "is-closed",
-        _ => "is-available"
-    };
+    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

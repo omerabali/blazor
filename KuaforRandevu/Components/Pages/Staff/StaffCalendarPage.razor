@@ -7,7 +7,7 @@
 
 <PageTitle>Takvimim</PageTitle>
 
-<div class="page">
+<div class="page work">
 @if (_loadError is not null)
 {
     <p class="banner" role="alert">@_loadError</p>
@@ -18,123 +18,177 @@ else if (!_loaded)
 }
 else if (_calendar is null)
 {
-    <header class="page-head">
+    <div class="message">
         <h1>Takvim bulunamadı</h1>
         <p>Hesabınız bir çalışan kaydına bağlı değil. Yöneticiyle görüşün.</p>
-    </header>
+    </div>
 }
 else
 {
     var now = Clock.Now;
-    var appointments = _calendar.Days.SelectMany(day => day.Appointments).ToList();
-    var waiting = appointments.Count(item => StaffCalendarService.CanComplete(item, now));
-    <header class="page-head staff-head">
-        @if (_calendar.EmployeeImage is { Length: > 0 } face)
-        {
-            <img src="@face" alt="" />
-        }
-        <div>
-            <h1>Takvimim</h1>
-            <p>@_calendar.EmployeeName · @_calendar.EmployeeTitle. Yalnızca size atanmış randevular ve kapalı saatleriniz görünür.</p>
+    var cancelled = All.Where(item => item.IsCancelled).ToList();
+    <header class="page-head">
+        <div class="week">
+            <h1 aria-live="polite"><span class="visually-hidden">Takvimim, </span>@SalonFormat.Week(_weekStart, _weekStart.AddDays(6))</h1>
+            <nav aria-label="Hafta seçimi">
+                <a class="square" href="@WeekHref(_weekStart.AddDays(-7))" aria-label="Önceki hafta"><Icon Name="sol" /></a>
+                <a class="btn ghost small" href="staff/calendar">Bu hafta</a>
+                <a class="square" href="@WeekHref(_weekStart.AddDays(7))" aria-label="Sonraki hafta"><Icon Name="sag" /></a>
+            </nav>
         </div>
+        <ul class="legend" aria-label="Hafta özeti">
+            <li class="is-upcoming">@All.Count(item => item.IsActive && !StaffCalendarService.CanComplete(item, now)) yaklaşan</li>
+            <li class="is-waiting">@All.Count(item => StaffCalendarService.CanComplete(item, now)) tamamlanmayı bekliyor</li>
+            <li class="is-done">@All.Count(item => item.IsCompleted) tamamlandı</li>
+        </ul>
     </header>
 
-    <div class="week-bar">
-        <nav class="week-nav" aria-label="Hafta seçimi">
-            <a class="btn ghost small" href="@WeekHref(_weekStart.AddDays(-7))">← Önceki hafta</a>
-            <strong aria-live="polite">@SalonFormat.Week(_weekStart, _weekStart.AddDays(6))</strong>
-            <a class="btn ghost small" href="@WeekHref(_weekStart.AddDays(7))">Sonraki hafta →</a>
-            @if (_weekStart != WeekOf(Clock.Today))
-            {
-                <a class="this-week" href="staff/calendar">Bu haftaya dön</a>
-            }
-        </nav>
-
-        <ul class="week-stats" aria-label="Hafta özeti">
-            <li><strong>@appointments.Count(item => item.IsActive)</strong> aktif</li>
-            <li><strong>@appointments.Count(item => item.IsCompleted)</strong> tamamlandı</li>
-            <li><strong>@appointments.Count(item => item.IsCancelled)</strong> iptal</li>
-            <li class="@(waiting > 0 ? "is-waiting" : null)"><strong>@waiting</strong> tamamlanmayı bekliyor</li>
-        </ul>
-    </div>
-
-    <div role="status">
-        @if (_feedback is not null)
-        {
-            <p class="@(_feedbackOk ? "ok-banner" : "banner")">@_feedback</p>
-        }
-    </div>
-
-    <ol class="week">
-        @foreach (var day in _calendar.Days)
-        {
-            var isToday = day.Date == Clock.Today;
-            var entries = Entries(day).ToList();
-            <li @key="day.Date" class="day @(isToday ? "is-today" : null) @(day.WorkingRanges.Count == 0 ? "is-off" : null)">
-                <header class="day-head">
-                    <h2>
-                        @SalonFormat.DayName(day.Date.DayOfWeek)
-                        @if (isToday)
-                        {
-                            <span class="today-tag">Bugün</span>
+    <div class="board">
+        <section class="timetable" aria-label="Haftalık takvim">
+            @* Telefonda yedi sütun sığmaz: günler düğme olur, altında seçili günün sütunu görünür. *@
+            <div class="day-tabs" role="group" aria-label="Gün">
+                @foreach (var day in _calendar.Days)
+                {
+                    var count = day.Appointments.Count(item => !item.IsCancelled);
+                    <button type="button" class="@(count > 0 ? "has-work" : null)" aria-label="@SalonFormat.DateAndDay(day.Date), @count randevu"
+                            aria-pressed="@(day.Date == _day ? "true" : "false")" @onclick="() => _day = day.Date">
+                        <span>@SalonFormat.ShortDayName(day.Date.DayOfWeek)</span>
+                        <strong>@day.Date.Day</strong>
+                    </button>
+                }
+            </div>
+            <div class="scroll">
+                <div class="grid">
+                    <div class="hours" aria-hidden="true">
+                        @{
+                            var showNow = _weekStart == WeekOf(Clock.Today) && IsOpenAt(now);
                         }
-                    </h2>
-                    <p>@SalonFormat.DayAndMonth(day.Date) · @WorkingText(day)</p>
-                    @if (day.WorkingRanges.Count > 0)
+                        @for (var hour = AvailabilityService.Opens.Hour; hour < AvailabilityService.Closes.Hour; hour++)
+                        {
+                            @* Şu anki saatin etiketi, çok yakınındaki saat başının yerini alır. *@
+                            @if (!showNow || Math.Abs(now.TimeOfDay.TotalMinutes - hour * 60) >= 18)
+                            {
+                                <span style="@Place(new TimeOnly(hour, 0), new TimeOnly(hour, 0))">@SalonFormat.Clock(new TimeOnly(hour, 0))</span>
+                            }
+                        }
+                        @if (showNow)
+                        {
+                            <span class="now-label" style="@Place(TimeOnly.FromDateTime(now), TimeOnly.FromDateTime(now))">@SalonFormat.Clock(now)</span>
+                        }
+                    </div>
+                    @foreach (var day in _calendar.Days)
                     {
-                        <DayComb Date="day.Date" Now="now" Working="day.WorkingRanges" Closed="ClosedBlocks(day)" Booked="BookedBlocks(day)" />
-                    }
-                </header>
-
-                @if (entries.Count == 0)
-                {
-                    <p class="day-empty">@(day.WorkingRanges.Count == 0 ? "Bu gün çalışmıyorsunuz." : "Randevu yok.")</p>
-                }
-                else
-                {
-                    <ul class="entries">
-                        @foreach (var entry in entries)
-                        {
-                            if (entry.Appointment is { } item)
-                            {
-                                var (_, style) = StatusBadge.Describe(item, now);
-                                <li @key="item.Code" class="entry appointment @style">
-                                    <div class="entry-time">@SalonFormat.ClockRange(item.StartAt, item.EndAt)</div>
-                                    <div class="entry-body">
-                                        <strong>@item.ServiceNames</strong>
-                                        <span>@item.CustomerName · @item.CustomerPhone</span>
+                        <section @key="day.Date" class="day @(day.Date == _day ? "is-shown" : null) @(day.Date == Clock.Today ? "is-today" : null)" aria-label="@SalonFormat.DateAndDay(day.Date)">
+                            <header>
+                                <span>@SalonFormat.DayName(day.Date.DayOfWeek)</span>
+                                <strong>@day.Date.Day</strong>
+                                @if (day.Date == Clock.Today)
+                                {
+                                    <span class="today">Bugün</span>
+                                }
+                            </header>
+                            <div class="slots">
+                                @foreach (var gap in Gaps(day))
+                                {
+                                    <div class="closed" style="@Place(gap.Start, gap.End)"><span>@LabelOf(day, gap)</span></div>
+                                }
+                                @foreach (var busy in day.BusySlots)
+                                {
+                                    <div class="closed" style="@Place(TimeOnly.FromDateTime(busy.StartAt), TimeOnly.FromDateTime(busy.EndAt))"
+                                         title="@SalonFormat.ClockRange(busy.StartAt, busy.EndAt)">
+                                        <span>@(string.IsNullOrWhiteSpace(busy.Reason) ? "Kapalı" : busy.Reason)</span>
                                     </div>
-                                    <div class="entry-meta">
-                                        <StatusBadge Appointment="item" Now="now" />
-                                        <span class="code">@item.Code</span>
-                                    </div>
-                                    <div class="entry-actions">
-                                        <a class="btn ghost small" href="@($"staff/appointments/{item.Code}")">Ayrıntı</a>
-                                        @if (StaffCalendarService.CanComplete(item, now))
+                                }
+                                @foreach (var item in day.Appointments.Where(item => !item.IsCancelled))
+                                {
+                                    <button @key="item.Code" type="button" class="block @StyleOf(item, now)" style="@Place(TimeOnly.FromDateTime(item.StartAt), TimeOnly.FromDateTime(item.EndAt))"
+                                            aria-pressed="@(item.Code == _selected ? "true" : "false")" @onclick="() => Select(item.Code)">
+                                        <span><strong>@(item.TotalMinutes <= 30 ? SalonFormat.Clock(item.StartAt) : SalonFormat.ClockRange(item.StartAt, item.EndAt))</strong> @(item.TotalMinutes <= 30 ? item.ServiceNames : null)</span>
+                                        @if (item.TotalMinutes > 30)
                                         {
-                                            <button class="btn small" type="button" disabled="@(_working is not null)" @onclick="() => CompleteAsync(item.Code)">
-                                                @(_working == item.Code ? "Kaydediliyor…" : "Tamamlandı")
-                                            </button>
+                                            <span class="@(item.TotalMinutes >= 90 ? "is-long" : null)">@item.ServiceNames</span>
                                         }
-                                    </div>
-                                </li>
-                            }
-                            else if (entry.Busy is { } busy)
-                            {
-                                <li class="entry busy">
-                                    <div class="entry-time">@SalonFormat.ClockRange(busy.StartAt, busy.EndAt)</div>
-                                    <div class="entry-body">
-                                        <strong>Kapalı</strong>
-                                        <span>@(string.IsNullOrWhiteSpace(busy.Reason) ? "Dolu" : busy.Reason)</span>
-                                    </div>
-                                </li>
-                            }
-                        }
-                    </ul>
+                                        @if (item.TotalMinutes >= 60)
+                                        {
+                                            <span>@item.CustomerName</span>
+                                        }
+                                        <span class="visually-hidden">@StatusBadge.Describe(item, now).Label</span>
+                                    </button>
+                                }
+                                @if (day.Date == Clock.Today && IsOpenAt(now))
+                                {
+                                    <div class="now" style="@Place(TimeOnly.FromDateTime(now), TimeOnly.FromDateTime(now))"></div>
+                                }
+                            </div>
+                        </section>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <aside class="detail" aria-label="Seçili randevu">
+            @if (All.FirstOrDefault(item => item.Code == _selected) is { } chosen)
+            {
+                <div class="ticket">
+                    <StatusBadge Appointment="chosen" Now="now" />
+                    <h2 tabindex="-1" @ref="_detailHeading">@chosen.ServiceNames</h2>
+                    <p class="when">
+                        @SalonFormat.DateAndDay(DateOnly.FromDateTime(chosen.StartAt))
+                        <strong>@SalonFormat.ClockRange(chosen.StartAt, chosen.EndAt)</strong>
+                    </p>
+                </div>
+                <dl>
+                    <dt>Müşteri</dt>
+                    <dd>@chosen.CustomerName</dd>
+                    <dt>Telefon</dt>
+                    <dd><a href="tel:0@(chosen.CustomerPhone)">@SalonFormat.Phone(chosen.CustomerPhone)</a></dd>
+                    <dt>Ücret</dt>
+                    <dd>@SalonFormat.Money(chosen.TotalPrice)</dd>
+                    <dt>Randevu kodu</dt>
+                    <dd class="code">@chosen.Code</dd>
+                </dl>
+                <div role="status">
+                    @if (_feedback is not null)
+                    {
+                        <p class="@(_feedbackOk ? "ok-banner" : "banner")">@_feedback</p>
+                    }
+                </div>
+                @if (StaffCalendarService.CanComplete(chosen, now))
+                {
+                    <button class="btn accent" type="button" disabled="@(_working is not null)" @onclick="() => CompleteAsync(chosen.Code)">
+                        <Icon Name="tik" />@(_working == chosen.Code ? "Kaydediliyor…" : "Tamamlandı")
+                    </button>
                 }
-            </li>
-        }
-    </ol>
+                <a class="btn ghost" href="@($"staff/appointments/{chosen.Code}")">Ayrıntıyı aç</a>
+            }
+            else
+            {
+                <div class="ticket">
+                    <h2>Bu hafta randevunuz yok</h2>
+                    <p>Müşteri sizden saat aldığında takvimde burada görünür.</p>
+                </div>
+            }
+        </aside>
+    </div>
+    <p class="note">Yalnızca size atanmış randevular ve kapalı saatleriniz görünür. Yeni randevular ve iptaller 30 saniye içinde yansır.</p>
+
+    @if (cancelled.Count > 0)
+    {
+        <section class="panel cancelled" aria-labelledby="cancelled-heading">
+            <h2 id="cancelled-heading">İptal edilenler</h2>
+            <ul>
+                @foreach (var item in cancelled)
+                {
+                    <li @key="item.Code">
+                        <strong>@SalonFormat.DateAndDay(DateOnly.FromDateTime(item.StartAt)), @SalonFormat.ClockRange(item.StartAt, item.EndAt)</strong>
+                        <span>@item.ServiceNames</span>
+                        <span>@item.CustomerName</span>
+                        <a href="@($"staff/appointments/{item.Code}")">@item.Code</a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 }
 </div>
 
@@ -149,8 +203,19 @@ else
     private bool _feedbackOk;
     private bool _disposed;
 
+    /// <summary>Sağdaki panelde açık olan randevunun kodu.</summary>
+    private string? _selected;
+
+    /// <summary>Telefonda görünen gün.</summary>
+    private DateOnly _day;
+
+    private bool _focusDetail;
+    private ElementReference _detailHeading;
+
     [SupplyParameterFromQuery(Name = "hafta")]
     public string? Hafta { get; set; }
+
+    private IEnumerable<AppointmentView> All => _calendar?.Days.SelectMany(day => day.Appointments) ?? [];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -160,13 +225,28 @@ else
         _weekStart = WeekOf(week);
         _feedback = null;
         await LoadAsync();
+
+        var open = All.Where(item => item.IsActive).ToList();
+        var first = open.FirstOrDefault(item => StaffCalendarService.CanComplete(item, Clock.Now))
+                    ?? open.FirstOrDefault()
+                    ?? All.FirstOrDefault(item => !item.IsCancelled);
+        _selected = first?.Code;
+        _day = _weekStart == WeekOf(Clock.Today) ? Clock.Today
+            : first is not null ? DateOnly.FromDateTime(first.StartAt)
+            : _weekStart;
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // Müşterilerin yeni randevuları ve iptalleri 30 saniye içinde takvime yansır.
         if (firstRender)
             _ = RefreshPeriodicallyAsync();
+
+        if (!_focusDetail)
+            return;
+
+        _focusDetail = false;
+        await _detailHeading.FocusAsync();
     }
 
     private async Task LoadAsync()
@@ -206,6 +286,14 @@ else
         }
     }
 
+    /// <summary>Randevuyu panelde açar. Odak panele geçer; telefonda takvimin altındaki panel de böylece görünür.</summary>
+    private void Select(string code)
+    {
+        _selected = code;
+        _feedback = null;
+        _focusDetail = true;
+    }
+
     private async Task CompleteAsync(string code)
     {
         if (_working is not null)
@@ -215,7 +303,7 @@ else
         try
         {
             var result = await Calendar.CompleteAsync(code);
-            _feedback = $"{code}: {result.Message}";
+            _feedback = result.Message;
             _feedbackOk = result.Succeeded;
             await LoadAsync();
         }
@@ -227,24 +315,41 @@ else
         finally
         {
             _working = null;
+            _focusDetail = true;
         }
     }
 
-    private static IEnumerable<(DateTime Start, AppointmentView? Appointment, BusySlotView? Busy)> Entries(StaffDay day) =>
-        day.Appointments.Select(item => (item.StartAt, (AppointmentView?)item, (BusySlotView?)null))
-            .Concat(day.BusySlots.Select(slot => (slot.StartAt, (AppointmentView?)null, (BusySlotView?)slot)))
-            .OrderBy(entry => entry.Item1)
-            .Select(entry => (entry.Item1, entry.Item2, entry.Item3));
+    /// <summary>Çalışanın mesai dışında kalan aralıklar; izinli günde bütün gün.</summary>
+    private static IEnumerable<TimeRange> Gaps(StaffDay day)
+    {
+        var cursor = AvailabilityService.Opens;
+        foreach (var range in day.WorkingRanges)
+        {
+            if (range.Start > cursor)
+                yield return new TimeRange(cursor, range.Start);
+            cursor = range.End;
+        }
 
-    private static string WorkingText(StaffDay day) => day.WorkingRanges.Count == 0
-        ? "İzinli"
-        : string.Join(", ", day.WorkingRanges.Select(range => SalonFormat.ClockRange(range.Start, range.End)));
+        if (cursor < AvailabilityService.Closes)
+            yield return new TimeRange(cursor, AvailabilityService.Closes);
+    }
 
-    private static List<Block> ClosedBlocks(StaffDay day) =>
-        day.BusySlots.Select(slot => new Block(slot.StartAt, slot.EndAt)).ToList();
+    private static string LabelOf(StaffDay day, TimeRange gap) =>
+        day.WorkingRanges.Count == 0 ? "İzinli"
+        : gap.Start > day.WorkingRanges[0].Start && gap.End < day.WorkingRanges[^1].End ? "Mola"
+        : "Mesai dışı";
 
-    private static List<Block> BookedBlocks(StaffDay day) =>
-        day.Appointments.Where(item => !item.IsCancelled).Select(item => new Block(item.StartAt, item.EndAt)).ToList();
+    private static string StyleOf(AppointmentView item, DateTime now) =>
+        item.IsCompleted ? "is-done"
+        : StaffCalendarService.CanComplete(item, now) ? "is-waiting"
+        : "is-upcoming";
+
+    /// <summary>Kutunun çizelgedeki yeri: 09:00'dan bu yana geçen ve kutunun süren dakikası.</summary>
+    private static string Place(TimeOnly start, TimeOnly end) =>
+        $"--from: {(int)(start - AvailabilityService.Opens).TotalMinutes}; --minutes: {(int)(end - start).TotalMinutes}";
+
+    private static bool IsOpenAt(DateTime time) =>
+        TimeOnly.FromDateTime(time).IsBetween(AvailabilityService.Opens, AvailabilityService.Closes);
 
     private static DateOnly WeekOf(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 

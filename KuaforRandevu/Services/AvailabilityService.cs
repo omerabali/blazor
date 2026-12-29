@@ -25,6 +25,13 @@ public sealed class AvailabilityService
 
     public static int MaxDurationMinutes => (int)(Closes - Opens).TotalMinutes;
 
+    /// <summary>Randevu alınabilecek ilk gün: günün son başlangıç saati geçtiyse yarın.</summary>
+    public static DateOnly FirstDay(DateTime now)
+    {
+        var today = DateOnly.FromDateTime(now);
+        return TimeOnly.FromDateTime(now) < Closes.AddMinutes(-StepMinutes) ? today : today.AddDays(1);
+    }
+
     /// <summary>09:00'dan başlayarak 30 dakikalık başlangıç saatlerini ve her birinin durumunu üretir.</summary>
     public IReadOnlyList<TimeSlotOption> GetSlots(
         DateOnly date,

@@ -22,8 +22,8 @@ public class AccessTests
         Assert.NotNull(record.CancelledAt);
         Assert.Contains(await database.Customers(customerA).GetMineAsync(), item => item.Code == booked.Code && item.IsCancelled);
 
-        var slots = await database.Schedule().GetSlotsAsync(Ayse, Tuesday, 30);
-        Assert.Equal(SlotState.Available, slots.Single(slot => slot.Start == new TimeOnly(10, 0)).State);
+        var week = await database.Schedule().GetWeekAsync(Ayse, Tuesday, 30);
+        Assert.Contains(week[0].Free, slot => slot.Start == new TimeOnly(10, 0));
         var rebooked = await database.Booking(TestUser.Customer(CustomerB)).BookAsync(Request(Ayse, At(Tuesday, 10), Cut));
         Assert.True(rebooked.Succeeded, rebooked.Message);
     }

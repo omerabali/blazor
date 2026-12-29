@@ -19,30 +19,30 @@ else if (_access.Status == AccessStatus.Forbidden)
 else if (_access.Status == AccessStatus.NotFound || _access.Value is null)
 {
     <div class="page">
-        <header class="page-head">
+        <div class="message">
             <h1>Kayıt bulunamadı</h1>
             <p>@NormalizedCode kodlu bir randevu yok. Kodu kontrol edin.</p>
             <a class="btn" href="my-appointments">Randevularıma dön</a>
-        </header>
+        </div>
     </div>
 }
 else
 {
     var now = Clock.Now;
     var item = _access.Value;
-    <div class="page">
-        <p class="back"><a href="my-appointments">← Randevularım</a></p>
+    <div class="page work">
+        <a class="back" href="my-appointments"><Icon Name="sol" Size="20" />Randevularım</a>
         <AppointmentRecord Appointment="item" Now="now">
             @if (CustomerAppointmentService.CanCancel(item, now))
             {
                 @if (_confirm)
                 {
                     <button class="btn danger" type="button" disabled="@_working" @onclick="CancelAsync">@(_working ? "İptal ediliyor…" : "İptali onayla")</button>
-                    <button class="btn ghost" type="button" disabled="@_working" @onclick="() => _confirm = false">Vazgeç</button>
+                    <button class="btn ghost" type="button" disabled="@_working" @ref="_button" @onclick="() => Ask(false)">Vazgeç</button>
                 }
                 else
                 {
-                    <button class="btn ghost" type="button" @onclick="() => _confirm = true">Randevuyu iptal et</button>
+                    <button class="btn ghost" type="button" @ref="_button" @onclick="() => Ask(true)">Randevuyu iptal et</button>
                 }
             }
             else if (item.IsActive)
@@ -52,7 +52,7 @@ else
             <div role="status">
                 @if (_feedback is not null)
                 {
-                    <p class="feedback">@_feedback</p>
+                    <p class="@(_feedbackOk ? "ok-banner" : "banner")" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
                 }
             </div>
         </AppointmentRecord>
@@ -64,6 +64,12 @@ else
     private bool _confirm;
     private bool _working;
     private string? _feedback;
+    private bool _feedbackOk;
+
+    /// <summary>Basılan düğme ekrandan kalkınca odağın geçeceği öğe.</summary>
+    private Func<ElementReference>? _focusNext;
+    private ElementReference _button;
+    private ElementReference _feedbackElement;
 
     [Parameter] public string Code { get; set; } = "";
 
@@ -76,6 +82,21 @@ else
         _feedback = null;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusNext is not { } next)
+            return;
+
+        _focusNext = null;
+        await next().FocusAsync();
+    }
+
+    private void Ask(bool confirm)
+    {
+        _confirm = confirm;
+        _focusNext = () => _button;
+    }
+
     private async Task CancelAsync()
     {
         if (_working)
@@ -86,12 +107,14 @@ else
         {
             var result = await Appointments.CancelAsync(Code);
             _feedback = result.Message;
+            _feedbackOk = result.Succeeded;
             _access = await Appointments.GetMineAsync(Code);
             _confirm = false;
         }
         finally
         {
             _working = false;
+            _focusNext = () => _feedbackElement;
         }
     }
 }

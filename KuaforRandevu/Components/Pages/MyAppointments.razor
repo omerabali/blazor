@@ -1,29 +1,28 @@
 @page "/my-appointments"
 @attribute [Authorize(Roles = Roles.Customer)]
 @inject CustomerAppointmentService Appointments
-@inject SalonContentService Content
 @inject BookingStateService Booking
 @inject SalonClock Clock
 @implements IDisposable
 
 <PageTitle>Randevularım</PageTitle>
 
-<div class="page">
-    <header class="page-head appointments-head">
+<div class="page work">
+    <header class="page-head">
         <div>
             <h1>Randevularım</h1>
             <p>Yalnızca size ait kayıtlar listelenir. Başlamamış randevuları iptal edebilirsiniz; iptal edilen kayıt geçmişte kalır.</p>
         </div>
         @if (_items.Count > 0)
         {
-            <a class="btn" href="services">Yeni randevu</a>
+            <a class="btn" href="appointments/new">Yeni randevu</a>
         }
     </header>
 
     <div role="status">
         @if (_createdCode is not null)
         {
-            <p class="created">Randevunuz oluşturuldu. Kodunuz <strong>@_createdCode</strong> · <a href="@($"my-appointments/{_createdCode}")">Ayrıntıları gör</a></p>
+            <p class="ok-banner">Randevunuz oluşturuldu. Kodunuz <strong class="code">@_createdCode</strong>. <a href="@($"my-appointments/{_createdCode}")">Ayrıntıları gör</a></p>
         }
     </div>
 
@@ -45,27 +44,19 @@
     }
     else if (_items.Count == 0)
     {
-        <div role="status">
-            @if (_feedbackCode is not null)
-            {
-                <p class="feedback feedback-summary" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
-            }
-        </div>
-        <div class="empty">
-            @if (_shot is not null)
-            {
-                <img src="@_shot.Image" alt="@_shot.Alt" />
-            }
+        <div class="panel empty">
+            <img src="images/gallery/g01.jpg" alt="" />
             <div>
                 <h2>Henüz randevunuz yok</h2>
-                <p>Bir hizmet seçerek ilk randevunuzu oluşturabilirsiniz.</p>
-                <a class="btn" href="services">Hizmet seç</a>
+                <p class="muted">Hizmeti, çalışanı ve saati aynı ekranda seçerek ilk randevunuzu oluşturabilirsiniz.</p>
+                <a class="btn" href="appointments/new">Randevu al</a>
             </div>
         </div>
     }
     else
     {
         var now = Clock.Now;
+        var next = _items.Where(item => item.IsActive && item.EndAt > now).MinBy(item => item.StartAt)?.Code;
         var grouped = _items.ToLookup(item => GroupOf(item, now));
         var visibleGroups = Filters
             .Where(filter => filter.View != View.All && (_view == View.All || _view == filter.View))
@@ -77,11 +68,10 @@
         <div class="filters" role="group" aria-label="Randevu filtreleri">
             @foreach (var filter in Filters)
             {
-                var selected = _view == filter.View;
                 var count = filter.View == View.All ? _items.Count : grouped[filter.View].Count();
-                <button type="button" class="chip" aria-pressed="@(selected ? "true" : "false")"
+                <button type="button" class="chip" aria-pressed="@(_view == filter.View ? "true" : "false")"
                         disabled="@(_workingCode is not null)" @onclick="() => SelectView(filter.View)">
-                    @filter.Label <span>@count</span>
+                    @filter.Label <span>(@count)</span>
                 </button>
             }
         </div>
@@ -89,96 +79,74 @@
         <div role="status">
             @if (showFeedbackAbove)
             {
-                <p class="feedback feedback-summary" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
+                <p class="feedback above" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
             }
         </div>
 
         @if (visibleGroups.Length == 0)
         {
-            <div class="empty filtered-empty">
-                <div>
-                    <h2>@EmptyMessage(_view)</h2>
-                    <button class="btn ghost" type="button" @onclick="() => SelectView(View.All)">Tüm randevuları göster</button>
-                </div>
+            <div class="panel none">
+                <h2>@EmptyMessage(_view)</h2>
+                <button class="btn ghost" type="button" @onclick="() => SelectView(View.All)">Tüm randevuları göster</button>
             </div>
         }
 
         @foreach (var group in visibleGroups)
         {
-            <section class="appointment-group" aria-labelledby="@($"group-{group.View}")">
-                <div class="group-heading">
+            <section class="group" aria-labelledby="@($"group-{group.View}")">
+                <header>
                     <h2 id="@($"group-{group.View}")">@group.Label</h2>
                     @if (DateRangeHint(group.View) is { } hint)
                     {
-                        <span>@hint</span>
+                        <span class="muted">@hint</span>
                     }
-                </div>
-                <ul class="list">
+                </header>
+                <ul class="panel">
                     @foreach (var item in OrderItems(group.View, grouped[group.View], now))
                     {
                         var itemCode = item.Code;
-                        var (_, style) = StatusBadge.Describe(item, now);
-                        <li @key="itemCode" class="card @style">
-                            <div class="card-main">
-                                <h3 class="when">
-                                    <span class="day-number">@item.StartAt.Day</span>
-                                    <span class="day-rest">
-                                        <strong>@SalonFormat.Month(DateOnly.FromDateTime(item.StartAt))</strong>
-                                        <span>@SalonFormat.DayName(item.StartAt.DayOfWeek)</span>
-                                    </span>
-                                </h3>
-                                <div class="booking">
-                                    <strong>@item.ServiceNames</strong>
-                                    <span class="staff">
-                                        @if (item.EmployeeImage is { Length: > 0 } face)
-                                        {
-                                            <img src="@face" alt="" loading="lazy" />
-                                        }
-                                        <span>@item.EmployeeName</span>
-                                    </span>
-                                </div>
-                                <div class="time">
-                                    <strong>@SalonFormat.ClockRange(item.StartAt, item.EndAt)</strong>
-                                    @if (!item.IsCancelled)
-                                    {
-                                        <DayComb Date="DateOnly.FromDateTime(item.StartAt)" Booked="[new Block(item.StartAt, item.EndAt)]" />
-                                    }
-                                </div>
-                                <div class="record-status">
-                                    <StatusBadge Appointment="item" Now="now" />
-                                    <strong>@SalonFormat.Money(item.TotalPrice)</strong>
-                                </div>
-                            </div>
-                            <div class="card-actions">
-                                <details class="record-details">
-                                    <summary>Randevu detayları</summary>
-                                    <dl>
-                                        <div><dt>Randevu kodu</dt><dd class="code">@itemCode</dd></div>
-                                        <div><dt>Süre</dt><dd>@SalonFormat.Duration(item.TotalMinutes)</dd></div>
-                                        <div><dt>Ad soyad</dt><dd>@item.CustomerName</dd></div>
-                                        <div><dt>E-posta</dt><dd>@item.CustomerEmail</dd></div>
-                                        <div><dt>Telefon</dt><dd>@item.CustomerPhone</dd></div>
-                                    </dl>
-                                    <a class="detail-link" href="@($"my-appointments/{itemCode}")">Tam kaydı aç</a>
-                                </details>
-                                @if (CustomerAppointmentService.CanCancel(item, now) || _workingCode == itemCode)
+                        <li @key="itemCode" class="@(itemCode == next ? "ticket" : item.IsCancelled ? "is-cancelled" : null)">
+                            <div class="when">
+                                @if (itemCode == next)
                                 {
-                                    <div class="actions">
-                                        @if (_confirmCode == itemCode)
-                                        {
-                                            <button class="btn danger" type="button" disabled="@(_workingCode is not null)" @onclick="() => CancelAsync(itemCode)">
-                                                @(_workingCode == itemCode ? "İptal ediliyor…" : "İptali onayla")
-                                            </button>
-                                            <button class="btn ghost" type="button" disabled="@(_workingCode is not null)" @onclick="CancelConfirm">Vazgeç</button>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn ghost" type="button" disabled="@(_workingCode is not null)" @onclick="() => AskCancel(itemCode)">İptal et</button>
-                                        }
-                                    </div>
+                                    <p class="eyebrow">Sıradaki randevunuz</p>
+                                }
+                                <h3>
+                                    @SalonFormat.DateAndDay(DateOnly.FromDateTime(item.StartAt))
+                                    <span>@SalonFormat.ClockRange(item.StartAt, item.EndAt)</span>
+                                </h3>
+                            </div>
+                            <p class="booked">
+                                @if (item.EmployeeImage is { Length: > 0 } face)
+                                {
+                                    <img src="@face" alt="" loading="lazy" />
+                                }
+                                <span>
+                                    <strong>@item.ServiceNames</strong>
+                                    <span>@item.EmployeeName ile, @SalonFormat.Duration(item.TotalMinutes)</span>
+                                </span>
+                            </p>
+                            <p class="state"><StatusBadge Appointment="item" Now="now" /></p>
+                            <p class="price">@SalonFormat.Money(item.TotalPrice)</p>
+                            <div class="actions">
+                                @if (_confirmCode == itemCode)
+                                {
+                                    <button class="btn danger small" type="button" disabled="@(_workingCode is not null)" @onclick="() => CancelAsync(itemCode)">
+                                        @(_workingCode == itemCode ? "İptal ediliyor…" : "İptali onayla")
+                                    </button>
+                                    <button class="btn ghost small" type="button" disabled="@(_workingCode is not null)" @ref="_dismissButton" @onclick="CancelConfirm">Vazgeç</button>
+                                }
+                                else
+                                {
+                                    @if (CustomerAppointmentService.CanCancel(item, now))
+                                    {
+                                        <button class="btn ghost small" type="button" disabled="@(_workingCode is not null)" aria-label="@($"{itemCode} randevusunu iptal et")"
+                                                @ref="_askButtons[itemCode]" @onclick="() => AskCancel(itemCode)">İptal et</button>
+                                    }
+                                    <a class="btn ghost small" href="@($"my-appointments/{itemCode}")" aria-label="@($"{itemCode} randevusunun ayrıntısı")">Ayrıntı</a>
                                 }
                             </div>
-                            <div role="status">
+                            <div class="result" role="status">
                                 @if (_feedbackCode == itemCode)
                                 {
                                     <p class="feedback" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
@@ -214,7 +182,11 @@
     private string? _workingCode;
     private string? _feedbackCode;
     private string? _feedback;
-    private bool _focusFeedback;
+
+    /// <summary>Basılan düğme ekrandan kalkınca odağın geçeceği öğe.</summary>
+    private Func<ElementReference>? _focusNext;
+    private readonly Dictionary<string, ElementReference> _askButtons = [];
+    private ElementReference _dismissButton;
     private ElementReference _feedbackElement;
     private string? _loadError;
     private string? _refreshError;
@@ -222,7 +194,6 @@
     private bool _disposed;
     private bool _ready;
     private string? _createdCode;
-    private GalleryShot? _shot;
 
     protected override async Task OnInitializedAsync()
     {
@@ -235,19 +206,6 @@
         catch (Exception)
         {
             _loadError = "Randevular yüklenemedi. Sayfayı yenileyin.";
-            return;
-        }
-
-        if (_items.Count == 0)
-        {
-            try
-            {
-                _shot = (await Content.GetGalleryAsync()).FirstOrDefault();
-            }
-            catch (Exception)
-            {
-                _shot = null;
-            }
         }
     }
 
@@ -257,11 +215,11 @@
         if (firstRender && _loadError is null)
             _ = RefreshPeriodicallyAsync();
 
-        if (!_focusFeedback)
+        if (_focusNext is not { } next)
             return;
 
-        _focusFeedback = false;
-        await _feedbackElement.FocusAsync();
+        _focusNext = null;
+        await next().FocusAsync();
     }
 
     private async Task RefreshPeriodicallyAsync()
@@ -318,10 +276,13 @@
     {
         _confirmCode = code;
         _feedbackCode = null;
+        _focusNext = () => _dismissButton;
     }
 
     private void CancelConfirm()
     {
+        if (_confirmCode is { } code)
+            _focusNext = () => _askButtons[code];
         _confirmCode = null;
         _feedbackCode = null;
     }
@@ -349,7 +310,7 @@
         finally
         {
             _feedbackCode = code;
-            _focusFeedback = true;
+            _focusNext = () => _feedbackElement;
             _workingCode = null;
         }
     }

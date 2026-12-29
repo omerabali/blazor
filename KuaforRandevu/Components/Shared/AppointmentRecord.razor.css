@@ -1,34 +1,30 @@
-.record {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-}
-
 .record-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 20px var(--space-32);
+    gap: 20px 40px;
+    margin-bottom: 20px;
+    padding: 28px 32px;
+    border-radius: 18px;
 }
 
 .record-head > div:first-child {
     display: grid;
-    gap: var(--space-12);
+    gap: 8px;
 }
 
 .record-time {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-8) var(--space-16);
+    gap: 6px 16px;
 }
 
 .record-time strong {
-    font-stretch: var(--tight);
-    font-size: 1.42rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
 }
 
 .record-actions {
@@ -36,12 +32,16 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--space-8);
-    max-width: 30rem;
+    gap: 10px;
+    max-width: 34rem;
 }
 
 .record-actions ::deep [role="status"] {
     flex: 1 0 100%;
+}
+
+.record-actions ::deep > .note {
+    text-align: end;
 }
 
 /* Boş bildirim alanı yer tutmaz ama ekran okuyucu için sayfada kalır. */
@@ -51,16 +51,21 @@
 
 .record-grid {
     display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: var(--space-24);
+    grid-template-columns: minmax(0, 1fr) 420px;
     align-items: start;
+    gap: 20px;
 }
 
 .record-side,
 .record-main {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-24);
+    gap: 20px;
+}
+
+/* Hizmetler solda, kişiler sağda durur; sayfa sırasında da önce hizmetler okunur. */
+.record-main {
+    order: -1;
 }
 
 .panel {
@@ -72,35 +77,34 @@
 .record-staff {
     display: flex;
     align-items: center;
-    gap: var(--space-16);
+    gap: 16px;
 }
 
 .record-staff img {
-    width: 64px;
-    height: 76px;
     flex: none;
-    border-radius: 6px;
-    background: var(--busy);
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-control);
     object-fit: cover;
+    object-position: 50% 18%;
 }
 
 .record-staff span {
     display: grid;
-    line-height: 1.35;
+    line-height: 1.4;
 }
 
 .record-staff strong {
     font-size: 1.12rem;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .record-staff small {
-    color: var(--steel);
-    font-size: 0.92rem;
+    color: var(--muted);
+    font-size: 0.94rem;
 }
 
 .record-list {
-    display: grid;
     margin: 0;
 }
 
@@ -108,8 +112,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 2px var(--space-16);
-    padding: 10px 0;
+    gap: 2px 16px;
+    padding: 11px 0;
     border-top: 1px solid var(--line);
 }
 
@@ -118,7 +122,7 @@
 }
 
 .record-list dt {
-    color: var(--steel);
+    color: var(--muted);
 }
 
 .record-list dd {
@@ -137,7 +141,7 @@
 
 .record-lines th,
 .record-lines td {
-    padding: 11px 0 11px var(--space-12);
+    padding: 13px 0 13px 14px;
     border-bottom: 1px solid var(--line);
     text-align: start;
 }
@@ -148,8 +152,8 @@
 }
 
 .record-lines thead th {
-    color: var(--steel);
-    font-size: 0.92rem;
+    color: var(--muted);
+    font-size: 0.94rem;
     font-weight: 500;
 }
 
@@ -159,13 +163,8 @@
 
 .record-lines td:not(:first-child),
 .record-lines thead th:not(:first-child) {
-    font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;
-}
-
-.record-lines tbody tr:last-child td {
-    border-bottom: 2px solid var(--ink);
 }
 
 .record-lines tfoot th,
@@ -177,9 +176,9 @@
 }
 
 .record-lines tfoot td:last-child {
-    font-stretch: var(--narrow);
-    font-size: 2.35rem;
+    font-size: 1.76rem;
     font-weight: 700;
+    letter-spacing: -0.03em;
     line-height: 1;
 }
 
@@ -189,13 +188,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-variant-numeric: tabular-nums;
 }
 
 .record-history span {
     display: inline-block;
     min-width: 8rem;
-    color: var(--steel);
+    color: var(--muted);
 }
 
 .record-history .is-cancelled span {
@@ -208,9 +206,15 @@
     font-weight: 600;
 }
 
-@media (max-width: 960px) {
-    .record {
-        gap: 20px;
+@media (max-width: 1000px) {
+    .record-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .record-head {
+        padding: 22px 18px;
     }
 
     .record-actions {
@@ -222,28 +226,7 @@
         flex: 1 1 auto;
     }
 
-    .record-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .record-grid,
-    .record-side,
-    .record-main {
-        gap: var(--space-12);
-    }
-
-    .record-main {
-        grid-row: 1;
-    }
-}
-
-@media (max-width: 380px) {
-    .record-lines {
-        font-size: 0.94rem;
-    }
-
-    .record-lines th,
-    .record-lines td {
-        padding-inline-start: var(--space-8);
+    .record-actions ::deep > .note {
+        text-align: start;
     }
 }

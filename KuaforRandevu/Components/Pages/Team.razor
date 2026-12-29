@@ -1,6 +1,11 @@
 @page "/ekip"
 @inject CatalogService Catalog
+@inject ScheduleService Schedule
+@inject BookingStateService Booking
+@inject ICurrentUser CurrentUser
+@inject SalonClock Clock
 @inject IJSRuntime JS
+@inject NavigationManager Nav
 
 <PageTitle>Ekip</PageTitle>
 
@@ -16,21 +21,35 @@
     else
     {
         <header class="page-head">
-            <h1 @ref="_heading" tabindex="-1">Atölye ekibi</h1>
-            <p>Uzmanlık alanlarını ve sundukları hizmetleri görmek için bir ekip üyesinin profiline bakın.</p>
+            <div>
+                <h1 @ref="_heading" tabindex="-1">Atölye ekibi</h1>
+                <p>Kimin hangi işi yaptığını ve ilk ne zaman boş olduğunu buradan görebilirsiniz. Verdikleri hizmetler için bir ekip üyesine tıklayın.</p>
+            </div>
         </header>
 
-        <ul class="grid">
-            @foreach (var employee in _employees)
+        <div class="filters" role="group" aria-label="Uzmanlık">
+            <button type="button" class="chip" aria-pressed="@(_category is null ? "true" : "false")" @onclick="() => _category = null">
+                Tümü <span>(@_employees.Count)</span>
+            </button>
+            @foreach (var category in ServiceCategories.All)
             {
-                var id = employee.Id;
-                <li @key="id">
+                var current = category;
+                <button type="button" class="chip" aria-pressed="@(_category == current ? "true" : "false")" @onclick="() => _category = current">
+                    @current <span>(@_employees.Count(employee => Works(employee, current)))</span>
+                </button>
+            }
+        </div>
+
+        <ul class="grid">
+            @foreach (var employee in _employees.Where(employee => _category is null || Works(employee, _category)))
+            {
+                <li @key="employee.Id">
                     <button type="button" class="person" aria-haspopup="dialog" @onclick="() => ShowProfile(employee)">
                         <Portrait Src="@employee.Image" Name="@employee.FullName" />
-                        <span class="person-copy">
-                            <strong>@employee.FullName</strong>
-                            <span>@employee.Title@(employee.Years > 0 ? $" · {employee.Years}\u00A0yıl" : "")</span>
-                        </span>
+                        <strong>@employee.FullName</strong>
+                        <span>@TitleLine(employee)</span>
+                        <span class="fields">@string.Join(", ", ServiceCategories.All.Where(category => Works(employee, category)))</span>
+                        <span class="free @(IsToday(employee) ? "is-today" : null)">@FreeText(employee)</span>
                     </button>
                 </li>
             }
@@ -38,22 +57,38 @@
     }
 </div>
 
-<dialog @ref="_dialog" class="profile" aria-labelledby="profile-title">
+<dialog @ref="_dialog" class="dialog" aria-labelledby="profile-title">
     @if (_profile is { } person)
     {
-        <div class="detail">
-            <div class="profile-photo"><Portrait Src="@person.Image" Name="@person.FullName" /></div>
-            <div class="profile-copy">
-                <p class="eyebrow">@person.Title</p>
+        <div class="dialog-body">
+            <div class="dialog-photo"><Portrait Src="@person.Image" Name="@person.FullName" /></div>
+            <div class="dialog-copy">
+                <p class="eyebrow">@TitleLine(person)</p>
                 <h2 id="profile-title">@person.FullName</h2>
                 @if (!string.IsNullOrWhiteSpace(person.Bio))
                 {
                     <p>@person.Bio</p>
                 }
-                <h3>Sunduğu hizmetler</h3>
-                <p class="skills">@SkillNames(person)</p>
-                <form class="profile-actions" method="dialog">
-                    <a class="btn" href="services">Hizmet seç</a>
+                <p class="free @(IsToday(person) ? "is-today" : null)">@FreeText(person)</p>
+                <h3>@(_canBook ? "Hangi hizmet için randevu alıyorsunuz?" : "Sunduğu hizmetler")</h3>
+                <ul class="skills">
+                    @foreach (var service in ServicesOf(person))
+                    {
+                        <li @key="service.Id">
+                            @if (_canBook)
+                            {
+                                <button type="button" disabled="@_leaving" @onclick="() => BookAsync(person, service)">
+                                    <span>@service.Name</span> <span>@SalonFormat.Money(service.Price)</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <span>@service.Name</span>
+                            }
+                        </li>
+                    }
+                </ul>
+                <form class="dialog-actions" method="dialog">
                     <button class="btn ghost" type="submit" autofocus>Kapat</button>
                 </form>
             </div>
@@ -64,6 +99,7 @@
 @code {
     private IReadOnlyList<EmployeeItem> _employees = [];
     private IReadOnlyList<ServiceItem> _services = [];
+    private readonly Dictionary<int, DateTime?> _firstFree = [];
     private EmployeeItem? _profile;
     private int? _appliedProfile;
     private bool _openDialog;
@@ -71,6 +107,11 @@
     private ElementReference _heading;
     private string? _loadError;
     private bool _ready;
+    private bool _canBook;
+    private bool _leaving;
+
+    /// <summary>Seçili uzmanlık; null ise bütün ekip görünür.</summary>
+    private string? _category;
 
     [SupplyParameterFromQuery(Name = "calisan")]
     public int? Calisan { get; set; }
@@ -81,6 +122,8 @@
         {
             _employees = await Catalog.GetEmployeesAsync();
             _services = await Catalog.GetActiveServicesAsync();
+            _canBook = (await CurrentUser.GetAsync()).CanBook;
+            await LoadFirstFreeAsync();
             _ready = true;
             ApplyQuery();
         }
@@ -112,17 +155,48 @@
         await module.InvokeVoidAsync("show", _dialog, _heading);
     }
 
+    /// <summary>Herkesin bir hafta içindeki ilk boş saati. En kısa hizmetinin sığdığı boşluk aranır.</summary>
+    private async Task LoadFirstFreeAsync()
+    {
+        var firstDay = AvailabilityService.FirstDay(Clock.Now);
+        foreach (var group in _employees.Where(employee => ServicesOf(employee).Any())
+                     .GroupBy(employee => ServicesOf(employee).Min(service => service.DurationMinutes)))
+        {
+            var ids = group.Select(employee => employee.Id).ToList();
+            foreach (var (id, days) in await Schedule.GetDaysAsync(ids, firstDay, ScheduleService.DaysPerWeek, group.Key))
+                _firstFree[id] = ScheduleService.FirstFree(days);
+        }
+    }
+
+    private DateTime? FirstFree(EmployeeItem employee) => _firstFree.GetValueOrDefault(employee.Id);
+
+    private bool IsToday(EmployeeItem employee) => FirstFree(employee) is { } start && DateOnly.FromDateTime(start) == Clock.Today;
+
+    private string FreeText(EmployeeItem employee) => FirstFree(employee) is { } start
+        ? $"İlk boş saati {SalonFormat.Soon(start, Clock.Today)}"
+        : "Bu hafta boş saati yok";
+
+    /// <summary>Profilden seçilen hizmet, randevu ekranına çalışanıyla ve ilk boş günüyle birlikte taşınır.</summary>
+    private async Task BookAsync(EmployeeItem employee, ServiceItem service)
+    {
+        _leaving = true;
+        var day = FirstFree(employee) is { } start ? DateOnly.FromDateTime(start) : AvailabilityService.FirstDay(Clock.Now);
+        await Booking.StartAsync(service.Id, employee.Id, day);
+        Nav.NavigateTo("appointments/new");
+    }
+
     private void ShowProfile(EmployeeItem employee)
     {
         _profile = employee;
         _openDialog = true;
     }
 
-    private string SkillNames(EmployeeItem employee)
-    {
-        var names = _services
-            .Where(service => employee.ServiceIds.Contains(service.Id))
-            .Select(service => service.Name);
-        return string.Join(" · ", names);
-    }
+    private IEnumerable<ServiceItem> ServicesOf(EmployeeItem employee) =>
+        _services.Where(service => employee.ServiceIds.Contains(service.Id));
+
+    private bool Works(EmployeeItem employee, string category) =>
+        ServicesOf(employee).Any(service => service.Category == category);
+
+    private static string TitleLine(EmployeeItem employee) =>
+        employee.Years > 0 ? $"{employee.Title}, {employee.Years}\u00A0yıl" : employee.Title;
 }

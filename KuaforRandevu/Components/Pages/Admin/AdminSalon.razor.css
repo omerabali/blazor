@@ -1,71 +1,71 @@
 .tabs {
     display: flex;
-    gap: 28px;
-    margin-bottom: var(--space-24);
-    border-bottom: 1px solid var(--line);
+    gap: 32px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--line-strong);
 }
 
 .tab {
     display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-8);
+    align-items: center;
+    min-height: 48px;
     margin-bottom: -1px;
-    padding: 12px 0;
     border-bottom: 3px solid transparent;
-    color: var(--steel);
-    font-size: 1.06rem;
+    color: var(--ink);
     font-weight: 600;
     text-decoration: none;
 }
 
 .tab:hover {
-    color: var(--ink);
+    color: var(--green);
 }
 
 .tab[aria-current="page"] {
-    border-bottom-color: var(--blue);
-    color: var(--ink);
+    border-bottom-color: var(--green);
+    color: var(--green);
 }
 
-.tab-count {
-    font-stretch: var(--tight);
+.tab span {
+    margin-inline-start: 6px;
+    color: var(--muted);
     font-weight: 500;
-    font-variant-numeric: tabular-nums;
 }
 
 .employee-admin {
     display: grid;
-    grid-template-columns: 318px minmax(0, 1fr);
-    gap: var(--space-24);
+    grid-template-columns: 320px minmax(0, 1fr);
     align-items: start;
+    gap: 20px;
 }
 
+/* Çalışan listesi, sağdaki düzenleyiciler kayarken yerinde durur. */
 .employee-list {
     position: sticky;
-    top: 5.5rem;
-    border-radius: var(--radius-card);
-    background: var(--paper);
+    top: calc(var(--header) + 20px);
     overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--white);
 }
 
 .employee-list ul {
     display: grid;
-    gap: var(--space-2);
-    max-height: calc(100dvh - 7rem);
+    gap: 2px;
+    max-height: calc(100dvh - var(--header) - 40px);
     margin: 0;
-    padding: var(--space-8);
-    list-style: none;
+    padding: 8px;
     overflow-y: auto;
+    list-style: none;
     scrollbar-width: thin;
 }
 
 .employee-link {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: var(--space-12);
+    column-gap: 12px;
     padding: 7px 10px 7px 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     color: var(--ink);
     line-height: 1.3;
     text-decoration: none;
@@ -76,95 +76,115 @@
 }
 
 .employee-link:hover {
-    background: var(--closed);
+    background: var(--mist);
     color: var(--ink);
 }
 
 .employee-link[aria-current="true"] {
-    background: var(--lemon);
+    background: var(--green);
+    color: var(--white);
 }
 
 .employee-link img {
     grid-row: 1 / 3;
-    width: 40px;
-    height: 48px;
-    border-radius: 5px;
-    background: var(--busy);
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-small);
     object-fit: cover;
+    object-position: 50% 18%;
 }
 
 /* Ad ve hesap rozeti ilk satırda, unvan ikinci satırın tamamında durur. */
-.employee-link > span:not(.account-dot) {
+.employee-link > span:not(.has-account) {
     display: contents;
 }
 
 .employee-link strong {
     align-self: end;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .employee-link small {
     grid-area: 2 / 2 / 3 / -1;
     align-self: start;
-    color: var(--steel);
-    font-size: 0.86rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    color: var(--muted);
+    font-size: 0.88rem;
 }
 
 .employee-link[aria-current="true"] small {
-    color: var(--ink);
+    color: inherit;
 }
 
-.account-dot {
+.has-account {
     grid-area: 1 / 3;
     align-self: end;
     padding: 1px 7px;
-    border-radius: 5px;
+    border-radius: 6px;
     background: var(--green-soft);
-    color: var(--green);
-    font-size: 0.78rem;
-    font-weight: 650;
+    color: var(--green-deep);
+    font-size: 0.82rem;
+    font-weight: 600;
 }
 
-.employee-detail {
+.employee-detail,
+.hours-and-busy {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-16);
+    align-items: start;
+    gap: 20px;
     min-width: 0;
 }
 
 .detail-head {
     display: flex;
     align-items: center;
-    gap: var(--space-16);
-    margin-bottom: var(--space-4);
+    gap: 18px;
 }
 
 .detail-head img {
-    width: 72px;
-    height: 86px;
     flex: none;
-    border-radius: 6px;
-    background: var(--busy);
+    width: 76px;
+    height: 76px;
+    border-radius: var(--radius-photo);
     object-fit: cover;
-}
-
-.detail-head > div {
-    display: grid;
-    gap: 6px;
+    object-position: 50% 18%;
 }
 
 .detail-head h2 {
-    font-size: 2.35rem;
+    font-size: 1.76rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
 .detail-head p {
-    color: var(--steel);
+    margin-top: 2px;
+    color: var(--muted);
 }
 
-@media (max-width: 960px) {
+/* Çok geniş ekranda çalışma saatleri ve kapalı saatler yan yana sığar. */
+@media (min-width: 1660px) {
+    .hours-and-busy {
+        grid-template-columns: minmax(780px, 1.7fr) minmax(380px, 1fr);
+    }
+
+    .hours-and-busy ::deep .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hours-and-busy ::deep .busy-list li {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .hours-and-busy ::deep .busy-reason {
+        grid-row: 2;
+    }
+
+    .hours-and-busy ::deep .busy-list .btn {
+        grid-area: 1 / 2 / 3 / 3;
+    }
+}
+
+@media (max-width: 1000px) {
     .employee-admin {
         grid-template-columns: minmax(0, 1fr);
     }

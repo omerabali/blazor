@@ -1,5 +1,6 @@
 @page "/salon"
 @inject SalonContentService Content
+@inject ICurrentUser CurrentUser
 
 <PageTitle>Salon</PageTitle>
 
@@ -14,76 +15,86 @@
     }
     else
     {
-        <header class="page-head">
-            <p class="eyebrow">Kuruluş @_salon.Founded</p>
+        <header class="intro">
             <h1>Acele ettirmeyen bir atölye.</h1>
-            <p>@_salon.Story</p>
-        </header>
-
-        <dl class="facts">
             <div>
-                <dt>Saat</dt>
-                <dd>@(string.IsNullOrWhiteSpace(_salon.Hours) ? "Her gün 09:00 – 19:00" : _salon.Hours)</dd>
-            </div>
-            <div>
-                <dt>Adres</dt>
-                <dd>@_salon.Address</dd>
-            </div>
-            <div>
-                <dt>Telefon</dt>
-                <dd><a href="@Tel">@_salon.Phone</a></dd>
-            </div>
-            <div>
-                <dt>Instagram</dt>
-                <dd><a href="@Instagram">@_salon.Instagram</a></dd>
-            </div>
-        </dl>
-
-        <section class="gallery-section" aria-labelledby="gallery-heading">
-            <h2 id="gallery-heading">Atölyeden kareler</h2>
-            <SalonGallery Shots="_gallery" />
-        </section>
-
-        <section class="faq" aria-labelledby="faq-heading">
-            <h2 id="faq-heading">Sık sorulanlar</h2>
-            <div>
-                @foreach (var item in _salon.Faqs)
+                <p>@_salon.Story</p>
+                @if (_canBook)
                 {
-                    <details>
-                        <summary>@item.Question</summary>
-                        <p>@item.Answer</p>
-                    </details>
+                    <a class="btn" href="appointments/new">Randevu al</a>
                 }
             </div>
-        </section>
+        </header>
 
-        <a class="btn" href="services">Hizmet seç</a>
+        <div class="opening">
+            <img src="images/gallery/g01.jpg" alt="Yuvarlak pirinç aynaların önünde yeşil deri salon koltukları" fetchpriority="high" />
+            <img src="images/hero.jpg" alt="Berber köşesi: yuvarlak ayna, meşe tezgâh ve yeşil deri koltuk" />
+            <dl>
+                <div>
+                    <dt>Adres</dt>
+                    <dd>@_salon.Address</dd>
+                </div>
+                <div>
+                    <dt>Saatler</dt>
+                    <dd>@_salon.Hours</dd>
+                </div>
+                <div>
+                    <dt>Telefon</dt>
+                    <dd><a href="@_salon.PhoneLink">@_salon.Phone</a></dd>
+                </div>
+                <div>
+                    <dt>Instagram</dt>
+                    <dd><a href="@_salon.InstagramLink">@_salon.Instagram</a></dd>
+                </div>
+            </dl>
+        </div>
+
+        @foreach (var room in _rooms)
+        {
+            <section class="room" aria-label="@room.Title" @key="room.Title">
+                <header>
+                    <div>
+                        <h2>@room.Title</h2>
+                        <p>@room.Text</p>
+                    </div>
+                    <a class="more" href="@($"services?kategori={Uri.EscapeDataString(room.Category)}")">@room.Category hizmetleri <Icon Name="ileri" Size="20" /></a>
+                </header>
+                <SalonGallery Shots="room.Shots" />
+            </section>
+        }
+
+        @if (_salon.Faqs.Count > 0)
+        {
+            <section class="faq" aria-labelledby="faq-heading">
+                <h2 id="faq-heading">Sık sorulanlar</h2>
+                <div class="answers">
+                    @foreach (var item in _salon.Faqs)
+                    {
+                        <div>
+                            <h3>@item.Question</h3>
+                            <p>@item.Answer</p>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
     }
 </div>
 
 @code {
     private SalonProfile _salon = new();
-    private IReadOnlyList<GalleryShot> _gallery = [];
+    private IReadOnlyList<GalleryRoom> _rooms = [];
     private string? _loadError;
     private bool _ready;
-
-    private string Tel => "tel:" + new string((_salon.Phone ?? "02882144590").Where(char.IsDigit).ToArray());
-
-    private string Instagram
-    {
-        get
-        {
-            var name = (_salon.Instagram ?? "@atolye.kirklareli").Trim().TrimStart('@');
-            return "https://instagram.com/" + name;
-        }
-    }
+    private bool _canBook;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             _salon = await Content.GetSalonAsync();
-            _gallery = await Content.GetGalleryAsync();
+            _rooms = await Content.GetGalleryAsync();
+            _canBook = (await CurrentUser.GetAsync()).CanBook;
             _ready = true;
         }
         catch (Exception)

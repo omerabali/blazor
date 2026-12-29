@@ -7,65 +7,57 @@ namespace KuaforRandevu.Services;
 /// <summary>Bir çalışanın belirli bir gündeki çalışma aralıklarını ve dolu saatlerini okuyup uygun saatleri hesaplar.</summary>
 public sealed class ScheduleService(IDbContextFactory<AppDbContext> dbFactory, AvailabilityService availability, SalonClock clock)
 {
-    public async Task<IReadOnlySet<DayOfWeek>> GetWorkingDaysAsync(int employeeId, CancellationToken cancellationToken = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var days = await db.WorkingHours.AsNoTracking()
-            .Where(hour => hour.EmployeeId == employeeId)
-            .Select(hour => hour.Day)
-            .Distinct()
-            .ToListAsync(cancellationToken);
-        return days.ToHashSet();
-    }
+    public const int DaysPerWeek = 7;
 
-    public async Task<IReadOnlyList<TimeSlotOption>> GetSlotsAsync(
-        int employeeId, DateOnly date, int durationMinutes, CancellationToken cancellationToken = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var day = await LoadDayAsync(db, employeeId, date, cancellationToken);
-        return availability.GetSlots(date, durationMinutes, day.Ranges, day.Blocks, clock.Now);
-    }
+    /// <summary>Verilen günden başlayan yedi günün başlangıç saatlerini ve her birinin durumunu hesaplar.</summary>
+    public async Task<IReadOnlyList<DayAvailability>> GetWeekAsync(
+        int employeeId, DateOnly first, int durationMinutes, CancellationToken cancellationToken = default) =>
+        (await GetDaysAsync([employeeId], first, DaysPerWeek, durationMinutes, cancellationToken))[employeeId];
 
     /// <summary>
-    /// Günün 09:00'dan başlayan her yarım saatinde kaç çalışanın boş olduğunu sayar (ana sayfadaki tarak).
-    /// Geçmiş saatler de sayılır; geçip geçmediğine ekran karar verir.
+    /// Birden çok çalışanın aynı günlerdeki saatlerini hesaplar. Çalışma saatleri ve dolu aralıklar bütün çalışanlar için
+    /// bir kez okunur; ana sayfadaki günün defteri, randevu ekranı ve ekip sayfasındaki "ilk boş saat" bunu kullanır.
     /// </summary>
-    public async Task<IReadOnlyList<int>> GetFreeStaffCountsAsync(DateOnly date, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<int, IReadOnlyList<DayAvailability>>> GetDaysAsync(
+        IReadOnlyCollection<int> employeeIds, DateOnly first, int dayCount, int durationMinutes, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var weekday = date.DayOfWeek;
-        var dayStart = date.ToDateTime(TimeOnly.MinValue);
-        var dayEnd = dayStart.AddDays(1);
+        var hours = (await db.WorkingHours.AsNoTracking()
+                .Where(hour => employeeIds.Contains(hour.EmployeeId))
+                .OrderBy(hour => hour.Start)
+                .ToListAsync(cancellationToken))
+            .ToLookup(hour => (hour.EmployeeId, hour.Day), hour => new TimeRange(hour.Start, hour.End));
+        var blocks = await LoadBlocksAsync(db, employeeIds, first, first.AddDays(dayCount), cancellationToken);
+        var now = clock.Now;
 
-        var hours = await db.WorkingHours.AsNoTracking()
-            .Where(hour => hour.Day == weekday)
-            .ToListAsync(cancellationToken);
-        var busy = await db.BusySlots.AsNoTracking()
-            .Where(slot => slot.StartAt < dayEnd && slot.EndAt > dayStart)
-            .Select(slot => new { slot.EmployeeId, slot.StartAt, slot.EndAt })
-            .ToListAsync(cancellationToken);
-        var taken = await db.Appointments.AsNoTracking()
-            .Where(appointment => appointment.Status != AppointmentStatus.Cancelled
-                                  && appointment.StartAt < dayEnd
-                                  && appointment.EndAt > dayStart)
-            .Select(appointment => new { appointment.EmployeeId, appointment.StartAt, appointment.EndAt })
-            .ToListAsync(cancellationToken);
-        var blocks = busy.Concat(taken).ToLookup(item => item.EmployeeId, item => new Block(item.StartAt, item.EndAt));
-
-        var counts = new int[AvailabilityService.MaxDurationMinutes / AvailabilityService.StepMinutes];
-        foreach (var employee in hours.GroupBy(hour => hour.EmployeeId))
+        return employeeIds.Distinct().ToDictionary(employeeId => employeeId, employeeId =>
         {
-            var ranges = employee.Select(hour => new TimeRange(hour.Start, hour.End)).ToList();
-            var slots = availability.GetSlots(date, AvailabilityService.StepMinutes, ranges, blocks[employee.Key].ToList(), dayStart);
-            for (var index = 0; index < slots.Count; index++)
-            {
-                if (slots[index].IsSelectable)
-                    counts[index]++;
-            }
-        }
-
-        return counts;
+            var taken = blocks[employeeId].ToList();
+            return (IReadOnlyList<DayAvailability>)Enumerable.Range(0, dayCount)
+                .Select(first.AddDays)
+                .Select(date =>
+                {
+                    var ranges = hours[(employeeId, date.DayOfWeek)].ToList();
+                    return new DayAvailability(date, ranges.Count > 0,
+                        availability.GetSlots(date, durationMinutes, ranges, taken, now));
+                })
+                .ToList();
+        });
     }
+
+    /// <summary>"Fark etmez": verilen çalışanlar arasından en erken boş saati olan. Eşitlikte listedeki sıra korunur; boş saat yoksa null döner.</summary>
+    public static int? FindEarliestEmployee(
+        IEnumerable<int> employeeIds, IReadOnlyDictionary<int, IReadOnlyList<DayAvailability>> days) =>
+        employeeIds
+            .Select(id => (Id: id, First: FirstFree(days[id])))
+            .Where(item => item.First is not null)
+            .OrderBy(item => item.First)
+            .Select(item => (int?)item.Id)
+            .FirstOrDefault();
+
+    /// <summary>Günler içindeki ilk boş başlangıç; yoksa null.</summary>
+    public static DateTime? FirstFree(IEnumerable<DayAvailability> days) =>
+        days.SelectMany(day => day.Free).FirstOrDefault()?.StartAt;
 
     /// <summary>Uygunluk kontrolü için gereken günlük veriyi okur. Rezervasyon işlemi de aynı sorguyu kullanır.</summary>
     internal static async Task<(IReadOnlyList<TimeRange> Ranges, IReadOnlyList<Block> Blocks)> LoadDayAsync(
@@ -78,20 +70,28 @@ public sealed class ScheduleService(IDbContextFactory<AppDbContext> dbFactory, A
             .Select(hour => new TimeRange(hour.Start, hour.End))
             .ToListAsync(cancellationToken);
 
-        var dayStart = date.ToDateTime(TimeOnly.MinValue);
-        var dayEnd = dayStart.AddDays(1);
+        var blocks = await LoadBlocksAsync(db, [employeeId], date, date.AddDays(1), cancellationToken);
+        return (ranges, blocks[employeeId].ToList());
+    }
+
+    /// <summary>Çalışanların iki gün arasındaki dolu aralıkları: kapatılan saatler ve iptal edilmemiş randevular.</summary>
+    private static async Task<ILookup<int, Block>> LoadBlocksAsync(
+        AppDbContext db, IReadOnlyCollection<int> employeeIds, DateOnly first, DateOnly end, CancellationToken cancellationToken)
+    {
+        var from = first.ToDateTime(TimeOnly.MinValue);
+        var to = end.ToDateTime(TimeOnly.MinValue);
         var busy = await db.BusySlots.AsNoTracking()
-            .Where(slot => slot.EmployeeId == employeeId && slot.StartAt < dayEnd && slot.EndAt > dayStart)
-            .Select(slot => new Block(slot.StartAt, slot.EndAt))
+            .Where(slot => employeeIds.Contains(slot.EmployeeId) && slot.StartAt < to && slot.EndAt > from)
+            .Select(slot => new { slot.EmployeeId, slot.StartAt, slot.EndAt })
             .ToListAsync(cancellationToken);
         var taken = await db.Appointments.AsNoTracking()
-            .Where(appointment => appointment.EmployeeId == employeeId
+            .Where(appointment => employeeIds.Contains(appointment.EmployeeId)
                                   && appointment.Status != AppointmentStatus.Cancelled
-                                  && appointment.StartAt < dayEnd
-                                  && appointment.EndAt > dayStart)
-            .Select(appointment => new Block(appointment.StartAt, appointment.EndAt))
+                                  && appointment.StartAt < to
+                                  && appointment.EndAt > from)
+            .Select(appointment => new { appointment.EmployeeId, appointment.StartAt, appointment.EndAt })
             .ToListAsync(cancellationToken);
 
-        return (ranges, busy.Concat(taken).ToList());
+        return busy.Concat(taken).ToLookup(item => item.EmployeeId, item => new Block(item.StartAt, item.EndAt));
     }
 }

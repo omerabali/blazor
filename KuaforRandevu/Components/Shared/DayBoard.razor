@@ -1,0 +1,97 @@
+@* Günün defteri: her satır bir çalışan, her sütun yarım saat. Art arda gelen boş saatler tek bir bant olur. *@
+<div class="board" style="--slots: @((AvailabilityService.Closes.Hour - FirstHour) * SlotsPerHour); --now: @(NowMinute ?? 0); --length: @(Rows.SelectMany(row => row.Day.Free).Select(SlotBand.LengthOf).FirstOrDefault(1))">
+    <div class="scale" aria-hidden="true">
+        @for (var hour = FirstHour; hour < AvailabilityService.Closes.Hour; hour++)
+        {
+            <span>@(IsUnderNow(hour) ? null : SalonFormat.Clock(new TimeOnly(hour, 0)))</span>
+        }
+    </div>
+    <ul>
+        @foreach (var row in _all ? Rows : Rows.Take(Limit))
+        {
+            var employee = row.Employee;
+            var slots = row.Day.Slots;
+            var free = row.Day.Free.Count();
+            <li @key="employee.Id">
+                <p class="person">
+                    <span class="face"><Portrait Src="@employee.Image" Name="@employee.FullName" /></span>
+                    <span>
+                        <strong>@employee.FullName</strong>
+                        <small>@employee.Title</small>
+                    </span>
+                </p>
+                @if (free == 0)
+                {
+                    <p class="none">@row.Day.EmptyText</p>
+                }
+                else
+                {
+                    <div class="times" role="group" aria-label="@($"{employee.FullName}, boş saatler")">
+                        @for (var index = 0; index < slots.Count; index++)
+                        {
+                            var slot = slots[index];
+                            @if (slot.IsSelectable)
+                            {
+                                <button type="button" class="slot@(SlotBand.ClassOf(slots, index))" style="--at: @ColumnOf(slot.Start)" disabled="@Disabled"
+                                        aria-label="@($"{employee.FullName}, {SalonFormat.Clock(slot.Start)}")"
+                                        @onclick="() => OnPicked.InvokeAsync(new BoardPick(employee.Id, slot.Start))">@SalonFormat.Clock(slot.Start)</button>
+                            }
+                        }
+                        @if (free > NarrowLimit)
+                        {
+                            <button type="button" class="rest" disabled="@Disabled" aria-label="@($"{employee.FullName}, bütün saatler")"
+                                    @onclick="() => OnPicked.InvokeAsync(new BoardPick(employee.Id, null))">+@(free - NarrowLimit) saat</button>
+                        }
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+    @if (NowMinute is not null)
+    {
+        <span class="now" aria-hidden="true"><span>Şimdi</span></span>
+    }
+</div>
+@if (Rows.Count > Limit)
+{
+    <button type="button" class="btn ghost small all" aria-expanded="@(_all ? "true" : "false")" @onclick="() => _all = !_all">
+        @(_all ? "Listeyi kısalt" : $"{Rows.Count - Limit} kişiyi daha göster")
+    </button>
+}
+
+@code {
+    private const int Limit = 6;
+    private const int SlotsPerHour = 60 / AvailabilityService.StepMinutes;
+
+    /// <summary>Bugünün geçmiş saatleri çizelgede yer tutmaz; yine de en az beş saat görünür.</summary>
+    private const int MinHours = 5;
+
+    /// <summary>Dar ekranda bir satırda görünen saat sayısı; stil dosyasındaki sınırla aynıdır.</summary>
+    private const int NarrowLimit = 7;
+
+    private bool _all;
+
+    [Parameter, EditorRequired] public IReadOnlyList<BoardRow> Rows { get; set; } = [];
+
+    /// <summary>Gösterilen gün bugünse şu an; çizelgede dikey çizgi olur.</summary>
+    [Parameter] public TimeOnly? Now { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<BoardPick> OnPicked { get; set; }
+
+    private int FirstHour => Now is { } now
+        ? Math.Clamp(now.Hour, AvailabilityService.Opens.Hour, AvailabilityService.Closes.Hour - MinHours)
+        : AvailabilityService.Opens.Hour;
+
+    /// <summary>Çizelgenin başından şu ana kadar geçen dakika; salon kapalıyken null.</summary>
+    private int? NowMinute =>
+        Now is { } now && now.IsBetween(AvailabilityService.Opens, AvailabilityService.Closes)
+            ? (int)(now - new TimeOnly(FirstHour, 0)).TotalMinutes
+            : null;
+
+    /// <summary>"Şimdi" etiketinin altında kalacak saat başı yazılmaz; yarısı görünen bir saat okunmaz.</summary>
+    private bool IsUnderNow(int hour) => NowMinute - (hour - FirstHour) * 60 is > -20 and < 47;
+
+    private int ColumnOf(TimeOnly start) =>
+        (int)(start - new TimeOnly(FirstHour, 0)).TotalMinutes / AvailabilityService.StepMinutes + 1;
+}

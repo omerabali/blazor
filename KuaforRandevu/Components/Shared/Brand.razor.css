@@ -1,0 +1,23 @@
+.brand {
+    color: inherit;
+    font-family: var(--display);
+    letter-spacing: -0.035em;
+    line-height: 1;
+}
+
+/* "ö"nün noktaları bal rengidir. Harf yine harf olarak kalır; yalnızca üst bölümü başka renkle dolar. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .spark {
+        background: linear-gradient(var(--honey) 38%, currentColor 38%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+@media (forced-colors: active) {
+    .spark {
+        background: none;
+        -webkit-text-fill-color: currentColor;
+    }
+}

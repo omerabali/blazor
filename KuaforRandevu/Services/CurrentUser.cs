@@ -13,6 +13,9 @@ public sealed record UserContext(string? UserId, string? UserName, IReadOnlySet<
     public bool IsCustomer => Roles.Contains(Data.Roles.Customer);
     public bool IsEmployee => Roles.Contains(Data.Roles.Employee);
     public bool IsAdmin => Roles.Contains(Data.Roles.Admin);
+
+    /// <summary>Randevu alma düğmeleri ziyaretçiye ve müşteriye gösterilir; personel hesabıyla randevu alınmaz.</summary>
+    public bool CanBook => !IsAuthenticated || IsCustomer;
 }
 
 public interface ICurrentUser

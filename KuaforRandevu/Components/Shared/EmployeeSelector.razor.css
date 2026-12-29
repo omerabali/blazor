@@ -1,73 +1,74 @@
-.empty {
-    padding: 14px 18px;
-    border-radius: var(--radius-control);
-    background: var(--lemon-soft);
-}
-
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(184px, 100%), 1fr));
+    gap: 8px;
 }
 
-.card {
+.person {
     display: flex;
     align-items: center;
-    gap: var(--space-12);
-    padding: 8px 14px 8px 8px;
+    gap: 10px;
+    min-width: 0;
+    padding: 5px 6px;
     border: 2px solid var(--line);
-    border-radius: 10px;
-    background: var(--paper);
+    border-radius: 12px;
+    background: var(--white);
+    text-align: start;
     cursor: pointer;
+    transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
-.card:hover {
-    border-color: var(--edge);
+.person:hover:not(:disabled) {
+    border-color: var(--green);
 }
 
-.card.is-selected {
-    border-color: var(--ink);
-    background: var(--lemon);
+.person[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green-soft);
 }
 
-.card:has(input:focus-visible) {
-    outline: 3px solid var(--blue);
-    outline-offset: 2px;
-}
-
-.card input {
-    cursor: inherit;
-}
-
-.card input:focus-visible {
-    outline: none;
-}
-
-.card:has(input:disabled) {
+.person:disabled {
     cursor: wait;
 }
 
 .face {
-    width: 48px;
     flex: none;
+    width: 42px;
+}
+
+.face ::deep .portrait {
+    border-radius: 50%;
+    aspect-ratio: 1;
+}
+
+.face ::deep .letters {
+    font-size: 1rem;
 }
 
 .copy {
-    flex: 1;
-    min-width: 0;
     display: grid;
+    min-width: 0;
     line-height: 1.3;
 }
 
-.name {
-    font-weight: 650;
+.copy strong {
+    font-size: 0.97rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
 }
 
-.title {
-    color: var(--steel);
+.copy > span {
+    color: var(--muted);
     font-size: 0.88rem;
 }
 
-.is-selected .title {
-    color: var(--ink);
+.copy .free {
+    gap: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.copy .free::before {
+    width: 8px;
+    height: 8px;
 }

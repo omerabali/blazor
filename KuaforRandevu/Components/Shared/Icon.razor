@@ -1,0 +1,22 @@
+<svg class="icon" width="@Size" height="@Size" viewBox="0 0 24 24" aria-hidden="true" focusable="false">@((MarkupString)Shapes[Name])</svg>
+
+@code {
+    /// <summary>Çizgi simgeler. Ekran okuyucu bunları atlar; anlam her zaman yanındaki yazıda ya da düğmenin adındadır.</summary>
+    private static readonly Dictionary<string, string> Shapes = new()
+    {
+        ["saat"] = """<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/>""",
+        ["yer"] = """<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>""",
+        ["telefon"] = """<path d="M5 4h4l1.6 4.4-2.3 1.7a12 12 0 0 0 5.6 5.6l1.7-2.3L20 15v4a1.6 1.6 0 0 1-1.7 1.6A15.6 15.6 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4Z"/>""",
+        ["kisi"] = """<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.7-3.7 3.5-5.7 7.2-5.7s6.5 2 7.2 5.7"/>""",
+        ["ara"] = """<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/>""",
+        ["ileri"] = """<path d="M5 12h14M13 6l6 6-6 6"/>""",
+        ["sol"] = """<path d="M14.5 5.5 8 12l6.5 6.5"/>""",
+        ["sag"] = """<path d="M9.5 5.5 16 12l-6.5 6.5"/>""",
+        ["tik"] = """<path d="m5 12.5 4.5 4.5L19 7.5"/>""",
+        ["arti"] = """<path d="M12 5v14M5 12h14"/>""",
+        ["carpi"] = """<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>"""
+    };
+
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 22;
+}

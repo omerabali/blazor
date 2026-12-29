@@ -1,247 +1,168 @@
-.page-head h1 {
-    margin-bottom: -2px;
-}
-
-.filters {
-    margin-bottom: var(--space-32);
-}
-
-.has-dock ::deep .price-row button {
-    scroll-margin-block: 5.5rem 6rem;
-}
-
-/* Seçilen hizmetler ve toplam; seçim varken ekranın altında kalır. */
-.dock {
-    position: sticky;
-    bottom: var(--space-12);
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-16);
-    margin-top: var(--space-48);
-    padding: var(--space-16) var(--space-16) var(--space-16) var(--space-24);
-    border-radius: var(--radius-card);
-    background: var(--ink);
-    color: #fff;
-    box-shadow: var(--shadow-float);
-}
-
-.dock :focus-visible {
-    outline-color: var(--lemon);
-}
-
-.dock.is-empty {
-    position: static;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
-.dock-copy p {
-    font-stretch: var(--tight);
-    font-size: 1.18rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.3;
-    white-space: nowrap;
-}
-
-.dock .btn {
-    flex: none;
-}
-
-.selection-picker summary {
-    width: fit-content;
-    margin: -10px -8px -4px;
-    padding: 10px 8px 4px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.selection-picker summary:hover {
-    text-decoration: underline;
-}
-
-.selection-list {
-    position: absolute;
-    inset-inline: 0;
-    bottom: calc(100% + var(--space-8));
-    max-height: min(20rem, 45dvh);
-    margin: 0;
-    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-24);
-    overflow: auto;
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    box-shadow: var(--shadow-float);
-    color: var(--ink);
-    list-style: none;
-}
-
-.selection-list li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-12);
-}
-
-.selection-list li + li {
-    border-top: 1px solid var(--line);
-}
-
-.selection-list :focus-visible {
-    outline-color: var(--blue);
-    outline-offset: -3px;
-}
-
-.remove-service {
-    min-height: 44px;
-    padding-inline: var(--space-16);
-    border: 0;
-    border-radius: var(--radius-control);
-    color: var(--red);
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.remove-service:hover {
-    background: var(--red-soft);
-}
-
-/* Hizmet ayrıntısı */
-.inspect {
-    width: min(860px, 100% - 2 * var(--gutter));
-    max-height: calc(100dvh - 2 * var(--gutter));
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    color: var(--ink);
-    overscroll-behavior: contain;
-}
-
-.inspect::backdrop {
-    background: rgb(20 32 42 / 60%);
-}
-
-.sheet {
+.catalog {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 23vw, 390px);
+    align-items: start;
+    gap: clamp(32px, 3.4vw, 64px);
+    margin-top: 44px;
 }
 
-.sheet:not(:has(img)) {
+.catalog.is-plain {
     grid-template-columns: minmax(0, 1fr);
 }
 
-.sheet img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 380px;
-    object-fit: cover;
+/* Seçilen hizmetler, liste kayarken yanda durur. Randevu özetiyle aynı yeşil karttır. */
+.picked {
+    position: sticky;
+    top: calc(var(--header) + 20px);
+    padding: 28px;
+    border-radius: 18px;
 }
 
-.sheet-copy {
+.picked h2 {
+    margin-bottom: 8px;
+}
+
+.picked-list {
+    max-height: calc(100vh - var(--header) - 320px);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.picked-list li {
     display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: var(--space-12);
-    padding: var(--space-32);
-}
-
-.sheet-copy h2 {
-    font-size: 2.6rem;
-}
-
-.sheet-meta {
-    display: flex;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: var(--space-16);
+    gap: 6px;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.3;
 }
 
-.sheet-meta strong {
-    font-stretch: var(--tight);
-    font-size: 1.6rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
+.picked-list span:first-child {
+    font-weight: 600;
 }
 
-.sheet-staff {
-    color: var(--steel);
-    font-size: 0.92rem;
+.picked-list small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 400;
 }
 
-.sheet-actions {
+.picked-list button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-inline-end: -10px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.picked-list button:hover {
+    background: var(--line);
+    color: var(--white);
+}
+
+.picked-list button:focus-visible {
+    outline-offset: -3px;
+}
+
+.picked-foot {
+    display: grid;
+    gap: 16px;
+}
+
+.is-empty .picked-foot {
+    display: contents;
+}
+
+.picked-total {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    margin-top: var(--space-12);
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
 }
 
-@media (max-width: 860px) {
-    .filters {
-        margin-bottom: var(--space-24);
-    }
-
-    .dock:not(.is-empty) {
-        bottom: calc(var(--tab-bar) + var(--space-8));
-        gap: 10px;
-        margin-inline: -8px;
-        padding: 10px 10px 10px var(--space-16);
-    }
-
-    .dock .btn {
-        padding-inline: var(--space-16);
-    }
-
-    .dock-copy p {
-        font-size: 1.06rem;
-    }
-
-    .has-dock ::deep .price-row button {
-        scroll-margin-block: 1rem 10rem;
-    }
-
-    .selection-list {
-        padding-inline-start: var(--space-16);
-    }
+.picked-list + .picked-foot .picked-total {
+    margin-top: 16px;
 }
 
-/* Dar telefonda toplam ve düğme alt alta; uzun süre ve ücret de sığar. */
-@media (max-width: 380px) {
-    .dock:not(.is-empty) {
+.picked-total span {
+    color: var(--muted);
+}
+
+.picked-total strong {
+    font-size: 1.88rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.picked .note {
+    margin-top: 12px;
+}
+
+.inspect-price strong {
+    margin-inline-end: 8px;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+/* Dar ekranda toplam ve düğme altta, tek satırda durur; seçim kartların üzerinden değiştirilir. */
+@media (max-width: 1000px) {
+    .catalog {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        margin-top: 32px;
+    }
+
+    .picked {
+        top: auto;
+        bottom: 0;
+        z-index: 4;
+        margin: 32px calc(-1 * var(--gutter)) 0;
+        padding: 12px var(--gutter);
+        border-radius: 0;
+    }
+
+    .picked.is-empty,
+    .picked h2,
+    .picked-list,
+    .picked .note {
+        display: none;
+    }
+
+    .picked-foot {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .picked-list + .picked-foot .picked-total {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        justify-content: stretch;
-        padding: 10px;
+        gap: 0;
+        margin: 0;
+        line-height: 1.3;
     }
 
-    .dock-copy {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--space-8);
-        padding-inline: 6px;
+    .picked-total strong {
+        font-size: 1.3rem;
     }
 }
 
-@media (max-width: 640px) {
-    .sheet {
-        grid-template-columns: minmax(0, 1fr);
+@media (max-width: 480px) {
+    .picked-foot .btn {
+        padding-inline: 16px;
     }
 
-    .sheet img {
-        height: min(34dvh, 260px);
-        min-height: 0;
-    }
-
-    .sheet-copy {
-        padding: var(--space-24) var(--space-16);
-    }
-
-    .sheet-copy h2 {
-        font-size: 2.2rem;
+    .picked-total span {
+        font-size: 0.88rem;
     }
 }

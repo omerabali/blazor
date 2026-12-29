@@ -45,13 +45,28 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
         }
     }
 
+    /// <summary>
+    /// Ana sayfadaki defterden seçilen saatle yeni bir taslak başlatır. Ziyaretçi giriş sayfasına yönlendirileceği için
+    /// sayfa değişmeden önce kaydın bitmesi beklenmelidir.
+    /// </summary>
+    public Task StartAsync(int serviceId, int? employeeId, DateOnly date, TimeOnly? startTime = null)
+    {
+        _serviceIds.Clear();
+        _serviceIds.Add(serviceId);
+        EmployeeId = employeeId;
+        Date = date;
+        StartTime = employeeId is null ? null : startTime;
+        return CommitAsync();
+    }
+
+    /// <summary>
+    /// Hizmeti seçime ekler veya çıkarır. Çalışan ve saat burada silinmez: yeni süreye hâlâ uyuyorlarsa kalırlar,
+    /// uymuyorlarsa randevu ekranı ikisini de temizler.
+    /// </summary>
     public void ToggleService(int serviceId)
     {
         if (!_serviceIds.Remove(serviceId))
             _serviceIds.Add(serviceId);
-
-        EmployeeId = null;
-        StartTime = null;
         Commit();
     }
 
@@ -65,34 +80,31 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
         Commit();
     }
 
-    public void SetDate(DateOnly date)
+    public void SetStart(DateOnly date, TimeOnly startTime)
     {
-        if (Date == date)
+        if (Date == date && StartTime == startTime)
             return;
 
         Date = date;
-        StartTime = null;
+        StartTime = startTime;
         Commit();
     }
 
-    public void SetStartTime(TimeOnly? startTime)
+    public void ClearStart()
     {
-        if (StartTime == startTime)
+        if (StartTime is null)
             return;
 
-        StartTime = startTime;
+        StartTime = null;
         Commit();
     }
 
     /// <summary>Artık sunulmayan hizmetleri seçimden çıkarır. Değişiklik olduysa true döner.</summary>
     public bool RetainServices(IReadOnlyCollection<int> availableIds)
     {
-        var removed = _serviceIds.RemoveAll(id => !availableIds.Contains(id));
-        if (removed == 0)
+        if (_serviceIds.RemoveAll(id => !availableIds.Contains(id)) == 0)
             return false;
 
-        EmployeeId = null;
-        StartTime = null;
         Commit();
         return true;
     }
@@ -140,11 +152,13 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
         }
     }
 
-    private void Commit()
+    private void Commit() => _ = CommitAsync();
+
+    private Task CommitAsync()
     {
         _touched = true;
         Changed?.Invoke();
-        _ = SaveAsync();
+        return SaveAsync();
     }
 
     private async Task SaveAsync()

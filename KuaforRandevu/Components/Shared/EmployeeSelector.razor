@@ -3,7 +3,7 @@
 }
 @if (matches.Count == 0)
 {
-    <p class="empty" role="status">Seçilen hizmetlerin tümünü veren çalışan yok. Hizmet seçimini daraltın.</p>
+    <p class="muted" role="status">Seçilen hizmetlerin tümünü veren çalışan yok. Hizmet seçimini daraltın.</p>
 }
 else
 {
@@ -11,19 +11,25 @@ else
         @foreach (var employee in matches)
         {
             var id = employee.Id;
-            var selected = SelectedId == id;
-            <label @key="id" class="card @(selected ? "is-selected" : null)">
+            <button @key="id" type="button" class="person" aria-pressed="@(SelectedId == id ? "true" : "false")"
+                    disabled="@Disabled" @onclick="() => OnSelected.InvokeAsync(id)">
                 <span class="face"><Portrait Src="@employee.Image" Name="@employee.FullName" /></span>
                 <span class="copy">
-                    <span class="name">@employee.FullName</span>
-                    @if (!string.IsNullOrWhiteSpace(employee.Title))
+                    <strong>@employee.FullName</strong>
+                    @if (FirstFree is null)
                     {
-                        <span class="title">@employee.Title</span>
+                        <span>@employee.Title</span>
+                    }
+                    else if (FirstFree.GetValueOrDefault(id) is { } first)
+                    {
+                        <span class="free @(DateOnly.FromDateTime(first) == Today ? "is-today" : null)"><span class="visually-hidden">ilk boş saati </span>@SalonFormat.Soon(first, Today)</span>
+                    }
+                    else
+                    {
+                        <span>Boş saati yok</span>
                     }
                 </span>
-                <input type="radio" name="booking-employee" value="@id" checked="@selected" disabled="@Disabled"
-                       @onchange="() => OnSelected.InvokeAsync(id)" />
-            </label>
+            </button>
         }
     </div>
 }
@@ -32,6 +38,11 @@ else
     [Parameter] public IReadOnlyList<EmployeeItem> Employees { get; set; } = [];
     [Parameter] public IReadOnlyCollection<int> RequiredServiceIds { get; set; } = [];
     [Parameter] public int? SelectedId { get; set; }
+
+    /// <summary>Çalışanların ekrandaki yedi gündeki ilk boş saati. Verilmezse kartta unvan yazar.</summary>
+    [Parameter] public IReadOnlyDictionary<int, DateTime?>? FirstFree { get; set; }
+
+    [Parameter] public DateOnly Today { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public EventCallback<int> OnSelected { get; set; }
 }

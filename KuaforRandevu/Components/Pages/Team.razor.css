@@ -1,8 +1,8 @@
 .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 36px var(--space-24);
-    margin: 0;
+    gap: 48px 26px;
+    margin: 36px 0 0;
     padding: 0;
     list-style: none;
 }
@@ -10,139 +10,122 @@
 .person {
     display: grid;
     align-content: start;
-    gap: 14px;
+    gap: 2px;
     width: 100%;
     height: 100%;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-photo);
+    line-height: 1.45;
     text-align: start;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
 }
 
-.person-copy {
-    display: grid;
-    line-height: 1.35;
-}
-
-.person-copy strong {
-    font-size: 1.12rem;
-    font-weight: 650;
-}
-
-.person-copy span {
-    color: var(--steel);
-    font-size: 0.92rem;
+.person strong {
+    margin-top: 16px;
+    font-size: 1.18rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
 }
 
 .person:hover strong {
-    color: var(--blue);
+    color: var(--green);
     text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.2em;
+}
+
+.person .fields {
+    color: var(--muted);
+    font-size: 0.94rem;
+}
+
+/* Listede kare kesim: yüzler yan yana aynı boyda durur, ilk boş saat de ilk ekranda görünür. */
+.person ::deep .portrait {
+    aspect-ratio: 1;
+}
+
+.person ::deep .portrait img {
+    transition: transform var(--motion-slow);
+}
+
+.person:hover ::deep .portrait img {
+    transform: scale(1.035);
+}
+
+.person .free {
+    margin-top: 8px;
 }
 
 /* Profil penceresi */
-.profile {
-    width: min(860px, 100% - 2 * var(--gutter));
-    max-height: calc(100dvh - 2 * var(--gutter));
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-card);
-    background: var(--paper);
-    color: var(--ink);
-    overscroll-behavior: contain;
-}
-
-.profile::backdrop {
-    background: rgb(20 32 42 / 60%);
-}
-
-.detail {
-    display: grid;
-    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-}
-
-.profile-photo ::deep .portrait {
+.dialog-photo ::deep .portrait {
     height: 100%;
-    min-height: 420px;
     border-radius: 0;
+    aspect-ratio: auto;
 }
 
-.profile-copy {
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: var(--space-12);
-    padding: var(--space-32);
-}
-
-.profile-copy h2 {
-    font-size: 2.6rem;
-}
-
-.profile-copy h3 {
-    margin-top: var(--space-8);
-    font-stretch: 100%;
-    font-size: 1rem;
-    font-weight: 650;
-    letter-spacing: 0;
-    word-spacing: normal;
-    line-height: 1.4;
+.dialog-copy h3 {
+    margin-top: 8px;
 }
 
 .skills {
-    margin-top: calc(-1 * var(--space-8));
-    color: var(--steel);
-    font-size: 0.95rem;
-}
-
-.profile-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-8);
-    margin-top: var(--space-12);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.94rem;
+    line-height: 1.3;
 }
 
-@media (max-width: 860px) {
+.skills button,
+.skills li > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-small);
+}
+
+.skills li > span {
+    min-height: 36px;
+    border-color: transparent;
+    background: var(--mist);
+}
+
+.skills button {
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.skills button span + span {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.skills button:hover:not(:disabled) {
+    border-color: var(--green);
+    background: var(--green-soft);
+}
+
+.skills button:disabled {
+    cursor: wait;
+}
+
+@media (max-width: 1000px) {
     .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-24) var(--space-12);
-    }
-
-    .person {
-        gap: 10px;
-    }
-
-    .person-copy strong {
-        font-size: 1rem;
-    }
-
-    .person-copy span {
-        font-size: 0.86rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 36px 20px;
     }
 }
 
 @media (max-width: 640px) {
-    .detail {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .profile-photo ::deep .portrait {
-        height: min(38dvh, 300px);
-        min-height: 0;
-        aspect-ratio: auto;
-    }
-
-    .profile-photo ::deep img {
-        object-position: 50% 25%;
-    }
-
-    .profile-copy {
-        padding: var(--space-24) var(--space-16);
-    }
-
-    .profile-copy h2 {
-        font-size: 2.2rem;
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 14px;
     }
 }

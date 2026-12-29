@@ -55,6 +55,28 @@ public static class SalonFormat
     /// <summary>Ör. "Pazartesi, 21 Aralık".</summary>
     public static string DayAndDate(DateOnly date) => $"{DayName(date.DayOfWeek)}, {date.Day} {Months[date.Month - 1]}";
 
+    /// <summary>"Bugün", "Yarın" ya da "27 Aralık Pazar".</summary>
+    public static string RelativeDay(DateOnly date, DateOnly today) => (date.DayNumber - today.DayNumber) switch
+    {
+        0 => "Bugün",
+        1 => "Yarın",
+        _ => DateAndDay(date)
+    };
+
+    /// <summary>Yakın bir başlangıcın kısa yazılışı: "bugün 14:30", "yarın 09:00", "Pazar 10:00" ya da "3 Ocak 10:00".</summary>
+    public static string Soon(DateTime start, DateOnly today)
+    {
+        var date = DateOnly.FromDateTime(start);
+        var day = (date.DayNumber - today.DayNumber) switch
+        {
+            0 => "bugün",
+            1 => "yarın",
+            < 7 => DayName(date.DayOfWeek),
+            _ => DayAndMonth(date)
+        };
+        return $"{day} {Clock(start)}";
+    }
+
     /// <summary>Ör. "21 Aralık Pazartesi".</summary>
     public static string DateAndDay(DateOnly date) => $"{date.Day} {Months[date.Month - 1]} {DayName(date.DayOfWeek)}";
 
@@ -67,6 +89,17 @@ public static class SalonFormat
             return $"{first.Day} {Months[first.Month - 1]} – {last.Day} {Months[last.Month - 1]} {last.Year}";
         return $"{first.Day}–{last.Day} {Months[first.Month - 1]} {first.Year}";
     }
+
+    /// <summary>Kayıtta başında 0 olmadan duran numara: "5551112233" yerine "0555 111 22 33".</summary>
+    public static string Phone(string digits) => digits.Length == 10
+        ? $"0{digits[..3]} {digits[3..6]} {digits[6..8]} {digits[8..]}"
+        : digits;
+
+    /// <summary>Arama kutusu için: büyük küçük harfe ve Türkçe karaktere takılmaz; "sac bakim", "Saç Bakımı"nı bulur.</summary>
+    public static bool Matches(string text, string query) =>
+        CultureInfo.InvariantCulture.CompareInfo.IndexOf(Fold(text), Fold(query.Trim()), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+
+    private static string Fold(string text) => text.Replace('ı', 'i').Replace('İ', 'i');
 
     public static string Status(KuaforRandevu.Data.AppointmentStatus status) => status switch
     {

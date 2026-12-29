@@ -1,14 +1,25 @@
 @inherits LayoutComponentBase
 @inject SalonContentService Content
+@inject SalonClock Clock
+@inject NavigationManager Nav
 
 <div class="shell">
+    <AuthorizeView>
+        <NotAuthorized>
+            <div class="strip">
+                <div class="wrap">
+                    <span class="open-state @(IsOpen ? "is-open" : null)">@(IsOpen ? "Şu an açık" : "Şu an kapalı")</span>
+                    <span class="strip-hours"><Icon Name="saat" Size="17" />@_salon.Hours</span>
+                    <span class="strip-address"><Icon Name="yer" Size="17" />@_salon.Address</span>
+                    <a href="@_salon.PhoneLink"><Icon Name="telefon" Size="17" />@_salon.Phone</a>
+                </div>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
     <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="" aria-label="Atölye ana sayfa">
-                <CombMark />
-                <strong>Atölye</strong>
-            </a>
-            <NavMenu />
+        <div class="wrap">
+            <a class="home-link" href="" aria-label="Atölye ana sayfa"><Brand /></a>
+            <NavMenu Path="@Nav.ToBaseRelativePath(Nav.Uri)" />
         </div>
     </header>
     <main class="canvas">
@@ -27,29 +38,48 @@
         </ErrorBoundary>
     </main>
     <footer class="foot">
-        <div class="foot-inner">
-            <div class="foot-brand">
-                <p class="foot-mark">Atölye</p>
-                <p>@Blurb</p>
-                <a class="btn lemon" href="services">Hizmet seç</a>
+        <div class="wrap">
+            <div class="foot-columns">
+                <div class="foot-lead">
+                    <p class="foot-brand"><Brand /></p>
+                    <p class="foot-about">@_salon.Tagline @(_salon.Headline).</p>
+                </div>
+                <div>
+                    <h2>Sayfalar</h2>
+                    <a href="services">Hizmetler</a>
+                    <a href="ekip">Ekip</a>
+                    <a href="salon">Salon</a>
+                </div>
+                <div>
+                    <h2>Hesap</h2>
+                    <AuthorizeView>
+                        <NotAuthorized>
+                            <a href="Account/Login">Giriş yap</a>
+                            <a href="Account/Register">Kayıt ol</a>
+                            <a href="appointments/new">Randevu al</a>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                    <AuthorizeView Roles="@Roles.Customer">
+                        <a href="appointments/new">Randevu al</a>
+                        <a href="my-appointments">Randevularım</a>
+                    </AuthorizeView>
+                    <AuthorizeView Roles="@Roles.Employee">
+                        <a href="staff/calendar">Takvimim</a>
+                    </AuthorizeView>
+                    <AuthorizeView Roles="@Roles.Admin">
+                        <a href="admin/salon">Yönetim</a>
+                    </AuthorizeView>
+                </div>
+                <div>
+                    <h2>Ulaşın</h2>
+                    <p>@_salon.Address</p>
+                    <a href="@_salon.PhoneLink">@_salon.Phone</a>
+                    <a href="@_salon.InstagramLink">@_salon.Instagram</a>
+                    <p>@_salon.Hours</p>
+                </div>
             </div>
-            <div>
-                <p class="foot-label">Saat</p>
-                <p>@Hours</p>
-            </div>
-            <div>
-                <p class="foot-label">Telefon</p>
-                <a href="@Tel">@Phone</a>
-            </div>
-            <div>
-                <p class="foot-label">Sayfalar</p>
-                <a href="services">Hizmetler</a>
-                <a href="ekip">Ekip</a>
-                <a href="salon">Salon</a>
-                <a href="my-appointments">Randevularım</a>
-            </div>
+            <p class="foot-copy">© @DateTime.Now.Year Atölye, Kırklareli</p>
         </div>
-        <p class="foot-copy">© @DateTime.Now.Year Atölye · Kırklareli</p>
     </footer>
 </div>
 
@@ -57,17 +87,11 @@
     private SalonProfile _salon = new();
     private ErrorBoundary? _errorBoundary;
 
-    private string Blurb => string.IsNullOrWhiteSpace(_salon.Tagline)
-        ? "Kırklareli'nde saç, sakal ve bakım."
-        : _salon.Tagline;
-
-    private string Hours => string.IsNullOrWhiteSpace(_salon.Hours) ? "Her gün 09:00 – 19:00" : _salon.Hours;
-    private string Phone => string.IsNullOrWhiteSpace(_salon.Phone) ? "0288 214 45 90" : _salon.Phone;
-    private string Tel => "tel:" + new string(Phone.Where(char.IsDigit).ToArray());
-
     protected override async Task OnInitializedAsync() => _salon = await Content.GetSalonAsync();
 
     protected override void OnParametersSet() => _errorBoundary?.Recover();
 
     private void Recover() => _errorBoundary?.Recover();
+
+    private bool IsOpen => TimeOnly.FromDateTime(Clock.Now).IsBetween(AvailabilityService.Opens, AvailabilityService.Closes);
 }

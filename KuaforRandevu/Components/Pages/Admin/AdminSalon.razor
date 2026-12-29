@@ -4,18 +4,20 @@
 
 <PageTitle>Salon yönetimi</PageTitle>
 
-<div class="page">
+<div class="page work">
     <header class="page-head">
-        <h1>Salon yönetimi</h1>
-        <p>Hizmetleri, çalışanların verdiği hizmetleri, çalışma saatlerini ve kapalı saatleri yönetin. Değişiklikler veritabanına kaydedilir ve müşteri ekranına hemen yansır.</p>
+        <div>
+            <h1>Salon yönetimi</h1>
+            <p>Hizmetleri, çalışanların verdiği hizmetleri, çalışma saatlerini ve kapalı saatleri yönetin. Değişiklikler veritabanına kaydedilir ve müşteri ekranına hemen yansır.</p>
+        </div>
     </header>
 
     <nav class="tabs" aria-label="Yönetim bölümleri">
         <a class="tab" href="admin/salon" aria-current="@(IsServices ? "page" : null)">
-            Hizmetler <span class="tab-count">@_serviceCount</span>
+            Hizmetler <span>(@_serviceCount)</span>
         </a>
         <a class="tab" href="@EmployeeHref(_selectedId ?? _employees.FirstOrDefault()?.Id)" aria-current="@(IsServices ? null : "page")">
-            Çalışanlar <span class="tab-count">@_employees.Count</span>
+            Çalışanlar <span>(@_employees.Count)</span>
         </a>
     </nav>
 
@@ -39,11 +41,11 @@
                                 <img src="@employee.Image" alt="" loading="lazy" />
                                 <span>
                                     <strong>@employee.FullName</strong>
-                                    <small>@employee.Title · @employee.SkillCount hizmet</small>
+                                    <small>@employee.Title, @employee.SkillCount hizmet</small>
                                 </span>
                                 @if (employee.HasAccount)
                                 {
-                                    <span class="account-dot" title="Personel hesabı var">Hesap</span>
+                                    <span class="has-account" title="Personel hesabı var">Hesap</span>
                                 }
                             </a>
                         </li>
@@ -62,12 +64,14 @@
                         <img src="@_detail.Image" alt="" />
                         <div>
                             <h2>@_detail.FullName</h2>
-                            <p>@_detail.Title · @(_detail.AccountName is { } account ? $"Personel hesabı: {account}" : "Personel hesabı yok")</p>
+                            <p>@_detail.Title. @(_detail.AccountName is { } account ? $"Personel hesabı: {account}" : "Personel hesabı yok")</p>
                         </div>
                     </header>
                     <SkillsEditor Employee="_detail" Services="_services" OnSaved="ReloadDetailAsync" />
-                    <WorkingHoursEditor Employee="_detail" OnSaved="ReloadDetailAsync" />
-                    <BusySlotEditor Employee="_detail" OnSaved="ReloadDetailAsync" />
+                    <div class="hours-and-busy">
+                        <WorkingHoursEditor Employee="_detail" OnSaved="ReloadDetailAsync" />
+                        <BusySlotEditor Employee="_detail" OnSaved="ReloadDetailAsync" />
+                    </div>
                 }
             </div>
         </div>

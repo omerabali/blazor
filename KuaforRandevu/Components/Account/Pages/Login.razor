@@ -11,8 +11,9 @@
 
 <PageTitle>Giriş yap</PageTitle>
 
-<div class="page auth">
-    <section class="auth-card">
+<div class="page work">
+<div class="auth">
+    <section class="panel auth-card">
         <header class="page-head">
             <h1>Giriş yap</h1>
             <p>Randevu almak, takviminizi görmek veya salonu yönetmek için hesabınızla girin.</p>
@@ -52,32 +53,32 @@
         </p>
     </section>
 
-    @if (Environment.IsDevelopment())
-    {
-        <aside class="demo-accounts" aria-labelledby="demo-heading">
-            <h2 id="demo-heading">Deneme hesapları</h2>
-            <p>Yalnızca geliştirme ortamında gösterilir. Bilgiler kurgusaldır.</p>
-            <table>
-                <thead>
-                    <tr><th scope="col">Rol</th><th scope="col">Kullanıcı adı</th><th scope="col">Şifre</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var account in DbSeeder.Accounts)
-                    {
-                        <tr>
-                            <td>@Roles.DisplayName(account.Role)<small>@account.FullName</small></td>
-                            <td><code>@account.UserName</code></td>
-                            <td><code>@account.Password</code></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </aside>
-    }
-    else
-    {
-        <img class="auth-photo" src="images/gallery/g11.jpg" alt="" loading="lazy" />
-    }
+    <div class="auth-side">
+        <img src="images/hero.jpg" alt="" />
+        @if (Environment.IsDevelopment())
+        {
+            <div class="demo-accounts">
+                <h2>Deneme hesapları</h2>
+                <p>Yalnızca geliştirme ortamında gösterilir. Bilgiler kurgusaldır.</p>
+                <table>
+                    <thead>
+                        <tr><th scope="col">Rol</th><th scope="col">Kullanıcı adı</th><th scope="col">Şifre</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var account in DbSeeder.Accounts)
+                        {
+                            <tr>
+                                <td>@Roles.DisplayName(account.Role)<small>@account.FullName</small></td>
+                                <td><code>@account.UserName</code></td>
+                                <td><code>@account.Password</code></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
 </div>
 
 @code {

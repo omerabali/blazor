@@ -6,15 +6,17 @@ Ders: Web Programlama · Final projesi
 
 Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalışandan uygun saate randevu alır. Çalışanlar yalnızca kendi takvimini görür ve başlamış randevularını tamamlar. Yönetici hizmetleri, çalışan yetkinliklerini, çalışma saatlerini ve kapalı saatleri yönetir. Tüm kalıcı kayıtlar aynı ilişkisel veritabanında tutulur.
 
-| Ana sayfa | Randevu al (müşteri) |
+| Ana sayfa | Hizmetler |
 |---|---|
-| ![Ana sayfa: başlık, fotoğraf ve günün boş saatlerini gösteren tarak](docs/ekranlar/ana-sayfa.jpg) | ![Randevu ekranı: çalışan seçimi, ay takvimi, saat dişleri ve randevu özeti](docs/ekranlar/randevu-al.jpg) |
+| ![Ana sayfa: başlık ve salon fotoğrafı; altında hizmet, çalışan ve gün seçimi ile bugün kimde hangi saatin boş olduğunu gösteren çizelge](docs/ekranlar/ana-sayfa.jpg) | ![Hizmetler sayfası: türlere ayrılmış fiyat listesi, solda hizmetin fotoğrafı, sağda seçilen hizmetler ve toplam](docs/ekranlar/hizmetler.jpg) |
+
+| Randevu al (müşteri) | Randevularım (müşteri) |
+|---|---|
+| ![Randevu ekranı: solda hizmetler, ortada çalışanlar ve haftanın boş saatleri, sağda özet ve müşteri bilgileri](docs/ekranlar/randevu-al.jpg) | ![Randevularım: sıradaki randevu büyük kartta, altında yaklaşan ve geçmiş randevular](docs/ekranlar/randevularim.jpg) |
 
 | Takvimim (çalışan) | Salon yönetimi (yönetici) |
 |---|---|
-| ![Çalışanın haftalık takvimi: gün taraklarının yanında randevular ve kapalı saatler](docs/ekranlar/calisan-takvimi.jpg) | ![Yönetim ekranı: çalışan listesi ve seçilen çalışanın verdiği hizmetler](docs/ekranlar/salon-yonetimi.jpg) |
-
-![Telefonda ana sayfa, randevu ekranı ve randevularım; menü ekranın altında](docs/ekranlar/telefon.jpg)
+| ![Çalışanın haftalık takvimi: bugünün sütunu ve şu anki saat işaretli, randevular saatine göre yerleşmiş, sağda seçilen randevunun ayrıntısı](docs/ekranlar/calisan-takvimi.jpg) | ![Yönetim ekranı: çalışan listesi ve seçilen çalışanın verdiği hizmetler](docs/ekranlar/salon-yonetimi.jpg) |
 
 ---
 
@@ -28,11 +30,11 @@ Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalı
 
 **Ömer Abalı — randevu kuralları ve eşzamanlılık**
 - `Services/AvailabilityService.cs`: 30 dakikalık başlangıç ızgarası, 09:00–19:00 salon saati, çalışma aralığına sığma, çakışma ve geçmiş saat kuralları.
-- `Services/ScheduleService.cs`: bir günün çalışma aralıkları, dolu saatleri ve aktif randevularından saat listesi.
+- `Services/ScheduleService.cs`: çalışma aralıkları, dolu saatler ve aktif randevulardan günün ve haftanın boş saatleri; çalışanın ilk boş saati ve "Fark etmez" için en erken boş çalışan.
 - `Services/BookingService.cs`, `Services/AppointmentCodes.cs`: onay anında sunucuda yeniden denetim, serileştirilebilir işlem, `ScheduleVersion` eşzamanlılık belirteci, benzersiz randevu kodu.
 - `Services/BookingStateService.cs`: geçici seçimlerin sayfalar arasında taşınması.
-- `/appointments/new`, `AppointmentCalendar`, `AppointmentSummary`; boş ve dolu saatleri çizen `SalonDayComb` ve `DayComb`.
-- Testler: `AvailabilityTests`, `BookingTests`, `DayCombTests`.
+- `/appointments/new`, `AppointmentCalendar`, `AppointmentSummary`; ana sayfadaki hizmet, çalışan ve gün araması ile günün boş saatleri (`DayBoard`).
+- Testler: `AvailabilityTests`, `BookingTests`, `BookingScreenTests`, `ScheduleTests`.
 
 **Murat Aydoğan — veritabanı ve yönetici paneli**
 - `Data/`: varlıklar, `AppDbContext` (ilişkiler, benzersiz indeksler), `Data/Migrations`.
@@ -168,11 +170,9 @@ Bilgilerin tamamı kurgusaldır. Giriş sayfası geliştirme ortamında bu tablo
 
 ## 5. Kabul senaryoları ve gözlenen sonuçlar
 
-Deneme tarihi: **22 Aralık 2026 (Salı), 00:39–00:47**, `--reset-db` ile kurulan veritabanında. Randevu kodları rastgele üretilir ve örnek veriler kurulum tarihine göre yerleşir; başka bir tarihte denendiğinde kodlar ve günler farklı olur, adımlar aynıdır.
+Deneme tarihi: **25 Aralık 2026 (Cuma), 09:41–09:46**, yeni kurulan bir veritabanında. Randevu kodları rastgele üretilir ve örnek veriler kurulum tarihine göre yerleşir; başka bir tarihte denendiğinde kodlar, günler ve boş saat sayıları farklı olur, adımlar aynıdır.
 
-Arayüz 23 Aralık 2026'da yenilendi. Randevu alma, çakışan onay, iptal, tamamlama, başkasının kaydında 403 ve yönetici formları ayrı bir deneme veritabanında yeni ekranlarla bir kez daha denendi; sonuçlar aynı.
-
-**İki ayrı oturum nasıl açılır?** Aynı tarayıcının sekmeleri çerezleri paylaşır. İkinci oturum için başka bir tarayıcı ya da gizli pencere kullanın veya uygulamayı `http://127.0.0.1:5124` adresinden açın (tarayıcı `localhost` ve `127.0.0.1` için ayrı çerez tutar). Denemede musteri1 `localhost:5124`, musteri2 `127.0.0.1:5124` üzerinden girdi.
+**İki ayrı oturum nasıl açılır?** Aynı tarayıcının sekmeleri çerezleri paylaşır. İkinci oturum için başka bir tarayıcı ya da gizli pencere kullanın veya uygulamayı `http://127.0.0.1:5124` adresinden açın (tarayıcı `localhost` ve `127.0.0.1` için ayrı çerez tutar). Denemede her hesap ayrı bir tarayıcı oturumunda açıldı.
 
 ### Senaryo 1 — Geçerli randevu
 
@@ -180,28 +180,28 @@ Arayüz 23 Aralık 2026'da yenilendi. Randevu alma, çakışan onay, iptal, tama
 
 | Adım | Gözlenen sonuç |
 |---|---|
-| musteri1 ile giriş → Hizmetler → "Saç Kesimi" (30 dk, 450 ₺) ve "Fön" (30 dk, 250 ₺) eklendi | Alt çubuk: "Seçtiklerim (2) · 1 sa · 700 ₺" |
+| musteri1 ile giriş → Hizmetler → "Saç Kesimi" (30 dk, 450 ₺) ve "Fön" (30 dk, 250 ₺) satırlarında "+" düğmesi | Sağdaki "Seçtiklerim" paneli: 2 hizmet, 1 sa, 700 ₺ |
 | "Çalışan ve saat seç" | 16 çalışandan yalnızca iki hizmeti birlikte verebilen 6 çalışan listelendi |
-| Ayşe Yılmaz → 23 Aralık | 60 dakikalık randevu için 09:00–18:00 arası 19 başlangıç; 18:30 listelenmedi (bitiş 19:00'ı geçerdi) |
-| 10:00 seçildi | Özet: 10:00–11:00, toplam 60 dakika, 700 ₺; müşteri bilgileri profilden geldi |
-| "Randevuyu oluştur" | "Randevunuz oluşturuldu. Kodunuz **KFR-EGPRBB**". Ayrıntıda Saç Kesimi 30 dk 450 ₺, Fön 30 dk 250 ₺, toplam 1 sa 700 ₺ |
-| calisan1 ile `/staff/calendar` | 23 Aralık 10:00–11:00 "Saç Kesimi, Fön · Deniz Tunç · KFR-EGPRBB" |
-| Uygulama durduruldu, `--reset-db` **olmadan** yeniden başlatıldı | Günlük: "No migrations were applied. The database is already up to date."; örnek veriler yeniden yüklenmedi. KFR-EGPRBB ayrıntısı ve Ayşe Yılmaz'ın takvimi aynı bilgilerle geldi; önceden tamamlanan KFR-DEMO02 "Tamamlandı" olarak kaldı |
+| Ayşe Yılmaz → 28 Aralık Pazartesi | 60 dakikalık randevu için 14 boş başlangıç: ilki 09:00, sonuncusu 18:00. 18:30 listelenmedi (bitiş 19:00'ı geçerdi); Ayşe'nin 11:00–13:00 randevusuyla çakışan saatler de yok |
+| 10:00 seçildi | Özet: 28 Aralık Pazartesi 10:00–11:00, toplam 1 sa, 700 ₺; ad, telefon ve e-posta profilden geldi |
+| "Randevuyu oluştur" | "Randevunuz oluşturuldu. Kodunuz **KFR-S373JL**". Ayrıntıda Saç Kesimi 30 dk 450 ₺, Fön 30 dk 250 ₺, toplam 1 sa 700 ₺ |
+| calisan1 ile `/staff/calendar`, sonraki hafta | 28 Aralık 10:00–11:00 "Saç Kesimi, Fön", Deniz Tunç; seçilince sağdaki panelde KFR-S373JL |
+| Uygulama durduruldu, `--reset-db` **olmadan** yeniden başlatıldı | Günlük: "No migrations were applied. The database is already up to date."; örnek veriler yeniden yüklenmedi. KFR-S373JL ayrıntısı ve Ayşe Yılmaz'ın takvimi aynı bilgilerle geldi; önceden tamamlanan KFR-DEMO02 "Tamamlandı" olarak kaldı |
 
 Sonuç: **Başarılı.** Otomatik test: `BookingTests.Gecerli_randevu_benzersiz_kod_ve_onay_anindaki_sure_ucretle_kaydedilir`.
 
 ### Senaryo 2 — Çakışan saatler (iki ayrı oturum)
 
-**Hesaplar:** musteri1 (oturum A, `localhost:5124`), musteri2 (oturum B, `127.0.0.1:5124`)
+**Hesaplar:** musteri1 (oturum A), musteri2 (oturum B)
 
 | Adım | Gözlenen sonuç |
 |---|---|
-| B: musteri2 → Saç Kesimi → Ayşe Yılmaz → 23 Aralık → 15:00 (15:00–15:30); onaya basılmadı | musteri1'in 10:00–11:00 randevusu bu oturumda "Dolu" göründü |
-| A: musteri1 → Saç Boyama (90 dk, 1.400 ₺) → Ayşe Yılmaz → 23 Aralık → 14:00 (14:00–15:30); onaya basılmadı | İki seçim 15:00–15:30 arasında çakışıyor; iki ekranda da saat "Uygun" |
-| Önce A, hemen ardından B "Randevuyu oluştur" | A: "Kodunuz **KFR-2YXKCB**". B: "**Bu saat az önce doldu. Takvim güncellendi; başka bir saat seçin.**" 15:00 artık seçilemiyor. Veritabanına yalnızca A'nın randevusu yazıldı |
-| A: KFR-2YXKCB ayrıntısı → "Randevuyu iptal et" → "İptali onayla" | "Randevu iptal edildi. Bu saat yeniden seçilebilir." Kayıt silinmedi: durum "İptal edildi", geçmişte oluşturma ve iptal zamanı (00:41) |
-| B: 23 Aralık yeniden seçildi | Uygun başlangıç sayısı 15'ten 18'e çıktı; 15:00 yeniden "Uygun" |
-| B: 15:00 → "Randevuyu oluştur" | "Kodunuz **KFR-GY2NZG**". Ayşe Yılmaz'ın takviminde iptal edilen 14:00–15:30 ve aktif 15:00–15:30 birlikte görünüyor |
+| B: musteri2 → Saç Kesimi → Ayşe Yılmaz → 28 Aralık → 15:00 (15:00–15:30); onaya basılmadı | 14 boş saat var; musteri1'in aldığı 10:00 ve 10:30 bu oturumda listede yok |
+| A: musteri1 → Saç Boyama (90 dk, 1.400 ₺) → Ayşe Yılmaz → 28 Aralık → 14:00 (14:00–15:30); onaya basılmadı | İki seçim 15:00–15:30 arasında çakışıyor; iki ekranda da saat hâlâ boş görünüyor |
+| Önce A, hemen ardından B "Randevuyu oluştur" | A: "Kodunuz **KFR-35UY9D**". B: "**Bu saat az önce doldu. Takvim güncellendi; başka bir saat seçin.**" 15:00 listeden kalktı, boş saat 14'ten 11'e indi. Veritabanına yalnızca A'nın randevusu yazıldı |
+| A: KFR-35UY9D ayrıntısı → "Randevuyu iptal et" → "İptali onayla" | "Randevu iptal edildi. Bu saat yeniden seçilebilir." Kayıt silinmedi: durum "İptal edildi", kayıt geçmişinde oluşturma ve iptal zamanı |
+| B: Ayşe Yılmaz yeniden seçildi | Boş saat 11'den 14'e çıktı; 15:00 yeniden listede |
+| B: 15:00 → "Randevuyu oluştur" | "Kodunuz **KFR-97WNLV**". Ayşe Yılmaz'ın takviminde 15:00 randevusu, altındaki "İptal edilenler" listesinde 14:00–15:30 KFR-35UY9D birlikte görünüyor |
 
 Sonuç: **Başarılı.** Otomatik testler: `BookingTests.Ayni_saate_eszamanli_iki_onaydan_yalnizca_biri_basarili_olur` (iki oturum aynı saati `Task.WhenAll` ile gerçekten aynı anda onaylar, beş farklı saat için her seferinde yalnızca biri kaydedilir), `BookingTests.Mevcut_10_00_11_30_randevusu_varken_11_00_reddedilir_11_30_kabul_edilir`, `AccessTests.Iptal_kaydi_gecmiste_tutar_ve_saati_bosaltir`.
 
@@ -211,11 +211,11 @@ Sonuç: **Başarılı.** Otomatik testler: `BookingTests.Ayni_saate_eszamanli_ik
 
 | Adım | Gözlenen sonuç |
 |---|---|
-| calisan1 ile giriş | Doğrudan `/staff/calendar` açıldı. 21–27 Aralık haftasında yalnızca Ayşe Yılmaz'ın randevuları ve kapalı saatleri var; Pazar "İzinli". Özet: 4 aktif, 0 tamamlandı, 2 iptal, 1 tamamlanmayı bekliyor. Mehmet Demir'in kayıtları (ör. KFR-DEMO05) listede yok |
-| 21 Aralık 14:00–14:30 KFR-DEMO02 (başlamış, aktif) → "Tamamlandı" | "KFR-DEMO02: Randevu tamamlandı olarak işaretlendi." Özet: 3 aktif, 1 tamamlandı. "Tamamlandı" düğmesi yalnızca başlamış aktif randevuda vardı |
-| Adres çubuğundan `/staff/appointments/KFR-DEMO05` (Mehmet Demir'in kaydı) | "403 · Erişim reddedildi — KFR-DEMO05 kodlu kayıt başka bir çalışanın takviminde. Sunucu kaydı göstermedi, işlem yapılamaz ve deneme kayda alındı." Tamamlama düğmesi yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: calisan1 çalışanı başka bir çalışanın KFR-DEMO05 randevusunu açmak istedi.` |
+| calisan1 ile giriş | Doğrudan `/staff/calendar` açıldı. 21–27 Aralık haftasında yalnızca Ayşe Yılmaz'ın randevuları ve kapalı saatleri var; Pazar "İzinli". Özet: 0 yaklaşan, 1 tamamlanmayı bekliyor, 0 tamamlandı. Mehmet Demir'in kayıtları (ör. KFR-DEMO05) takvimde yok |
+| 24 Aralık 14:00 KFR-DEMO02 (başlamış, aktif) → "Tamamlandı" | "Randevu tamamlandı olarak işaretlendi." Özet: 0 tamamlanmayı bekliyor, 1 tamamlandı. İleri tarihli KFR-S373JL seçildiğinde "Tamamlandı" düğmesi çıkmadı |
+| Adres çubuğundan `/staff/appointments/KFR-DEMO05` (Mehmet Demir'in kaydı) | HTTP 403: "Bu randevu size ait değil. KFR-DEMO05 kodlu kayıt başka bir çalışanın takviminde. Sunucu kaydı göstermedi, işlem yapılamaz ve deneme kayda alındı." Tamamlama düğmesi yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: calisan1 çalışanı başka bir çalışanın KFR-DEMO05 randevusunu açmak istedi.` |
 | `/staff/appointments/KFR-DEMO04` (Ayşe'nin iptal edilmiş kaydı) | "İptal edilmiş randevu tamamlanamaz. Kayıt geçmişte kalır, saat yeniden açılmıştır." |
-| calisan1 ile `/admin/salon` | Erişim reddedildi sayfası |
+| calisan1 ile `/admin/salon` | "403, erişim reddedildi. Bu sayfa için yetkiniz yok." |
 
 Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Calisan_zamani_gelmis_aktif_kendi_randevusunu_tamamlar` (başka çalışan: reddedilir ve kayıt değişmez; başlamamış, iptal edilmiş ya da zaten tamamlanmış randevu: reddedilir), `AccessTests.Calisan_yalnizca_kendi_takvimini_gorur`.
 
@@ -225,29 +225,31 @@ Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Calisan_zamani_gelmis_ak
 
 | Adım | Gözlenen sonuç |
 |---|---|
-| musteri2 oturumunda adres çubuğuna `/my-appointments/KFR-EGPRBB` (musteri1'in randevusu) | "403 · Erişim reddedildi — Bu randevu size ait değil. KFR-EGPRBB kodlu kayıt başka bir müşteriye ait. Sunucu bu kaydı göstermedi ve deneme kayda alındı." Sayfada müşteri bilgisi ve iptal düğmesi yok; kayıt musteri2'nin listesinde de yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: musteri2 kullanıcısı başka bir müşterinin KFR-EGPRBB randevusunu açmak istedi.` |
+| musteri2 oturumunda adres çubuğuna `/my-appointments/KFR-S373JL` (musteri1'in randevusu) | HTTP 403: "Bu randevu size ait değil. KFR-S373JL kodlu kayıt başka bir müşteriye ait. Sunucu bu kaydı göstermedi ve deneme kayda alındı." Sayfada müşteri bilgisi ve iptal düğmesi yok; kayıt musteri2'nin listesinde de yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: musteri2 kullanıcısı başka bir müşterinin KFR-S373JL randevusunu açmak istedi.` |
 | Değiştirme denemesi | Arayüz başkasının kaydı için işlem göstermez; iptal servisi sahipliği sunucuda yeniden denetler. Otomatik testte musteri2'nin iptal isteği `Forbidden` döndü, kayıt "Aktif" kaldı |
-| musteri1 oturumunda KFR-EGPRBB | Kayıt değişmemiş: Aktif, 23 Aralık 10:00–11:00, 700 ₺ |
+| musteri1 oturumunda KFR-S373JL | Kayıt değişmemiş: 28 Aralık 10:00–11:00, 700 ₺, iptal edilebilir |
 | Oturum açmadan `/appointments/new` | Giriş sayfasına yönlendirdi; girişten sonra aynı sayfaya döndü |
 
 Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Musteri_baskasinin_kaydini_okuyamaz_ve_iptal_edemez`, `AccessTests.Yonetici_olmayan_salon_ayarlarini_degistiremez`, `BookingTests.Yalnizca_musteri_rolu_randevu_alabilir`.
 
 ### Ek denetimler
 
-- **Yönetici, fiyat değişikliği:** Saç Kesimi ücreti 450 ₺'den 500 ₺'ye çıkarıldı. Mesaj: "… güncellendi. Mevcut randevular onay anındaki süre ve ücretle kalır." Daha önce alınmış Saç Kesimi randevusu ayrıntısında 450 ₺ olarak kaldı (`AdminTests.Fiyat_degisikligi_mevcut_randevuyu_etkilemez`).
-- **Yönetici, kapalı saat:** Ayşe Yılmaz için iki aktif randevunun bulunduğu 10:00–11:00 aralığını kapatma denemesi "Bu aralıkta 2 aktif randevu var…" mesajıyla reddedildi; boş 15:00–16:00 aralığı kabul edildi (`AdminTests.Kapali_saat_aktif_randevuyla_cakisamaz`).
+- **Ana sayfadan randevu:** oturum açmadan Saç Boyama, Ayşe Yılmaz ve 28 Aralık seçildi; seçim değiştikçe altındaki çizelge yenilendi. 14:00'e basılınca giriş sayfası açıldı. Girişten sonra randevu ekranı aynı hizmet, çalışan, gün ve 14:00–15:30 seçili olarak geldi (`BookingScreenTests.Defterden_secilen_saat_taslaga_yazilir`, `BookingScreenTests.Taslak_giris_sayfasina_gidip_donunce_kaybolmaz`).
+- **Yönetici, hizmet arama:** arama kutusuna "SAC KESIMI" yazılınca "Çocuk Saç Kesimi" ve "Saç Kesimi" listelendi; büyük-küçük harf ve Türkçe karakter farkı aramayı etkilemez (`ScheduleTests.Arama_buyuk_kucuk_harfe_ve_turkce_karaktere_takilmaz`).
+- **Yönetici, fiyat değişikliği:** Saç Kesimi ücreti 450 ₺'den 500 ₺'ye çıkarıldı. Mesaj: "… güncellendi. Mevcut randevular onay anındaki süre ve ücretle kalır." Yeni randevuda ücret 500 ₺ görünürken daha önce alınan KFR-S373JL ayrıntısında Saç Kesimi 450 ₺ olarak kaldı (`AdminTests.Fiyat_degisikligi_mevcut_randevuyu_etkilemez`).
+- **Yönetici, kapalı saat:** Ayşe Yılmaz için 28 Aralık'ta aktif randevunun bulunduğu 10:00–11:00 aralığını kapatma denemesi "Bu aralıkta 1 aktif randevu var…" mesajıyla reddedildi; boş 17:00–18:00 aralığı kapatıldı ve bu saatler müşteri takviminden çıktı (`AdminTests.Kapali_saat_aktif_randevuyla_cakisamaz`).
 - **Yönetici, çalışma saati ve kapalı saat formları:** Çarşamba 15:00–10:00 ve Perşembe 18:00–19:00 molası girilip kaydedilmek istendiğinde "Bitiş, başlangıçtan sonra olmalı." ve "Mola, çalışma bitmeden sona ermeli." uyarıları ilgili saatin altında çıktı, o alanların çerçevesi kırmızı oldu ve kayıt yapılmadı. Saat düzeltilince ya da gün izinli yapılınca uyarı kalktı. Kapalı saat formu da 13:00–12:00 aralığında uyarıyı "Bitiş" alanının altında gösterdi (`AdminTests.Calisma_saati_hatasi_yalnizca_ilgili_alanda_gosterilir`, `AdminTests.Kapali_saat_formunda_ters_aralik_bitis_alaninda_gosterilir`).
 - **Kayıt formu doğrulaması:** "Al", "deneme@ornek.com", "0555" girildiğinde sırasıyla "Ad soyad 3 ile 80 karakter arasında olmalı.", "E-posta yalnızca gmail.com veya hotmail.com olabilir.", "5 ile başlayan 10 rakam girin." uyarıları çıktı.
 - **Hesap kilidi:** calisan2 için 5 hatalı şifreden sonra "Çok sayıda hatalı deneme yapıldı. Hesap 5 dakika kilitlendi…" göründü; kilit süresince doğru şifre de kabul edilmedi.
 - **Bilinmeyen adres:** `/yok-boyle-bir-sayfa` → HTTP 404 ve Türkçe "Bu adreste bir sayfa yok." sayfası.
-- **Telefon ve masaüstü:** bütün sayfalar 320 ile 1440 piksel arasında dokuz genişlikte ölçüldü; hiçbirinde yatay taşma yok. Telefonda menü ekranın altına iner, yönetici tabloları alt alta kartlara dönüşür.
-- **Okunabilirlik ve klavye:** düz zemindeki etkin yazıların kontrastı bütün sayfalarda ölçüldü; WCAG AA sınırının (küçük yazıda 4,5:1, büyük yazıda 3:1) altında kalan yok. Klavyeyle gezerken odaktaki öge çerçeveyle belli olur. İşletim sisteminde "hareketi azalt" açıksa animasyon oynamaz.
+- **Ekran genişlikleri:** bütün sayfalar 320 ile 1920 piksel arasında sekiz genişlikte ölçüldü; hiçbirinde yatay taşma yok. Bilgisayarda hizmetler, haftanın boş saatleri ve özet yan yana durur. Dar ekranda bunlar alt alta gelir, çalışan takvimi gün gün açılır, yönetici tablolarının satırları alt alta dizilen kayıtlara dönüşür.
+- **Okunabilirlik ve klavye:** yazıların kontrastı bütün sayfalarda ölçüldü; WCAG AA sınırının (küçük yazıda 4,5:1, büyük yazıda 3:1) altında kalan yok. Hizmet seçmekten iptale kadar bir randevu yalnızca klavyeyle denendi: odaktaki öge çerçeveyle belli olur, saat seçilince "Devam et" ile doğrudan özete geçilir, kaybolan bir düğmenin odağı sıradaki ögeye geçer, pencereler Esc ile kapanır.
 
 ---
 
 ## 6. Otomatik testler
 
-`dotnet test` → **81 test, 81 başarılı** (yaklaşık 20 saniye). Testler gerçek servisleri, gerçek migration ile oluşturulan geçici SQLite veritabanları üzerinde çalıştırır.
+`dotnet test` → **111 test, 111 başarılı** (yaklaşık 10 saniye). Testler gerçek servisleri, gerçek migration ile oluşturulan geçici SQLite veritabanları üzerinde çalıştırır.
 
 | Test sınıfı | Kapsadığı kurallar |
 |---|---|
@@ -255,7 +257,8 @@ Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Musteri_baskasinin_kaydi
 | `BookingTests` | Benzersiz kod ve onay anındaki süre/ücret, eşzamanlı iki onaydan yalnızca birinin başarısı, fiyat değişince yeniden onay, pasif hizmet ve yetkisiz çalışan, mola/izin/kapalı saat, geçmiş saat, yalnızca müşteri rolü, sunucuda müşteri bilgisi doğrulaması, hatalı hizmet seçimi |
 | `AccessTests` | İptalin geçmişte kalması ve saati boşaltması, başkasının kaydını okuma/iptal etme yasağı, başlamış randevunun iptal edilememesi, çalışanın yalnızca kendi takvimi, tamamlama kuralları, aynı anda gelen iptal ve tamamlamadan yalnızca birinin işlenmesi, yönetici olmayanların salon ayarlarını değiştirememesi |
 | `AdminTests` | Fiyat değişikliğinin eski randevuyu etkilememesi, hizmet formu doğrulaması ve benzersiz ad, pasif hizmetin katalogdan çıkması, yetkinlik güncellemesi, kapalı saat kuralları, çalışma saati doğrulaması, saat hatasının yalnızca ilgili form alanında gösterilmesi, yönetici kaydının aynı anda alınan randevuyla çarpışmaması, kuruşlu ücretin gösterimi |
-| `DayCombTests` | Ana sayfadaki tarağın her yarım saatte gerçekten boş olan çalışanı sayması (mola, izin, randevu, kapalı saat, iptal), şimdiki saatin ve yarının gösterimi, çalışanın gününde randevu/mola/kapalı saat ayrımı |
+| `ScheduleTests` | Haftanın yedi gününün boş saatleri ve boş saati olmayan günün nedeni, bir randevunun yalnızca o çalışanın saatini kapatması, "Fark etmez" seçilince en erken boş çalışanın bulunması, çalışanın ilk boş saati, son başlangıç geçince takvimin yarından başlaması, gün adlarının ve telefon numarasının gösterimi, hizmet aramasının Türkçe karaktere takılmaması |
+| `BookingScreenTests` | Randevu ekranı ve ana sayfadaki çizelge: takvimde yalnızca boş saatlerin düğme olması, seçilen randevunun bitişine kadar tek blok olması, ilk haftadan geriye gidilememesi, yalnızca seçilen hizmetlerin tamamını veren çalışanların ilk boş saatleriyle listelenmesi, ana sayfada basılan saatin randevu ekranına taşınması, en çok sekiz hizmet, özetin bitiş saatini ve toplamı yazması, girişe gidip dönünce seçimlerin kaybolmaması, çalışan değişince saatin bırakılması |
 | `SeedTests` | En az 10 hizmet, 4 çalışan, günlere yayılmış dolu saatler, 2 müşteri + 1 çalışan + 1 yönetici hesabı, örnek randevuların kurallara uyması; kurulum haftanın hangi günü yapılırsa yapılsın aynı sonuç |
 | `ReturnUrlTests` | Girişten sonra yalnızca uygulama içi adreslere dönülmesi (açık yönlendirme engeli) |
 
@@ -269,8 +272,8 @@ KuaforRandevu/
     Pages/        Home, Services, NewAppointment, MyAppointments, AppointmentDetail,
                   Staff/StaffCalendarPage, Staff/StaffAppointment, Admin/AdminSalon, Team, Salon, NotFound
     Shared/       ServiceSelector, EmployeeSelector, AppointmentCalendar, AppointmentSummary, CustomerForm,
-                  AppointmentRecord, StatusBadge, AccessDeniedNotice, TimeSelect, EditContextExtensions,
-                  SalonDayComb, DayComb, DurationComb, CombMark (tarak çizimleri), Portrait, SalonGallery
+                  DayBoard, SlotBand, StepMark, AppointmentRecord, StatusBadge, AccessDeniedNotice,
+                  TimeSelect, EditContextExtensions, Portrait, SalonGallery, Brand, Icon
     Admin/        ServiceEditor, SkillsEditor, WorkingHoursEditor, BusySlotEditor
     Account/      Login, Register, AccessDenied, çıkış uç noktası, Identity yardımcıları
     Layout/       MainLayout, NavMenu (role göre menü)
@@ -283,16 +286,16 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 
 | İstenen sayfa | Rol | Açıklama |
 |---|---|---|
-| `/services` | Herkes | Fiyat listesi, kategori filtresi, çoklu seçim, toplam süre ve ücret |
-| `/appointments/new` | Müşteri | Çalışan → gün → saat → bilgiler ve onay |
-| `/my-appointments` | Müşteri | Yalnızca kendi kayıtları; filtreler, iptal, tam kayıt sayfası |
-| `/staff/calendar` | Çalışan | Haftalık kendi takvimi, kapalı saatler, tamamlama |
-| `/admin/salon` | Yönetici | Hizmetler; çalışan yetkinlikleri, çalışma saatleri, kapalı saatler |
+| `/services` | Herkes | Türlere ayrılmış, fotoğraflı fiyat listesi; kategori filtresi, çoklu seçim, toplam süre ve ücret |
+| `/appointments/new` | Müşteri | Hizmetler, çalışan, haftanın boş saatleri, özet ve bilgiler tek ekranda; onay |
+| `/my-appointments` | Müşteri | Yalnızca kendi kayıtları; sıradaki randevu en üstte, filtreler, iptal, tam kayıt sayfası |
+| `/staff/calendar` | Çalışan | Kendi haftası saat saat, kapalı saatler, seçilen randevunun ayrıntısı, tamamlama |
+| `/admin/salon` | Yönetici | Hizmetler (arama ve kategori filtresi); çalışan yetkinlikleri, çalışma saatleri, kapalı saatler |
 
 - Uygulama sayfaları etkileşimli sunucu modunda çalışır; Identity çerezini yazabilmek için giriş/kayıt sayfaları statik sunucu çizimidir.
 - Veri girilen bütün formlar (giriş, kayıt, müşteri bilgileri, hizmet, çalışma saatleri, kapalı saat) `EditForm`, `DataAnnotationsValidator` ve `ValidationMessage` kullanır; hata ilgili alanın altında çıkar. Kurallar form modellerindedir ve sunucu kayıt anında aynılarını yeniden çalıştırır. Çalışma saatleri formunda yedi günlük bir liste düzenlenir; `DataAnnotationsValidator` listeleri kendiliğinden gezmediği için satırlar `EditContextExtensions` ile tek tek denetlenir.
 - Veri erişimi `IDbContextFactory<AppDbContext>` ile her işlem için kısa ömürlü `DbContext` açarak yapılır.
-- **Arayüzün dili:** saatler tarak dişi olarak çizilir. Ana sayfada bir dişin boyu, o yarım saatte boş olan çalışan sayısıdır (`ScheduleService.GetFreeStaffCountsAsync`); randevu ekranında seçilen dişler randevunun kapladığı süreyi gösterir. Mavi açık saat ve işlem, limon sarısı kullanıcının seçimi, gri dolu demektir; aynı bilgi her yerde yazıyla da verilir.
+- **Arayüz:** önce bilgisayar ekranı için kuruldu. Zemin beyaz, ana renk koyu yeşil. Yeşil, boş saatleri ve seçileni; bal sarısı bugünü, şu anı ve randevuyu bir sonraki adıma taşıyan düğmeyi gösterir. Ana sayfada hizmet, çalışan ve gün seçilir; altındaki çizelge o gün kimde hangi saatin boş olduğunu gösterir ve basılan saat bütün seçimlerle randevu ekranına taşınır. Randevu ekranında hizmetler, haftanın boş saatleri ve özet yan yanadır. Art arda gelen boş saatler tek bir bant olur; boş saati olmayan günün altında nedeni yazar (dolu, izinli, geçti). Çalışan takviminde randevular saatine ve süresine göre yerleşir; bugünün sütunu ve şu anki saat işaretlidir.
 - Renk, yazı ve boşluk ölçüleri `wwwroot/css/app.css` başındaki değişkenlerdedir; her bileşenin kendi biçimi yanındaki `.razor.css` dosyasındadır.
 - Geçici seçimler (hizmetler, çalışan, gün, saat) kapsamlı `BookingStateService` ve sekmeye özel `ProtectedSessionStorage` içinde tutulur; randevu, iptal ve tamamlama gibi kalıcı kayıtlar yalnızca veritabanına yazılır.
 
@@ -307,7 +310,7 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 - **Onay anında sunucu her şeyi yeniden denetler:** hizmetlerin aktifliği, güncel süre ve ücret (değiştiyse kullanıcı yeni toplamı onaylar), çalışanın yetkinliği, saatin hâlâ uygun olması ve müşteri bilgileri.
 - **Eşzamanlılık:** onay `Serializable` işlem içinde yapılır (SQLite'ta yazma kilidi alınır). Çalışanın `ScheduleVersion` alanı eşzamanlılık belirtecidir; her yeni randevuda ve yöneticinin o çalışan için yaptığı her değişiklikte artar. Araya başka bir kayıt girerse işlem geri alınır ve güncel veriyle yeniden denenir (toplam en fazla üç deneme). Saat artık doluysa kullanıcıya "Bu saat az önce doldu" denir. Randevu kodunda benzersiz indeks vardır.
 - İptal, tamamlama ve yöneticinin çalışan takvimi değişiklikleri de aynı türden işlem içinde yapılır: müşteri iptal ederken çalışan aynı randevuyu tamamlarsa yalnızca biri geçerli olur.
-- Randevu kodu `KFR-` ve 6 karakterden oluşur (ör. `KFR-EGPRBB`); karışabilecek 0/O ve 1/I kullanılmaz.
+- Randevu kodu `KFR-` ve 6 karakterden oluşur (ör. `KFR-S373JL`); karışabilecek 0/O ve 1/I kullanılmaz.
 - İptal: yalnızca kaydın sahibi müşteri, randevu başlamadan yapabilir. Kayıt silinmez, durumu "İptal edildi" olur ve saat yeniden açılır.
 - Tamamlama: yalnızca randevunun çalışanı, başlamış aktif randevuyu tamamlayabilir; iptal edilmiş randevu tamamlanamaz.
 - Randevu satırları hizmet adı, süre ve ücreti onay anındaki değerle saklar; yönetici sonradan fiyat ya da süre değiştirse de eski kayıt değişmez.
@@ -330,10 +333,11 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 - E-posta doğrulama, şifre sıfırlama ve hesap ayarları sayfası yok; uygulama e-posta göndermez.
 - Yönetici panelinden yeni çalışan veya çalışan hesabı eklenemez; çalışanlar ve hesaplar örnek verilerden gelir. Yönetici hizmet ekler, düzenler, pasife alır; çalışan yetkinliklerini, çalışma saatlerini ve kapalı saatleri yönetir.
 - Randevu taşıma/erteleme yok; müşteri iptal edip yeni randevu alır. Çalışan randevu iptal edemez, yalnızca tamamlar.
-- Oturumlar arasında anlık bildirim yok: "Randevularım" ve çalışan takvimi 30 saniyede bir yenilenir; randevu ekranındaki saat listesi gün yeniden seçildiğinde ya da başarısız bir onaydan sonra güncellenir. Onay anındaki sunucu denetimi her durumda çalışır.
+- Oturumlar arasında anlık bildirim yok: "Randevularım" ve çalışan takvimi 30 saniyede bir yenilenir; ana sayfadaki ve randevu ekranındaki saatler seçim değiştiğinde, randevu ekranındakiler ayrıca başarısız bir onaydan sonra güncellenir. Onay anındaki sunucu denetimi her durumda çalışır.
 - Saatler sunucunun yerel saat dilimine göre hesaplanır; salon ile sunucunun aynı saat diliminde olduğu varsayılır.
 - SQLite `decimal` değerleri metin olarak sakladığı için ücret toplamı ve ücrete göre sıralama uygulama tarafında yapılır.
-- Yazı tipi (Archivo) Google Fonts'tan yüklenir; internet yoksa sayfalar sistem yazı tipiyle açılır ve düzen bozulmaz.
+- Sitedeki bütün fotoğraflar (çalışan portreleri, salon, hizmetler ve galeri) yapay zekâ (ChatGPT) ile üretildi; fotoğraflardaki kişiler gerçek değildir.
+- Yazı tipleri (başlıklarda Young Serif, metinlerde Onest) Google Fonts'tan yüklenir; internet yoksa sayfalar bilgisayardaki yazı tipleriyle açılır.
 - Sayfalar önce sunucuda ön çizildiği (prerender) için bir yetkisiz erişim denemesi günlükte iki satır olarak görünür.
 - Örnek veriler kurulum tarihine göre yerleşir; uzun süre sonra demo yapılacaksa veritabanını `--reset-db` ile yenileyin.
 
@@ -345,7 +349,7 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 |---|---|---|
 | 0:00–1:00 | Ekip, proje ve teknoloji (Blazor Web App, EF Core + SQLite, Identity) | Ömer |
 | 1:00–2:30 | `dotnet run --project KuaforRandevu -- --reset-db`; günlükte migration ve örnek veri; `App_Data/kuafor.db`; deneme hesapları | Murat |
-| 2:30–4:30 | Ana sayfadaki tarak; Senaryo 1: çoklu hizmet, uygun çalışan, toplam süre/ücret; yeniden başlatınca kayıtların korunması | Ömer |
+| 2:30–4:30 | Ana sayfa ve günün boş saatleri; Senaryo 1: çoklu hizmet, uygun çalışan, toplam süre/ücret; yeniden başlatınca kayıtların korunması | Ömer |
 | 4:30–6:30 | Senaryo 2: iki oturumla çakışan onay, iptal sonrası saatin açılması; `BookingService` içindeki işlem ve `ScheduleVersion` | Ömer |
 | 6:30–8:00 | Senaryo 3: çalışan takvimi, tamamlama, başka çalışanın kaydında 403 | Kerem |
 | 8:00–9:00 | Senaryo 4: başka müşterinin kaydında 403, sunucu günlüğü, kaydın değişmediği | Kerem |

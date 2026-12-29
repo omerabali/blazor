@@ -1,8 +1,12 @@
 @page "/"
 @inject CatalogService Catalog
-@inject SalonContentService Content
 @inject ScheduleService Schedule
+@inject SalonContentService Content
+@inject BookingStateService Booking
+@inject ICurrentUser CurrentUser
 @inject SalonClock Clock
+@inject IJSRuntime JS
+@inject NavigationManager Nav
 
 <PageTitle>Atölye</PageTitle>
 
@@ -20,141 +24,237 @@ else if (!_ready)
 }
 else
 {
-    <section class="hero">
-        <div class="wrap hero-grid">
-            <div class="hero-copy">
-                <h1>Saçınız için <br />sakin bir saat.</h1>
-                <p class="lead">Hizmeti seçin, o işi yapan çalışanı ve uygun saati ayırın.</p>
-                <a class="btn lemon" href="services">Hizmet seç</a>
-            </div>
-            <img class="hero-photo" src="images/services/s01.jpg" alt="Berber mavi bir tarak ve makasla saç kesiyor" fetchpriority="high" />
+    <section class="hero @(_canBook ? "has-book" : null)">
+        <div class="hero-copy">
+            <h1>Saçınıza iyi bakan bir salon.</h1>
+            <p>Kesim, renk, sakal ve bakım aynı çatı altında. Boş saatleri görün, yerinizi hemen ayırın.</p>
         </div>
+        <img class="hero-photo" src="images/gallery/g03.jpg" alt="Kuaför, aydınlık salonda müşterisinin saçına gülümseyerek fön çekiyor" fetchpriority="high" decoding="sync" />
     </section>
-    <SalonDayComb Date="_combDate" Counts="_freeCounts" Now="_now" />
 
-    <section class="wrap services" aria-labelledby="services-heading">
-        <div class="categories">
-            <h2 id="services-heading">Hizmetler</h2>
-            <nav aria-label="Hizmet kategorileri">
-                @foreach (var category in _services.GroupBy(service => service.Category))
-                {
-                    <a href="@($"services?kategori={Uri.EscapeDataString(category.Key)}")">@category.Key <span>@category.Count() hizmet</span></a>
-                }
-            </nav>
+    @if (_canBook)
+    {
+        <div class="wrap">
+            <section class="book" aria-labelledby="book-heading">
+                <form class="finder" action="appointments/new" aria-label="Boş saat arama" @onsubmit="ShowBoardAsync">
+                    <label>
+                        <span>Hizmet</span>
+                        <select @bind="_serviceId" @bind:after="ChangeServiceAsync">
+                            @foreach (var group in _services.GroupBy(service => service.Category))
+                            {
+                                <optgroup label="@group.Key">
+                                    @foreach (var service in group)
+                                    {
+                                        <option value="@service.Id">@service.Name</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>Çalışan</span>
+                        <select @bind="_employeeId" @bind:after="LoadBoardAsync">
+                            <option value="">Fark etmez</option>
+                            @foreach (var employee in EligibleEmployees)
+                            {
+                                <option value="@employee.Id">@employee.FullName</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        <span>Gün</span>
+                        <select @bind="_dayIndex" @bind:after="LoadBoardAsync">
+                            @for (var index = 0; index < _days.Count; index++)
+                            {
+                                <option value="@index">@DayText(_days[index])</option>
+                            }
+                        </select>
+                    </label>
+                    <button class="btn accent" type="submit"><Icon Name="ara" />Boş saatleri göster</button>
+                </form>
+
+                <div class="book-page">
+                    <header>
+                        <h2 id="book-heading" class="section-title" tabindex="-1" @ref="_bookHeading">@BoardTitle</h2>
+                        <p role="status">@BoardSummary</p>
+                    </header>
+                    @if (FreeCount == 0)
+                    {
+                        <div class="book-empty">
+                            <p>@(_employeeId is null ? "Bu hizmeti yapan herkesin günü dolu ya da izinli." : "Seçtiğiniz çalışanın bu gün için boş saati yok.")</p>
+                            @if (_dayIndex < _days.Count - 1)
+                            {
+                                <button class="btn ghost small" type="button" @onclick="NextDayAsync">Sonraki güne bak</button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="@(_changed ? "is-fresh" : null)" @key="_boardVersion">
+                            <DayBoard Rows="_board" Now="@(Day == Clock.Today ? TimeOnly.FromDateTime(Clock.Now) : null)" Disabled="_leaving" OnPicked="PickAsync" />
+                        </div>
+                    }
+                </div>
+            </section>
         </div>
-        <div class="featured">
-            <header class="section-line">
-                <h3>Öne çıkan hizmetler</h3>
-                <a href="services">Tüm hizmetler</a>
-            </header>
-            <ul class="price-list">
-                @foreach (var service in Featured)
+    }
+
+    <section class="wrap band" aria-labelledby="services-heading">
+        <header class="band-head">
+            <h2 id="services-heading" class="section-title">Hizmetler ve fiyatlar</h2>
+            <a class="more" href="services">@_services.Count hizmetin tamamını gör <Icon Name="ileri" Size="20" /></a>
+        </header>
+        <div class="offer">
+            <ul class="kinds">
+                @foreach (var group in _services.GroupBy(service => service.Category))
                 {
-                    <li @key="service.Id">
-                        <a class="price-row" href="@($"services?hizmet={service.Id}")">
-                            @if (!string.IsNullOrWhiteSpace(service.Image))
-                            {
-                                <img class="price-photo" src="@service.Image" alt="" loading="lazy" />
-                            }
-                            else
-                            {
-                                <span class="price-photo"></span>
-                            }
-                            <span class="price-copy">
-                                <span class="price-name">@service.Name</span>
-                                <span class="price-text">@service.Description</span>
-                            </span>
-                            <span class="price-cost">
-                                <strong>@SalonFormat.Money(service.Price)</strong>
-                                <DurationComb Minutes="service.DurationMinutes" />
+                    <li @key="group.Key">
+                        <a href="@($"services?kategori={Uri.EscapeDataString(group.Key)}")">
+                            <img src="@KindPhotos.GetValueOrDefault(group.Key, group.First().Image)" alt="" loading="lazy" />
+                            <span>
+                                <strong>@group.Key</strong>
+                                <small>@group.Count() hizmet, @SalonFormat.Money(group.Min(service => service.Price)) ve üzeri</small>
                             </span>
                         </a>
                     </li>
                 }
             </ul>
+            <div class="wanted">
+                <h3>En çok istenenler</h3>
+                <ul>
+                    @foreach (var service in ServiceItem.Featured(_services, FeaturedCount))
+                    {
+                        <li @key="service.Id">
+                            <a href="@($"services?hizmet={service.Id}")">
+                                <span>@service.Name <small>@SalonFormat.Duration(service.DurationMinutes)</small></span>
+                                <strong>@SalonFormat.Money(service.Price)</strong>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
         </div>
     </section>
 
-    <section class="wrap" aria-labelledby="team-heading">
-        <header class="section-line">
-            <h2 id="team-heading">Atölye ekibi</h2>
-            <a href="ekip">Tüm ekip</a>
-        </header>
-        <ul class="team">
-            @foreach (var employee in _employees)
-            {
-                <li @key="employee.Id">
-                    <a href="@($"ekip?calisan={employee.Id}")">
-                        <Portrait Src="@employee.Image" Name="@employee.FullName" />
-                        <span>@employee.FullName</span>
-                    </a>
-                </li>
-            }
-        </ul>
+    <section class="visit" aria-labelledby="visit-heading">
+        <img src="images/hero.jpg" alt="Yeşil lambrili berber köşesi, yuvarlak ayna ve yeşil deri koltuk" loading="lazy" />
+        <div class="wrap">
+            <div class="visit-card">
+                <h2 id="visit-heading" class="section-title">@_salon.Headline</h2>
+                <p class="visit-story">@_salon.Story</p>
+                <dl>
+                    <dt>Adres</dt>
+                    <dd>@_salon.Address</dd>
+                    <dt>Saatler</dt>
+                    <dd>@_salon.Hours</dd>
+                    <dt>Telefon</dt>
+                    <dd><a href="@_salon.PhoneLink">@_salon.Phone</a></dd>
+                </dl>
+                <div class="visit-actions">
+                    @if (_canBook)
+                    {
+                        <a class="btn" href="appointments/new">Randevu al</a>
+                    }
+                    <a class="btn ghost" href="salon">Salonu gez</a>
+                </div>
+            </div>
+        </div>
     </section>
 
-    <div class="wrap closing">
-        @if (_quotes.Count > 0)
-        {
-            <section class="reviews" aria-labelledby="reviews-heading">
-                <h2 id="reviews-heading">Müşteri yorumları</h2>
-                @foreach (var quote in _quotes.Take(3))
-                {
-                    <figure>
-                        <blockquote>“@quote.Text”</blockquote>
-                        <figcaption><strong>@quote.Name</strong> · @quote.Service · 5 üzerinden @quote.Rating</figcaption>
-                    </figure>
-                }
+    @if (_quotes.Count > 0)
+    {
+        <div class="voices">
+            <section class="wrap band" aria-labelledby="reviews-heading">
+                <h2 id="reviews-heading">Koltuktan kalkanlar ne diyor?</h2>
+                <div class="quotes">
+                    @foreach (var quote in _quotes.Take(QuoteCount))
+                    {
+                        <figure>
+                            <blockquote>@quote.Text</blockquote>
+                            <figcaption>
+                                <span class="stars" role="img" aria-label="@($"5 üzerinden {quote.Rating}")">
+                                    @for (var star = 1; star <= 5; star++)
+                                    {
+                                        <svg class="@(star <= quote.Rating ? "is-full" : null)" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                            <path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z" />
+                                        </svg>
+                                    }
+                                </span>
+                                <span><strong>@quote.Name</strong>, @quote.Service.ToLower(Turkish)</span>
+                            </figcaption>
+                        </figure>
+                    }
+                </div>
             </section>
-        }
-        <section class="visit" aria-labelledby="visit-heading">
-            <img src="images/hero.jpg" alt="Atölye salonunun içi" loading="lazy" />
-            <div>
-                <h2 id="visit-heading">Atölye’ye uğrayın</h2>
-                <p>@_salon.Address</p>
-                <p>@_salon.Hours · <a href="@Tel(_salon.Phone)">@_salon.Phone</a> · <a href="@InstagramUrl(_salon.Instagram)">@_salon.Instagram</a></p>
-                <a class="btn ghost" href="salon">Salon hakkında</a>
-            </div>
-        </section>
-    </div>
+        </div>
+    }
 }
 
 @code {
-    private const int FeaturedCount = 6;
+    private const int FeaturedCount = 8;
+    private const int QuoteCount = 4;
+    private const int DayCount = 14;
+    private static readonly System.Globalization.CultureInfo Turkish = new("tr-TR");
 
-    /// <summary>Son başlangıç saati geçince tarak ertesi günü gösterir.</summary>
-    private static readonly TimeOnly LastStart = AvailabilityService.Closes.AddMinutes(-AvailabilityService.StepMinutes);
+    /// <summary>Hizmet türlerinin ana sayfadaki fotoğrafları.</summary>
+    private static readonly Dictionary<string, string> KindPhotos = new()
+    {
+        ["Saç"] = "images/gallery/g02.jpg",
+        ["Renk"] = "images/gallery/g05.jpg",
+        ["Bakım"] = "images/gallery/g08.jpg",
+        ["Sakal"] = "images/services/s19.jpg",
+        ["El ve cilt"] = "images/gallery/g06.jpg"
+    };
 
     private IReadOnlyList<ServiceItem> _services = [];
     private IReadOnlyList<EmployeeItem> _employees = [];
     private IReadOnlyList<Testimonial> _quotes = [];
+    private IReadOnlyList<DateOnly> _days = [];
+    private IReadOnlyList<BoardRow> _board = [];
     private SalonProfile _salon = new();
-    private IReadOnlyList<int> _freeCounts = [];
-    private DateOnly _combDate;
-    private DateTime _now;
     private string? _loadError;
     private bool _ready;
+    private bool _canBook;
+    private bool _leaving;
 
-    private IReadOnlyList<ServiceItem> Featured
-    {
-        get
-        {
-            var popular = _services.Where(service => service.Tag == "Popüler").Take(FeaturedCount).ToList();
-            return popular.Count >= FeaturedCount ? popular : _services.Take(FeaturedCount).ToList();
-        }
-    }
+    private int _serviceId;
+    private int? _employeeId;
+    private int _dayIndex;
+
+    /// <summary>Defterin kaçıncı kez doldurulduğu. Hızlı değişen seçimlerde yalnızca son istek ekrana yazılır.</summary>
+    private int _boardVersion;
+
+    /// <summary>Defter, kullanıcının seçimiyle yenilendi; bantlar soldan sağa açılır.</summary>
+    private bool _changed;
+
+    private ElementReference _bookHeading;
+
+    private DateOnly Day => _days[_dayIndex];
+    private ServiceItem? Service => _services.FirstOrDefault(service => service.Id == _serviceId);
+    private IEnumerable<EmployeeItem> EligibleEmployees => AvailabilityService.Eligible(_employees, [_serviceId]);
+    private int FreeCount => _board.Sum(row => row.Day.Free.Count());
+
+    private string BoardTitle => $"{SalonFormat.RelativeDay(Day, Clock.Today)} kimde yer var?";
+
+    private string BoardSummary =>
+        Service is not { } service ? ""
+        : $"{service.Name}, {SalonFormat.Duration(service.DurationMinutes)}, {SalonFormat.Money(service.Price)}. "
+          + (FreeCount == 0 ? "Boş saat yok." : $"{_board.Count(row => row.Day.Free.Any())} kişide {FreeCount} boş saat.");
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            _now = Clock.Now;
-            _combDate = DateOnly.FromDateTime(_now).AddDays(TimeOnly.FromDateTime(_now) < LastStart ? 0 : 1);
-            _freeCounts = await Schedule.GetFreeStaffCountsAsync(_combDate);
             _services = await Catalog.GetActiveServicesAsync();
             _employees = await Catalog.GetEmployeesAsync();
             _salon = await Content.GetSalonAsync();
             _quotes = await Content.GetTestimonialsAsync();
+            _canBook = _services.Count > 0 && (await CurrentUser.GetAsync()).CanBook;
+            _serviceId = _services.FirstOrDefault()?.Id ?? 0;
+            var firstDay = AvailabilityService.FirstDay(Clock.Now);
+            _days = Enumerable.Range(0, DayCount).Select(firstDay.AddDays).ToList();
+            if (_canBook)
+                await FillBoardAsync();
             _ready = true;
         }
         catch (Exception)
@@ -163,15 +263,58 @@ else
         }
     }
 
-    private static string Tel(string phone)
+    /// <summary>Hizmet değişince, o işi yapmayan çalışan seçili kalmaz.</summary>
+    private Task ChangeServiceAsync()
     {
-        var digits = new string((phone ?? "").Where(char.IsDigit).ToArray());
-        return string.IsNullOrEmpty(digits) ? "tel:02882144590" : "tel:" + digits;
+        if (!EligibleEmployees.Any(employee => employee.Id == _employeeId))
+            _employeeId = null;
+        return LoadBoardAsync();
     }
 
-    private static string InstagramUrl(string handle)
+    private Task NextDayAsync()
     {
-        var name = (handle ?? "").Trim().TrimStart('@');
-        return string.IsNullOrEmpty(name) ? "https://instagram.com/atolye.kirklareli" : "https://instagram.com/" + name;
+        _dayIndex++;
+        return LoadBoardAsync();
     }
+
+    private Task LoadBoardAsync()
+    {
+        _changed = true;
+        return FillBoardAsync();
+    }
+
+    /// <summary>Seçilen gün için, hizmeti yapanların saatlerini okur. En erken boş saati olan üstte durur.</summary>
+    private async Task FillBoardAsync()
+    {
+        var version = ++_boardVersion;
+        var people = EligibleEmployees.Where(employee => _employeeId is null || employee.Id == _employeeId).ToList();
+        var days = await Schedule.GetDaysAsync(people.Select(employee => employee.Id).ToList(), Day, 1, Service?.DurationMinutes ?? 0);
+        if (version != _boardVersion)
+            return;
+
+        _board = people
+            .Select(employee => new BoardRow(employee, days[employee.Id][0]))
+            .OrderBy(row => ScheduleService.FirstFree([row.Day]) ?? DateTime.MaxValue)
+            .ToList();
+    }
+
+    private async Task ShowBoardAsync()
+    {
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/page.js");
+        await module.InvokeVoidAsync("goTo", _bookHeading);
+    }
+
+    /// <summary>Defterden seçilen saat, randevu ekranına hizmeti, çalışanı ve günüyle birlikte taşınır.</summary>
+    private async Task PickAsync(BoardPick pick)
+    {
+        _leaving = true;
+        await Booking.StartAsync(_serviceId, pick.EmployeeId, Day, pick.Start);
+        Nav.NavigateTo("appointments/new");
+    }
+
+    private string DayText(DateOnly date) => (date.DayNumber - Clock.Today.DayNumber) switch
+    {
+        0 or 1 => $"{SalonFormat.RelativeDay(date, Clock.Today)}, {SalonFormat.DayAndMonth(date)}",
+        _ => SalonFormat.DateAndDay(date)
+    };
 }

@@ -10,7 +10,12 @@ public sealed record ServiceItem(
     decimal Price,
     string Image,
     string Tag,
-    bool IsActive);
+    bool IsActive)
+{
+    /// <summary>Öne çıkanlar: önce "Popüler" etiketliler, yetmezse sıradaki hizmetler.</summary>
+    public static IEnumerable<ServiceItem> Featured(IEnumerable<ServiceItem> services, int count) =>
+        services.OrderByDescending(service => service.Tag == "Popüler").Take(count);
+}
 
 /// <summary>Müşteri ekranlarında gösterilen çalışan bilgisi ve verebildiği aktif hizmetler.</summary>
 public sealed record EmployeeItem(

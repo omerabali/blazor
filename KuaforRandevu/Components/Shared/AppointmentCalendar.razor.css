@@ -1,291 +1,323 @@
-.hours {
-    color: var(--steel);
+/* Haftalık çizelge: sütunlar gün, satırlar yarım saat. Aynı saat her günde aynı hizadadır. */
+.calendar {
+    --row: 30px;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
 }
 
-.calendar {
+.head {
     display: flex;
     flex-wrap: wrap;
-    gap: 28px 36px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
 }
 
-.dates {
-    flex: 1 1 330px;
-    min-width: 0;
-}
-
-.times {
-    flex: 1 1 430px;
-    min-width: 0;
-    display: grid;
-    align-content: start;
-    gap: var(--space-16);
-}
-
-/* Ay ve gün */
-.month-switch {
+.head h2 {
     display: flex;
-    gap: var(--space-4);
-    margin-bottom: var(--space-12);
-    padding: var(--space-4);
-    border-radius: 9px;
-    background: #E3EAEE;
+    align-items: center;
+    gap: 12px;
 }
 
-.month-tab {
-    flex: 1;
-    min-height: 44px;
-    border: 0;
-    border-radius: 6px;
-    color: var(--steel);
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
+.head h2 + .note {
+    margin-top: 2px;
 }
 
-.month-tab[aria-pressed="true"] {
-    background: var(--paper);
-    box-shadow: 0 1px 3px rgb(20 32 42 / 18%);
+.moves {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.moves label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-inline-end: 4px;
+    color: var(--muted);
+    font-size: 0.94rem;
+    white-space: nowrap;
+}
+
+.moves input {
+    width: 9.2rem;
+    padding-inline: 12px;
+    min-height: 46px;
+    border-color: var(--line-strong);
+    border-radius: var(--radius-control);
     color: var(--ink);
 }
 
-.week,
+.scroll {
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+}
+
 .days {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--space-2);
+    grid-template-columns: 46px repeat(7, minmax(60px, 1fr));
+    gap: 0 6px;
+    font-variant-numeric: tabular-nums;
 }
 
-.days {
-    border-radius: var(--radius-control);
-    scroll-margin-top: 5.5rem;
-}
-
-.week {
-    margin-bottom: var(--space-4);
-    color: var(--steel);
+/* Saat yazıları, çizelgenin saat çizgilerine hizalanır. */
+.axis {
+    display: grid;
+    grid-auto-rows: calc(var(--row) * 2);
+    align-self: end;
+    color: var(--muted);
     font-size: 0.82rem;
-    text-align: center;
+    line-height: 1;
+}
+
+.axis span {
+    transform: translateY(-0.4em);
 }
 
 .day {
-    width: 100%;
     min-width: 0;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-control);
-    font-stretch: var(--tight);
-    font-size: 1rem;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
 }
 
-.day:hover:not(:disabled, .is-selected) {
-    background: var(--blue-soft);
-}
-
-.day.is-today {
-    text-decoration: underline 3px var(--blue);
-    text-underline-offset: 6px;
-}
-
-.day:disabled {
-    color: var(--edge);
-    font-weight: 450;
-    cursor: not-allowed;
-}
-
-.day.is-off {
-    text-decoration: line-through;
-}
-
-.day.is-selected {
-    background: var(--lemon);
-    box-shadow: inset 0 0 0 2px var(--ink);
-    color: var(--ink);
-    font-weight: 650;
-}
-
-/* Saatler: 20 yarım saatlik tarak. Uygun saat uzun, dolu saat kısa diştir. */
-.hint {
-    padding-top: 10px;
-    font-size: 1.06rem;
-    line-height: 1.4;
-}
-
-.retained-slot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    padding: var(--space-12) var(--space-16);
-    border-radius: var(--radius-control);
-    background: var(--lemon-soft);
-}
-
-.retained-slot strong {
-    display: block;
-}
-
-.slots {
-    --scale: 1;
+.day-head {
     display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 14px 0;
-}
-
-.tooth {
-    display: block;
-}
-
-.tooth::before {
-    content: "";
-    display: block;
-    height: 12px;
-    background: var(--blue);
-    box-shadow: 0.5px 0 0 var(--blue);
-}
-
-.tooth.is-covered::before {
-    background: var(--lemon);
-    box-shadow: 0.5px 0 0 var(--lemon);
-}
-
-.tooth.is-rest::after {
-    content: "";
-    display: block;
-    height: calc(26px * var(--scale));
-    margin: 0 2px;
-    border-radius: 0 0 14px 14px;
-    background: var(--closed);
-}
-
-.slots[aria-hidden="true"] .tooth::before {
-    background: var(--blue-pale);
-    box-shadow: 0.5px 0 0 var(--blue-pale);
-}
-
-.slot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    width: calc(100% - 4px);
-    height: calc(96px * var(--scale));
-    margin: 0 2px;
-    padding: 9px 0 0;
-    border: 2px solid var(--blue);
-    border-top: 0;
-    border-radius: 0 0 18px 18px;
-    background: var(--blue);
-    color: #fff;
-    cursor: pointer;
-}
-
-.slot:disabled {
-    cursor: not-allowed;
-}
-
-.slot .clock {
-    font-stretch: 66%;
-    font-size: 0.88rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.25;
-}
-
-.tooth:nth-child(odd) .clock {
-    font-weight: 700;
-}
-
-.slot .tag {
-    font-stretch: var(--tight);
-    font-size: 0.77rem;
+    justify-items: center;
+    gap: 2px;
+    padding-bottom: 12px;
     line-height: 1.2;
 }
 
-.slot.is-available:hover:not(:disabled, .is-chosen) {
-    border-color: var(--blue-deep);
-    background: var(--blue-deep);
-}
-
-.slot.is-busy {
-    height: var(--busy-height, 62px);
-    border-color: var(--busy);
-    background: var(--busy);
-    color: var(--steel);
-}
-
-.slot.is-past {
-    height: var(--busy-height, 62px);
-    border-color: var(--blue-pale);
-    background: var(--blue-pale);
-    color: var(--ink);
-}
-
-.slot.is-closed {
-    height: 48px;
-    border-color: var(--closed);
-    background: var(--closed);
-    color: var(--steel);
-}
-
-.slot.is-chosen {
-    height: calc(112px * var(--scale));
-    border-color: var(--ink);
-    background: var(--lemon);
-    color: var(--ink);
-}
-
-.legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
-    margin: 0;
-    padding: 0;
-    color: var(--steel);
+.day-head span {
+    color: var(--muted);
     font-size: 0.88rem;
-    list-style: none;
 }
 
-.legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-8);
+.day-head strong {
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 1.24rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
-.swatch {
-    width: 12px;
-    height: 18px;
-    border-radius: 0 0 6px 6px;
-    background: var(--blue);
+.is-today .day-head strong {
+    background: var(--honey);
 }
 
-.swatch.is-busy { background: var(--busy); }
-.swatch.is-past { background: var(--blue-pale); }
-.swatch.is-closed { background: var(--closed); box-shadow: inset 0 0 0 1px var(--line); }
-
-.swatch.is-chosen {
-    border: 1.5px solid var(--ink);
-    border-top: 0;
-    background: var(--lemon);
+.is-selected .day-head strong {
+    background: var(--green);
+    color: var(--white);
 }
 
-@media (max-width: 640px) {
-    .day {
-        height: 42px;
+.weekday-short {
+    display: none;
+}
+
+.hours {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(var(--rows), var(--row));
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% calc(var(--row) * 2);
+}
+
+.hours.is-empty {
+    border-bottom: 0;
+    border-radius: 9px;
+    background: var(--hatch);
+}
+
+.slot {
+    position: relative;
+    grid-column: 1;
+    padding: 0;
+    border: 0;
+    background: var(--green-soft);
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 90%);
+    color: var(--green-deep);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.slot.is-half {
+    color: #2F6656;
+    font-weight: 500;
+}
+
+.slot.is-first {
+    border-start-start-radius: 9px;
+    border-start-end-radius: 9px;
+}
+
+.slot.is-last {
+    border-end-start-radius: 9px;
+    border-end-end-radius: 9px;
+    box-shadow: none;
+}
+
+/* Üzerine gelinen saatten başlayan randevunun ne kadar yer kaplayacağı görünür. */
+.slot:hover:not(:disabled, [aria-pressed="true"]) {
+    z-index: 2;
+}
+
+.slot:hover:not(:disabled, [aria-pressed="true"])::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--length) * 100%);
+    border-radius: 9px;
+    background: rgb(12 90 69 / 14%);
+    box-shadow: inset 0 0 0 2px var(--green);
+    pointer-events: none;
+}
+
+.slot:focus-visible {
+    z-index: 3;
+}
+
+.slot:disabled {
+    cursor: wait;
+}
+
+/* Seçilen randevu: başlangıçtan bitişe kadar tek blok */
+.block {
+    grid-column: 1;
+    z-index: 1;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    border-radius: 9px;
+    background: var(--green);
+    color: var(--white);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: var(--row);
+    transform-origin: top;
+    animation: settle 220ms cubic-bezier(.2, .7, .2, 1);
+}
+
+@keyframes settle {
+    from {
+        opacity: .4;
+        transform: scaleY(.35);
+    }
+}
+
+.slot[aria-pressed="true"],
+.slot.is-covered {
+    z-index: 2;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--white);
+    font-weight: 600;
+}
+
+.slot.is-covered:not(:hover, :focus-visible) {
+    color: transparent;
+}
+
+.slot.is-covered:is(:hover, :focus-visible) {
+    background: var(--green-deep);
+}
+
+/* Seçilen saatin hemen ardında durur, yalnızca klavyeyle üzerine gelinince görünür. */
+.continue {
+    position: absolute;
+    top: calc(var(--row-start) * var(--row));
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 9px;
+    background: var(--white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.continue:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.none {
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding-inline: 4px;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.3;
+    text-align: center;
+}
+
+/* "29 Aralık 2026 – 4 Ocak 2027" gibi uzun başlık da düğmelerle aynı satırda kalsın diye etiket gizlenir. */
+@container (min-width: 481px) and (max-width: 720px) {
+    .moves label span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+/* Sütun, günün tam adına dar gelince kısaltması yazılır; saatler zaten her hücrede olduğu için soldaki eksen kalkar. */
+@container (max-width: 600px) {
+    .days {
+        grid-template-columns: repeat(7, minmax(60px, 1fr));
     }
 
-    .slots {
-        --scale: 0.66;
-        --busy-height: 49px;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px 0;
+    .axis,
+    .weekday {
+        display: none;
     }
 
-    .slot.is-closed {
-        height: 46px;
+    .weekday-short {
+        display: block;
+    }
+
+    /* "– 13:00" dar sütunun kenarına dayanmasın. */
+    .block {
+        font-size: 0.84rem;
+        letter-spacing: -0.03em;
+    }
+}
+
+@media (max-width: 760px) {
+    .calendar {
+        --row: 42px;
+    }
+}
+
+@media (max-width: 480px) {
+    .moves {
+        width: 100%;
+    }
+
+    .moves label {
+        flex: 1;
+    }
+
+    .moves input {
+        flex: 1;
+        width: auto;
     }
 }

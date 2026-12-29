@@ -9,16 +9,16 @@
         </div>
         <div class="field">
             <label for="customer-phone">Telefon</label>
+            <small class="field-hint" id="customer-phone-hint">0 olmadan 10 hane</small>
             <InputText @ref="_phone" id="customer-phone" type="tel" @bind-Value="Model.Phone" maxlength="10" inputmode="numeric"
                        autocomplete="tel-national" aria-required="true" aria-describedby="customer-phone-hint customer-phone-error" disabled="@Busy" />
-            <small class="field-hint" id="customer-phone-hint">Başında 0 olmadan, ör. 5321234567.</small>
             <div class="field-message" id="customer-phone-error"><ValidationMessage For="() => Model.Phone" /></div>
         </div>
-        <div class="field field-wide">
+        <div class="field">
             <label for="customer-email">E-posta</label>
+            <small class="field-hint" id="customer-email-hint">gmail veya hotmail</small>
             <InputText @ref="_email" id="customer-email" type="email" @bind-Value="Model.Email" maxlength="120"
                        autocomplete="email" aria-required="true" aria-describedby="customer-email-hint customer-email-error" disabled="@Busy" />
-            <small class="field-hint" id="customer-email-hint">Yalnızca gmail.com veya hotmail.com.</small>
             <div class="field-message" id="customer-email-error"><ValidationMessage For="() => Model.Email" /></div>
         </div>
     </div>
@@ -37,19 +37,8 @@
             }
         </div>
     }
-    <div class="submit">
-        <p class="confirmation">
-            @if (Confirmation is not null)
-            {
-                <span>Onaylanacak saat <strong>@Confirmation</strong></span>
-            }
-            else
-            {
-                <span>Onaylamak için takvimden uygun bir saat seçin.</span>
-            }
-        </p>
-        <button class="btn" type="submit" disabled="@(Busy || Confirmation is null)">@(Busy ? "Kaydediliyor…" : "Randevuyu oluştur")</button>
-    </div>
+    <button class="btn accent" type="submit" disabled="@(Busy || !Ready)">@(Busy ? "Kaydediliyor…" : "Randevuyu oluştur")</button>
+    <p class="note">@(Ready ? "Başlayana kadar iptal edebilirsiniz." : "Önce takvimden boş bir saat seçin.")</p>
 </EditForm>
 
 @code {
@@ -59,7 +48,9 @@
     /// <summary>Sunucu tarafı doğrulamadan dönen ayrıntılı hatalar.</summary>
     [Parameter] public IReadOnlyList<string> Errors { get; set; } = [];
     [Parameter] public bool Busy { get; set; }
-    [Parameter] public string? Confirmation { get; set; }
+
+    /// <summary>Çalışan ve saat seçilmeden düğme basılamaz.</summary>
+    [Parameter] public bool Ready { get; set; }
 
     private InputText? _name;
     private InputText? _phone;

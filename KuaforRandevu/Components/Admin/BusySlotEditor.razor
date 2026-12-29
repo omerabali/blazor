@@ -5,7 +5,7 @@
     <div class="section-head">
         <div>
             <h3 id="busy-heading">Kapalı saatler</h3>
-            <p class="note">Toplantı, eğitim veya izin gibi nedenlerle kapatılan aralıklar müşteriye "Dolu" görünür. Aktif randevuyla çakışan aralık kapatılamaz.</p>
+            <p class="note">Toplantı, eğitim veya izin için kapatılan saatler müşteri takviminde çıkmaz. Aktif randevuyla çakışan aralık kapatılamaz.</p>
         </div>
     </div>
     <div role="status">
@@ -55,7 +55,7 @@
             @foreach (var slot in _showAll ? Employee.UpcomingBusySlots : Employee.UpcomingBusySlots.Take(FirstSlots))
             {
                 <li @key="slot.Id">
-                    <span class="busy-when">@SalonFormat.DayAndDate(DateOnly.FromDateTime(slot.StartAt)) · @SalonFormat.ClockRange(slot.StartAt, slot.EndAt)</span>
+                    <span class="busy-when">@SalonFormat.DateAndDay(DateOnly.FromDateTime(slot.StartAt)), @SalonFormat.ClockRange(slot.StartAt, slot.EndAt)</span>
                     <span class="busy-reason">@(string.IsNullOrWhiteSpace(slot.Reason) ? "Dolu" : slot.Reason)</span>
                     <button class="btn ghost small" type="button" disabled="@_busy"
                             aria-label="@($"{SalonFormat.DayAndDate(DateOnly.FromDateTime(slot.StartAt))} {SalonFormat.ClockRange(slot.StartAt, slot.EndAt)} aralığını aç")"

@@ -1,0 +1,18 @@
+@* Randevu ekranındaki adım numarası: biten adımda tik, sıradaki adımda bal rengi. *@
+<span class="step @(Step < Current ? "is-done" : Step == Current ? "is-current" : null)" aria-hidden="true">
+    @if (Step < Current)
+    {
+        <Icon Name="tik" Size="18" />
+    }
+    else
+    {
+        @Step
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public int Step { get; set; }
+
+    /// <summary>Sırası gelen adım.</summary>
+    [Parameter, EditorRequired] public int Current { get; set; }
+}

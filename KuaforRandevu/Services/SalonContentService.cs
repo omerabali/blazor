@@ -13,14 +13,14 @@ public sealed class SalonContentService(IWebHostEnvironment environment, ILogger
 
     public async Task<IReadOnlyList<Testimonial>> GetTestimonialsAsync() => (await _content.Value).Testimonials;
 
-    public async Task<IReadOnlyList<GalleryShot>> GetGalleryAsync() => (await _content.Value).Gallery;
+    public async Task<IReadOnlyList<GalleryRoom>> GetGalleryAsync() => (await _content.Value).Gallery;
 
     private static async Task<ContentSet> LoadAsync(string contentRoot, ILogger logger)
     {
         var folder = Path.Combine(contentRoot, "Data", "Content");
         var salon = await ReadAsync<SalonProfile>(Path.Combine(folder, "salon.json"), logger) ?? new SalonProfile();
         var quotes = await ReadAsync<List<Testimonial>>(Path.Combine(folder, "testimonials.json"), logger) ?? [];
-        var gallery = await ReadAsync<List<GalleryShot>>(Path.Combine(folder, "gallery.json"), logger) ?? [];
+        var gallery = await ReadAsync<List<GalleryRoom>>(Path.Combine(folder, "gallery.json"), logger) ?? [];
         return new ContentSet(salon, quotes, gallery);
     }
 
@@ -38,5 +38,5 @@ public sealed class SalonContentService(IWebHostEnvironment environment, ILogger
         }
     }
 
-    private sealed record ContentSet(SalonProfile Salon, IReadOnlyList<Testimonial> Testimonials, IReadOnlyList<GalleryShot> Gallery);
+    private sealed record ContentSet(SalonProfile Salon, IReadOnlyList<Testimonial> Testimonials, IReadOnlyList<GalleryRoom> Gallery);
 }

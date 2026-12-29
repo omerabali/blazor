@@ -19,23 +19,23 @@ else if (_access.Status == AccessStatus.Forbidden)
 else if (_access.Status == AccessStatus.NotFound || _access.Value is null)
 {
     <div class="page">
-        <header class="page-head">
+        <div class="message">
             <h1>Kayıt bulunamadı</h1>
             <p>@NormalizedCode kodlu bir randevu yok.</p>
             <a class="btn" href="staff/calendar">Takvimime dön</a>
-        </header>
+        </div>
     </div>
 }
 else
 {
     var now = Clock.Now;
     var item = _access.Value;
-    <div class="page">
-        <p class="back"><a href="@($"staff/calendar?hafta={WeekOf(item.StartAt):yyyy-MM-dd}")">← Takvimim</a></p>
+    <div class="page work">
+        <a class="back" href="@($"staff/calendar?hafta={WeekOf(item.StartAt):yyyy-MM-dd}")"><Icon Name="sol" Size="20" />Takvimim</a>
         <AppointmentRecord Appointment="item" Now="now">
             @if (StaffCalendarService.CanComplete(item, now))
             {
-                <button class="btn" type="button" disabled="@_working" @onclick="CompleteAsync">@(_working ? "Kaydediliyor…" : "Tamamlandı olarak işaretle")</button>
+                <button class="btn accent" type="button" disabled="@_working" @onclick="CompleteAsync">@(_working ? "Kaydediliyor…" : "Tamamlandı olarak işaretle")</button>
             }
             else if (item.IsCancelled)
             {
@@ -52,7 +52,7 @@ else
             <div role="status">
                 @if (_feedback is not null)
                 {
-                    <p class="@(_feedbackOk ? "ok-banner" : "banner")">@_feedback</p>
+                    <p class="@(_feedbackOk ? "ok-banner" : "banner")" tabindex="-1" @ref="_feedbackElement">@_feedback</p>
                 }
             </div>
         </AppointmentRecord>
@@ -65,6 +65,10 @@ else
     private string? _feedback;
     private bool _feedbackOk;
 
+    /// <summary>"Tamamlandı" düğmesi işlemden sonra kalkar; odak sonucun yazdığı satıra geçer.</summary>
+    private bool _focusFeedback;
+    private ElementReference _feedbackElement;
+
     [Parameter] public string Code { get; set; } = "";
 
     private string NormalizedCode => AppointmentCodes.Normalize(Code);
@@ -73,6 +77,15 @@ else
     {
         _access = await Calendar.GetAppointmentAsync(Code);
         _feedback = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusFeedback)
+            return;
+
+        _focusFeedback = false;
+        await _feedbackElement.FocusAsync();
     }
 
     private async Task CompleteAsync()
@@ -91,6 +104,7 @@ else
         finally
         {
             _working = false;
+            _focusFeedback = true;
         }
     }
 

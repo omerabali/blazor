@@ -1,7 +1,8 @@
+@* Bir bölümün fotoğrafları: hepsi aynı boyda, tek sırada. *@
 <ul class="gallery">
     @foreach (var shot in Shots)
     {
-        <li @key="shot.Image" class="@shot.Size">
+        <li @key="shot.Image" class="@(shot.Tall ? "tall" : null)">
             <figure>
                 <img src="@shot.Image" alt="@shot.Alt" loading="lazy" />
                 <figcaption>@shot.Caption</figcaption>

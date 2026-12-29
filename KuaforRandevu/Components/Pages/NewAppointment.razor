@@ -5,117 +5,142 @@
 @inject BookingService Bookings
 @inject CustomerAppointmentService MyAppointments
 @inject BookingStateService Booking
+@inject SalonClock Clock
 @inject NavigationManager Nav
 @implements IDisposable
 
 <PageTitle>Randevu al</PageTitle>
 
-<div class="page">
+<div class="page work">
 @if (_loadError is not null)
 {
-    <p class="banner" role="alert">@_loadError</p>
-    <div class="load-actions">
-        <button class="btn" type="button" @onclick="ReloadAsync">Tekrar dene</button>
-        <a href="services">Hizmetlere dön</a>
+    <div class="banner" role="alert">
+        <p>@_loadError</p>
+        <button class="btn ghost" type="button" @onclick="ReloadAsync">Tekrar dene</button>
     </div>
 }
 else if (!_ready || !Booking.IsRestored)
 {
     <p class="status">Salon bilgileri yükleniyor…</p>
 }
-else if (Chosen.Count == 0)
-{
-    <header class="page-head">
-        <h1>Önce hizmet seçin</h1>
-        <p>Uygun çalışan ve saat, seçtiğiniz hizmetlere göre hesaplanır.</p>
-        @if (_notice is not null)
-        {
-            <p class="banner" role="status">@_notice</p>
-        }
-        <a class="btn" href="services">Hizmetlere git</a>
-    </header>
-}
 else
 {
-    var hasEligibleEmployee = AvailabilityService.Eligible(_employees, Booking.SelectedServiceIds).Any();
-    <header class="page-head booking-head">
-        <div>
-            <h1>Çalışan ve saat</h1>
-            <p class="chosen">
-                @string.Join(", ", Chosen.Select(service => service.Name)) ·
-                <span>@SalonFormat.Duration(TotalMinutes) · @SalonFormat.Money(TotalPrice)</span> ·
-                <a href="services">Hizmetleri değiştir</a>
-            </p>
-        </div>
-        <ol class="steps" aria-label="Randevu adımları">
-            <li class="is-done"><span class="step-no">1</span> Hizmet</li>
-            <li class="@(StepClass(2))" aria-current="@(Step == 2 ? "step" : null)"><span class="step-no">2</span> Çalışan</li>
-            <li class="@(StepClass(3))" aria-current="@(Step == 3 ? "step" : null)"><span class="step-no">3</span> Gün ve saat</li>
-            <li class="@(StepClass(4))" aria-current="@(Step == 4 ? "step" : null)"><span class="step-no">4</span> Bilgiler ve onay</li>
-        </ol>
-        @if (_notice is not null)
-        {
-            <p class="notice" role="status">@_notice</p>
-        }
+    var eligibleCount = Eligible.Count();
+    var step = Chosen.Count == 0 ? 1 : Booking.EmployeeId is null ? 2 : Booking.StartTime is null ? 3 : 4;
+    <header class="page-head">
+        <h1>Randevu al</h1>
+        <p>Hizmeti, çalışanı ve saati aynı ekranda seçin. Özet kendiliğinden dolar.</p>
     </header>
 
-    <div class="book">
-        <section class="panel step-staff">
-            <h2>Çalışan</h2>
-            <EmployeeSelector Employees="_employees"
-                              RequiredServiceIds="Booking.SelectedServiceIds"
-                              SelectedId="Booking.EmployeeId"
-                              Disabled="_saving"
-                              OnSelected="SelectEmployeeAsync" />
-            @if (!hasEligibleEmployee)
+    <div class="booking" style="--services: @Chosen.Count">
+        <section class="panel services @(_servicesOpen ? null : "is-folded")" aria-labelledby="services-heading">
+            <div class="panel-head">
+                <h2 id="services-heading"><StepMark Step="1" Current="step" />Hizmetler</h2>
+                @if (Chosen.Count > 0)
+                {
+                    <button type="button" class="btn ghost small fold" aria-expanded="@(_servicesOpen ? "true" : "false")" @onclick="() => _servicesOpen = !_servicesOpen">
+                        @(_servicesOpen ? "Listeyi kapat" : "Değiştir")
+                    </button>
+                }
+            </div>
+            @if (Chosen.Count > 0)
             {
-                <a class="btn section-action" href="services">Hizmetleri değiştir</a>
+                <p class="folded-names">@string.Join(", ", Chosen.Select(service => service.Name))</p>
+            }
+            <div class="service-list">
+                <ServiceSelector Compact Services="_services" SelectedIds="Booking.SelectedServiceIds" Disabled="_saving" OnToggle="ToggleServiceAsync" />
+                @if (Chosen.Count >= BookingService.MaxServicesPerAppointment)
+                {
+                    <p class="note">Bir randevuya en çok @BookingService.MaxServicesPerAppointment hizmet sığar.</p>
+                }
+            </div>
+        </section>
+
+        <section class="panel times" aria-labelledby="staff-heading">
+            <div class="panel-head">
+                <h2 id="staff-heading"><StepMark Step="2" Current="step" />@(Chosen.Count == 0 ? "Önce bir hizmet seçin" : "Çalışan")</h2>
+                @if (eligibleCount > 0)
+                {
+                    <p class="note">@(Chosen.Count == 1 ? "Seçtiğiniz hizmeti" : "Seçtiğiniz hizmetlerin tümünü") yapan @eligibleCount kişi</p>
+                }
+            </div>
+            <div role="status">
+                @if (_notice is not null)
+                {
+                    <p class="info-banner">@_notice</p>
+                }
+            </div>
+            @if (Chosen.Count == 0)
+            {
+                <p class="muted">Listeden veya en çok istenenlerden birini seçin. O işi yapan çalışanlar ve boş saatleri burada açılır.</p>
+                <ul class="popular">
+                    @foreach (var service in ServiceItem.Featured(_services, 6))
+                    {
+                        <li @key="service.Id">
+                            <button type="button" disabled="@_saving" @onclick="() => ToggleServiceAsync(service.Id)">
+                                <img src="@service.Image" alt="" />
+                                <strong>@service.Name</strong>
+                                <span>@SalonFormat.Duration(service.DurationMinutes), @SalonFormat.Money(service.Price)</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <EmployeeSelector Employees="_employees"
+                                  RequiredServiceIds="Booking.SelectedServiceIds"
+                                  SelectedId="Booking.EmployeeId"
+                                  FirstFree="_weeks.ToDictionary(week => week.Key, week => ScheduleService.FirstFree(week.Value))"
+                                  Today="Clock.Today"
+                                  Disabled="_saving"
+                                  OnSelected="SelectEmployeeAsync" />
+            }
+            @if (Week.Count > 0)
+            {
+                <AppointmentCalendar Days="Week"
+                                     FirstDay="FirstDay"
+                                     Today="Clock.Today"
+                                     SelectedDate="Booking.Date"
+                                     SelectedStart="Booking.StartTime"
+                                     Disabled="_saving"
+                                     OnWeekChanged="ShowWeekAsync"
+                                     OnSelected="SelectStart"
+                                     OnContinue="FocusSummaryAsync">
+                    <StepMark Step="3" Current="step" />
+                </AppointmentCalendar>
+            }
+
+            @* Yalnızca telefonda görünür: özet orada takvimin altında kalır, seçim ekranın altında özetlenir. *@
+            @if (Booking.Date is { } date && Booking.StartTime is { } start)
+            {
+                <div class="next-bar">
+                    <p>
+                        <strong>@SalonFormat.DayAndMonth(date), @SalonFormat.Clock(start)</strong>
+                        <span>@SalonFormat.Duration(TotalMinutes), @SalonFormat.Money(TotalPrice)</span>
+                    </p>
+                    <button class="btn" type="button" @onclick="FocusSummaryAsync">Devam et</button>
+                </div>
             }
         </section>
 
-        @if (hasEligibleEmployee)
-        {
-            <section class="panel step-time">
-                <h2>Gün ve saat</h2>
-                @if (ChosenEmployee is null)
-                {
-                    <p class="note">Takvimi açmak için önce bir çalışan seçin.</p>
-                }
-                else
-                {
-                    <AppointmentCalendar SelectedDate="Booking.Date"
-                                         OnDateSelected="SelectDateAsync"
-                                         SelectedStart="Booking.StartTime"
-                                         OnTimeSelected="SelectStart"
-                                         Slots="_slots"
-                                         DurationMinutes="TotalMinutes"
-                                         ShowSlots="ShowSlots"
-                                         Disabled="_saving || _loadingSlots"
-                                         WorkingDays="_workingDays"
-                                         SlotHint="@SlotHint" />
-                }
-            </section>
-        }
-
-        <section class="panel step-summary">
-            <h2>Randevu özeti</h2>
-            <AppointmentSummary Services="Chosen"
-                                Employee="ChosenEmployee"
-                                Date="Booking.Date"
-                                Start="Booking.StartTime"
-                                TotalMinutes="TotalMinutes"
-                                TotalPrice="TotalPrice" />
-        </section>
-
-        @if (_formOpened)
-        {
-            <section class="panel step-form">
+        <aside class="side" aria-labelledby="summary-heading">
+            <div class="ticket">
+                <AppointmentSummary Services="Chosen"
+                                    Employee="ChosenEmployee"
+                                    Date="Booking.Date"
+                                    Start="Booking.StartTime"
+                                    TotalMinutes="TotalMinutes"
+                                    TotalPrice="TotalPrice">
+                    <h2 id="summary-heading" tabindex="-1" @ref="_summaryHeading"><StepMark Step="4" Current="step" />Randevu özeti</h2>
+                </AppointmentSummary>
+            </div>
+            <div class="customer">
                 <h2>Bilgileriniz</h2>
-                <p class="note">Bilgiler profilinizden geldi. Bu randevu için değiştirebilirsiniz; kayıt sunucuda yeniden doğrulanır.</p>
                 <CustomerForm Model="_customer" OnValidSubmit="ConfirmAsync" Error="@_error" Errors="_errors" Busy="_saving"
-                              Confirmation="@Confirmation" />
-            </section>
-        }
+                              Ready="Booking.EmployeeId is not null && Booking.StartTime is not null" />
+            </div>
+        </aside>
     </div>
 }
 </div>
@@ -123,18 +148,24 @@ else
 @code {
     private IReadOnlyList<ServiceItem> _services = [];
     private IReadOnlyList<EmployeeItem> _employees = [];
-    private IReadOnlyList<TimeSlotOption> _slots = [];
-    private IReadOnlySet<DayOfWeek>? _workingDays;
+
+    /// <summary>Seçilen hizmetlerin tümünü yapan çalışanların, ekrandaki yedi gündeki saatleri.</summary>
+    private IReadOnlyDictionary<int, IReadOnlyList<DayAvailability>> _weeks = new Dictionary<int, IReadOnlyList<DayAvailability>>();
+
     private CustomerInfo _customer = new();
     private IReadOnlyList<string> _errors = [];
+    private DateOnly _first;
     private string? _loadError;
     private string? _error;
     private string? _notice;
     private bool _ready;
     private bool _saving;
-    private bool _loadingSlots;
-    private bool _formOpened;
     private bool _disposed;
+
+    /// <summary>Telefonda hizmet listesi, seçim yapılınca tek satıra iner; geniş ekranda hep açıktır.</summary>
+    private bool _servicesOpen;
+
+    private ElementReference _summaryHeading;
 
     private List<ServiceItem> Chosen =>
         Booking.SelectedServiceIds
@@ -144,60 +175,17 @@ else
 
     private int TotalMinutes => Chosen.Sum(service => service.DurationMinutes);
     private decimal TotalPrice => Chosen.Sum(service => service.Price);
+    private DateOnly FirstDay => AvailabilityService.FirstDay(Clock.Now);
+    private IEnumerable<EmployeeItem> Eligible => AvailabilityService.Eligible(_employees, Booking.SelectedServiceIds);
+    private IReadOnlyList<DayAvailability> Week => _weeks.GetValueOrDefault(Booking.EmployeeId ?? 0) ?? [];
 
     private EmployeeItem? ChosenEmployee =>
         _employees.FirstOrDefault(employee => employee.Id == Booking.EmployeeId);
-
-    private bool ShowSlots => Booking.EmployeeId is not null && Booking.Date is not null;
-
-    private string? Confirmation => ShowSlots && Booking.Date is { } date && Booking.StartTime is { } start
-        ? $"{SalonFormat.Date(date)}, {SalonFormat.Clock(start)} · {ChosenEmployee?.FullName}"
-        : null;
-
-    private int Step
-    {
-        get
-        {
-            if (Booking.EmployeeId is null)
-                return 2;
-            if (Booking.Date is null || Booking.StartTime is null)
-                return 3;
-            return 4;
-        }
-    }
-
-    private string StepClass(int index) => index == Step ? "is-current" : index < Step ? "is-done" : "";
-
-    private string? SlotHint
-    {
-        get
-        {
-            if (Booking.EmployeeId is null)
-                return "Saatleri görmek için bir çalışan seçin.";
-            if (Booking.Date is null)
-                return "Bir gün seçin. Geçmiş günler ve çalışanın izinli olduğu günler kapalıdır.";
-            if (_loadingSlots)
-                return "Saatler yükleniyor…";
-            if (_slots.Count == 0)
-                return "Seçilen hizmetlerin toplam süresi 19:00 kapanışına sığmıyor.";
-
-            var available = _slots.Count(slot => slot.IsSelectable);
-            if (available > 0)
-                return $"{available} uygun başlangıç saati var.";
-            if (_slots.All(slot => slot.State == SlotState.Past))
-                return "Bu günün başlangıç saatleri geçti.";
-            if (_slots.All(slot => slot.State is SlotState.Closed or SlotState.Past))
-                return "Çalışan bu gün seçilen süre için müsait değil. Başka bir gün seçin.";
-            return "Bu günde uygun saat kalmadı. Başka bir gün seçin.";
-        }
-    }
 
     protected override async Task OnInitializedAsync()
     {
         Booking.Changed += OnChanged;
         await LoadCatalogAsync();
-        if (_ready)
-            _customer = await MyAppointments.GetProfileAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -206,7 +194,7 @@ else
             return;
 
         await Booking.RestoreAsync();
-        await PrepareSelectionAsync();
+        await StartAsync();
         StateHasChanged();
     }
 
@@ -214,7 +202,7 @@ else
     {
         await LoadCatalogAsync();
         if (_ready)
-            await PrepareSelectionAsync();
+            await StartAsync();
     }
 
     private async Task LoadCatalogAsync()
@@ -224,6 +212,8 @@ else
         {
             _services = await Catalog.GetActiveServicesAsync();
             _employees = await Catalog.GetEmployeesAsync();
+            if (!_ready)
+                _customer = await MyAppointments.GetProfileAsync();
             _ready = true;
         }
         catch (Exception)
@@ -232,43 +222,64 @@ else
         }
     }
 
-    /// <summary>Kaydedilmiş taslağı güncel verilerle karşılaştırır: pasif hizmet, uygun olmayan çalışan veya dolmuş saat temizlenir.</summary>
-    private async Task PrepareSelectionAsync()
+    /// <summary>Taslakta gün varsa takvim o günden, yoksa randevu alınabilecek ilk günden başlar.</summary>
+    private Task StartAsync()
     {
-        if (Booking.RetainServices(_services.Select(service => service.Id).ToHashSet()))
-            _notice = "Seçtiğiniz hizmetlerden biri artık sunulmuyor ve seçimden çıkarıldı.";
-
-        Booking.ClearEmployeeIfMissing(AvailabilityService.Eligible(_employees, Booking.SelectedServiceIds).Select(employee => employee.Id));
-        await LoadEmployeeDaysAsync();
-        await LoadSlotsAsync();
-        DropStaleStart();
-        _formOpened = Booking.StartTime is not null;
+        _first = Booking.Date is { } date && date > FirstDay ? date : FirstDay;
+        _servicesOpen = Chosen.Count == 0;
+        return RefreshAsync();
     }
 
-    private async Task LoadEmployeeDaysAsync()
+    /// <summary>
+    /// Seçimi güncel verilerle karşılaştırır: pasif hizmet çıkarılır, hizmetleri yapmayan çalışan değiştirilir,
+    /// yeni süreye uymayan saat bırakılır. Çalışan seçilmemişse en erken boş saati olan seçilir.
+    /// </summary>
+    private async Task RefreshAsync()
     {
-        _workingDays = Booking.EmployeeId is { } employeeId
-            ? await Schedule.GetWorkingDaysAsync(employeeId)
+        _notice = Booking.RetainServices(_services.Select(service => service.Id).ToHashSet())
+            ? "Seçtiğiniz hizmetlerden biri artık sunulmuyor ve seçimden çıkarıldı."
             : null;
+
+        var previous = ChosenEmployee;
+        var eligible = Eligible.Select(employee => employee.Id).ToList();
+        await LoadWeeksAsync();
+        Booking.ClearEmployeeIfMissing(eligible);
+        if (Booking.EmployeeId is null && eligible.Count > 0)
+        {
+            Booking.SetEmployee(ScheduleService.FindEarliestEmployee(eligible, _weeks) ?? eligible[0]);
+            if (previous is not null)
+                _notice ??= $"{previous.FullName} bu hizmetlerin tümünü yapmıyor. Yerine {ChosenEmployee?.FullName} seçildi.";
+        }
+
+        await DropStaleStartAsync();
     }
 
-    private async Task LoadSlotsAsync()
-    {
-        if (Booking.EmployeeId is not { } employeeId || Booking.Date is not { } date || TotalMinutes <= 0)
-        {
-            _slots = [];
-            return;
-        }
+    private async Task LoadWeeksAsync() =>
+        _weeks = await Schedule.GetDaysAsync(
+            Eligible.Select(employee => employee.Id).ToList(), _first, ScheduleService.DaysPerWeek, TotalMinutes);
 
-        _loadingSlots = true;
-        try
-        {
-            _slots = await Schedule.GetSlotsAsync(employeeId, date, TotalMinutes);
-        }
-        finally
-        {
-            _loadingSlots = false;
-        }
+    /// <summary>Seçili saat artık boş değilse bırakılır. Gün, ekrandaki haftanın dışında da kalmış olabilir.</summary>
+    private async Task DropStaleStartAsync()
+    {
+        if (Booking.Date is not { } date || Booking.StartTime is not { } start || Booking.EmployeeId is not { } employeeId)
+            return;
+
+        var day = Week.FirstOrDefault(item => item.Date == date)
+                  ?? (await Schedule.GetWeekAsync(employeeId, date, TotalMinutes))[0];
+        if (day.Free.Any(slot => slot.Start == start))
+            return;
+
+        Booking.ClearStart();
+        _notice ??= $"{SalonFormat.DayAndMonth(date)} {SalonFormat.Clock(start)} artık bu seçime uymuyor. Takvimden başka bir saat seçin.";
+    }
+
+    private async Task ToggleServiceAsync(int id)
+    {
+        if (_saving)
+            return;
+        Booking.ToggleService(id);
+        ClearErrors();
+        await RefreshAsync();
     }
 
     private async Task SelectEmployeeAsync(int id)
@@ -276,45 +287,31 @@ else
         if (_saving)
             return;
         Booking.SetEmployee(id);
-        _error = null;
-        _errors = [];
-        await LoadEmployeeDaysAsync();
-        if (Booking.Date is { } date && _workingDays is { } days && !days.Contains(date.DayOfWeek))
-            _notice = $"{ChosenEmployee?.FullName} {SalonFormat.DayName(date.DayOfWeek)} günleri çalışmıyor. Başka bir gün seçin.";
-        else
-            _notice = null;
-        await LoadSlotsAsync();
+        ClearErrors();
+        await LoadWeeksAsync();
     }
 
-    private async Task SelectDateAsync(DateOnly date)
+    private async Task ShowWeekAsync(DateOnly first)
+    {
+        _first = first;
+        await LoadWeeksAsync();
+    }
+
+    private void SelectStart(DateTime startAt)
     {
         if (_saving)
             return;
-        Booking.SetDate(date);
-        _error = null;
-        _errors = [];
+        Booking.SetStart(DateOnly.FromDateTime(startAt), TimeOnly.FromDateTime(startAt));
+        ClearErrors();
+    }
+
+    private async Task FocusSummaryAsync() => await _summaryHeading.FocusAsync();
+
+    private void ClearErrors()
+    {
         _notice = null;
-        await LoadSlotsAsync();
-    }
-
-    private void SelectStart(TimeOnly start)
-    {
-        if (_saving)
-            return;
-        Booking.SetStartTime(start);
-        _formOpened = true;
         _error = null;
         _errors = [];
-    }
-
-    private void DropStaleStart()
-    {
-        if (Booking.StartTime is null)
-            return;
-
-        var stillOpen = _slots.Any(slot => slot.Start == Booking.StartTime && slot.IsSelectable);
-        if (!stillOpen)
-            Booking.SetStartTime(null);
     }
 
     private async Task ConfirmAsync(CustomerInfo customer)
@@ -329,8 +326,7 @@ else
         }
 
         _saving = true;
-        _error = null;
-        _errors = [];
+        ClearErrors();
         try
         {
             var selection = new AppointmentSelection(employeeId, date.ToDateTime(start), Chosen.Select(service => service.Id).ToList());
@@ -351,14 +347,14 @@ else
             {
                 case BookingOutcome.SlotUnavailable:
                 case BookingOutcome.Busy:
-                    Booking.SetStartTime(null);
-                    await LoadSlotsAsync();
+                    Booking.ClearStart();
+                    await LoadWeeksAsync();
                     break;
                 case BookingOutcome.ServicesChanged:
                 case BookingOutcome.TotalsChanged:
                 case BookingOutcome.EmployeeNotEligible:
                     await LoadCatalogAsync();
-                    await PrepareSelectionAsync();
+                    await RefreshAsync();
                     break;
             }
         }

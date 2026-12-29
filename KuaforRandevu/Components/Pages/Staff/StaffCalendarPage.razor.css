@@ -1,333 +1,475 @@
-.staff-head {
-    grid-template-columns: auto minmax(0, 1fr);
+.page-head {
     align-items: center;
-    gap: var(--space-24);
-    margin-bottom: 28px;
 }
 
-.staff-head img {
-    width: 104px;
-    height: 124px;
-    border-radius: 8px;
-    background: var(--busy);
-    object-fit: cover;
-}
-
-.staff-head > div {
-    display: grid;
-    gap: var(--space-12);
-}
-
-.staff-head > div:first-child {
-    grid-column: 1 / -1;
-}
-
-.week-bar {
+.week,
+.week nav,
+.legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-16) var(--space-32);
-    margin-bottom: 28px;
-}
-
-.week-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-8) 20px;
-}
-
-.week-nav .btn {
-    min-height: 44px;
-}
-
-.week-nav strong {
-    min-width: 13.5rem;
-    font-stretch: var(--narrow);
-    font-size: 1.76rem;
-    line-height: 1.1;
-    text-align: center;
-}
-
-.this-week {
-    padding-block: 10px;
-    font-weight: 600;
-}
-
-.week-stats {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) 28px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.week-stats li {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-8);
-    padding-block: 6px;
-}
-
-.week-stats strong {
-    font-stretch: var(--tight);
-    font-size: 1.42rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-}
-
-.week-stats .is-waiting {
-    padding-inline: 14px;
-    border-radius: var(--radius-control);
-    background: var(--lemon);
 }
 
 .week {
-    display: grid;
-    gap: var(--space-12);
-    margin: var(--space-16) 0 0;
-    padding: 0;
-    list-style: none;
+    gap: 12px 28px;
 }
 
-.day {
-    display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
-    gap: var(--space-16) 40px;
-    padding: 22px 24px;
-    border: 2px solid var(--paper);
-    border-radius: var(--radius-card);
-    background: var(--paper);
+.week nav {
+    gap: 8px;
 }
 
-.day.is-today {
-    border-color: var(--ink);
+.week nav .btn {
+    min-height: 46px;
 }
 
-.day.is-off {
-    border-color: transparent;
-    background: transparent;
-    padding-block: 14px;
-}
-
-.day.is-off.is-today {
-    border-color: var(--ink);
-}
-
-.day-head {
-    display: grid;
-    align-content: start;
-    gap: var(--space-4);
-}
-
-.day-head h2 {
-    display: flex;
-    align-items: center;
-    gap: var(--space-12);
-    font-size: 1.76rem;
-}
-
-.is-off .day-head h2 {
-    color: var(--steel);
-}
-
-.day-head p {
-    margin-bottom: 10px;
-    color: var(--steel);
-    font-variant-numeric: tabular-nums;
-}
-
-.is-off .day-head p {
-    margin-bottom: 0;
-}
-
-.today-tag {
-    padding: 4px 11px;
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    background: var(--lemon);
-    font-stretch: 100%;
-    font-size: 0.82rem;
-    font-weight: 650;
-    letter-spacing: 0;
-    line-height: 1.4;
-}
-
-.day-empty {
-    align-self: center;
-    color: var(--steel);
-}
-
-.entries {
-    display: grid;
-    align-content: center;
-    gap: var(--space-8);
+.legend {
+    gap: 6px 28px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.entry {
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend li::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.legend .is-upcoming::before {
+    background: #D3E9E0;
+}
+
+.legend .is-waiting::before {
+    background: var(--wait);
+    box-shadow: inset 0 0 0 1px #D9B45C;
+}
+
+.legend .is-done::before {
+    background: #D5DDD9;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: start;
+    gap: 20px;
+}
+
+/* Çizelge: günler yan yana, saatler aşağı doğru. Bir saatin boyu --hour kadardır. */
+.timetable {
+    --hour: 68px;
+    --head: 68px;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--white);
+}
+
+.day-tabs {
+    display: none;
+}
+
+.scroll {
+    overflow-x: auto;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 60px repeat(7, minmax(112px, 1fr));
+    min-width: 860px;
+}
+
+.hours {
+    position: relative;
+    margin-top: var(--head);
+}
+
+.hours span {
+    position: absolute;
+    top: calc(var(--from) * var(--hour) / 60 - 11px);
+    right: 9px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 22px;
+}
+
+/* Şu anki saat, saat sütununda bal rengi etikettir; çizgisi bugünün sütunundadır. */
+.hours .now-label {
+    right: 4px;
+    z-index: 1;
+    padding-inline: 5px;
+    border-radius: 6px;
+    background: var(--honey);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.day {
+    min-width: 0;
+    border-inline-start: 1px solid var(--line);
+}
+
+.is-today {
+    background: #FFFBF0;
+}
+
+.is-today header {
+    background: #FEF3D9;
+}
+
+.day header {
     display: flex;
     flex-wrap: wrap;
+    align-content: center;
     align-items: center;
-    gap: var(--space-8) var(--space-24);
-    padding: 14px 18px;
-    border-radius: 9px;
-    background: var(--ground);
+    justify-content: center;
+    column-gap: 8px;
+    height: var(--head);
+    border-bottom: 1px solid var(--line);
+    line-height: 1.3;
 }
 
-.entry.busy {
-    background: #E9EFF2;
+.day header > span:first-child {
+    flex: 1 0 100%;
+    color: var(--muted);
+    font-size: 0.94rem;
+    text-align: center;
 }
 
-.entry-time {
-    width: 112px;
-    flex: none;
-    font-stretch: var(--tight);
-    font-size: 1.12rem;
+.day header strong {
+    font-size: 1.3rem;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
 }
 
-.entry-body {
+.day header .today {
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: var(--honey);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.slots {
+    position: relative;
+    height: calc(var(--hour) * 10);
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px), var(--line) var(--hour));
+}
+
+.closed,
+.block,
+.now {
+    position: absolute;
+    top: calc(var(--from) * var(--hour) / 60);
+    height: calc(var(--minutes) * var(--hour) / 60 - 3px);
+}
+
+.closed {
+    inset-inline: 0;
     display: grid;
-    flex: 1 1 210px;
-    gap: var(--space-2);
-    min-width: 0;
+    place-items: start center;
+    padding: 6px;
+    height: calc(var(--minutes) * var(--hour) / 60);
+    overflow: hidden;
+    background: var(--hatch);
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.3;
+}
+
+.closed span {
+    max-width: 100%;
+    padding: 2px 8px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--white);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.block {
+    inset-inline: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 5px 7px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-small);
+    font-size: 0.84rem;
+    line-height: 19px;
+    letter-spacing: -0.015em;
+    text-align: start;
+    cursor: pointer;
+}
+
+.block span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.block strong {
+    font-weight: 600;
+}
+
+/* Bir buçuk saatten uzun randevuda hizmetler iki satıra yazılabilir. */
+.block .is-long {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+}
+
+.block.is-upcoming {
+    background: #D3E9E0;
+    color: var(--green-deep);
+}
+
+.block.is-waiting {
+    background: var(--wait);
+    color: var(--on-wait);
+}
+
+.block.is-done {
+    background: var(--quiet);
+    color: var(--on-quiet);
+}
+
+.block:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.block[aria-pressed="true"] {
+    background: var(--green);
+    color: var(--white);
+    box-shadow: none;
+}
+
+/* Şu anki saat */
+.now {
+    inset-inline: 0;
+    height: 0;
+    border-top: 3px solid var(--honey-deep);
+    pointer-events: none;
+}
+
+.now::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--honey-deep);
+}
+
+/* Seçili randevu: üstte yeşil fiş, altında müşteri ve işlemler */
+.detail {
+    position: sticky;
+    top: calc(var(--header) + 20px);
+    display: grid;
+    gap: 10px;
+    padding: 0 24px 24px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--white);
+}
+
+.ticket {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    margin-inline: -24px;
+    padding: 24px;
+}
+
+.ticket:last-child {
+    margin-bottom: -24px;
+}
+
+.detail h2 {
+    font-family: var(--display);
+    font-size: 1.76rem;
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+}
+
+.ticket p {
+    color: var(--muted);
+}
+
+.when strong {
+    display: block;
+    color: var(--white);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.detail dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 4px 0 8px;
+}
+
+.detail dt,
+.detail dd {
+    margin: 0;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--line);
+}
+
+.detail dt {
+    padding-inline-end: 16px;
+    color: var(--muted);
+}
+
+.detail dd {
+    font-weight: 600;
+    text-align: end;
     overflow-wrap: anywhere;
 }
 
-.entry-body strong {
-    font-weight: 650;
+/* Boş bildirim alanı yer tutmaz ama ekran okuyucu için sayfada kalır. */
+.detail [role="status"]:empty {
+    position: absolute;
 }
 
-.entry-body span {
-    color: var(--steel);
-    font-size: 0.9rem;
+.board + .note {
+    margin-top: 14px;
 }
 
-.entry-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-12);
+/* İptal edilenler çizelgede yer kaplamaz; saat yeniden açılmıştır. */
+.cancelled {
+    margin-top: 20px;
 }
 
-.entry-meta .code {
-    min-width: 5.3rem;
-    color: var(--steel);
-    font-size: 0.88rem;
+.cancelled ul {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-.entry-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    margin-inline-start: auto;
+.cancelled li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    gap: 4px 24px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
 }
 
-.entry-actions .btn {
-    min-height: 44px;
+.cancelled strong {
+    font-weight: 600;
 }
 
-.entry.is-cancelled .entry-time,
-.entry.is-cancelled .entry-body strong {
-    color: var(--steel);
-    text-decoration: line-through;
+.cancelled a {
+    font-weight: 600;
 }
 
-@media (max-width: 960px) {
-    .day {
+@media (max-width: 1180px) {
+    .board {
         grid-template-columns: minmax(0, 1fr);
-        padding: 18px var(--space-16);
     }
 
-    .day.is-off {
-        gap: var(--space-4);
-        padding-block: var(--space-8);
+    .detail {
+        position: static;
     }
 
-    .entry {
-        padding: 14px;
+    .detail h2 {
+        scroll-margin-block: calc(var(--header) + 60px) 24rem;
     }
 }
 
-@media (max-width: 640px) {
-    .staff-head {
-        gap: var(--space-16);
-        margin-bottom: 20px;
+@media (max-width: 760px) {
+    .legend {
+        gap: 4px 18px;
+        font-size: 0.94rem;
     }
 
-    .staff-head img {
-        width: 72px;
-        height: 88px;
-        align-self: start;
-    }
-
-    .staff-head > div {
-        gap: var(--space-8);
-    }
-
-    .staff-head h1 {
-        font-size: 2.6rem;
-    }
-
-    .staff-head p {
-        font-size: 0.95rem;
-    }
-
-    .week-bar {
-        margin-bottom: var(--space-16);
-    }
-
-    .week-nav {
+    .day-tabs {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-8);
-        width: 100%;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        padding: 8px;
+        border-bottom: 1px solid var(--line);
     }
 
-    .week-nav strong {
-        grid-area: 1 / 1 / 2 / -1;
-        text-align: start;
-    }
-
-    .week-nav .btn {
-        padding-inline: var(--space-4);
-    }
-
-    .this-week {
-        grid-column: 1 / -1;
-    }
-
-    .week-stats {
+    .day-tabs button {
         display: grid;
-        grid-template-columns: repeat(3, auto);
-        gap: var(--space-4) var(--space-16);
-        width: 100%;
+        align-content: start;
+        justify-items: center;
+        min-height: 62px;
+        padding: 6px 0;
+        border: 0;
+        border-radius: var(--radius-small);
+        line-height: 1.25;
+        cursor: pointer;
     }
 
-    .week-stats li:last-child {
-        grid-column: 1 / -1;
+    .day-tabs span {
+        color: var(--muted);
+        font-size: 0.82rem;
     }
 
-    .entry-time {
-        width: 100%;
+    .day-tabs strong {
+        font-size: 1.12rem;
+        font-weight: 700;
     }
 
-    .entry-body {
-        flex-basis: 100%;
+    /* Randevusu olan günün altında nokta durur. */
+    .day-tabs .has-work::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        margin-top: 2px;
+        border-radius: 50%;
+        background: currentColor;
     }
 
-    .entry-actions .btn {
-        flex: 1 1 auto;
+    .day-tabs button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--white);
     }
 
-    .entry-actions {
-        width: 100%;
+    .day-tabs button[aria-pressed="true"] span {
+        color: inherit;
+    }
+
+    .grid {
+        grid-template-columns: 60px minmax(0, 1fr);
+        min-width: 0;
+    }
+
+    .hours {
+        margin-top: 12px;
+    }
+
+    .slots {
+        margin-top: 12px;
+    }
+
+    .day:not(.is-shown),
+    .day header {
+        display: none;
+    }
+
+    .cancelled li {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

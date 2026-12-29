@@ -1,10 +1,10 @@
 <article class="record" aria-labelledby="record-title">
-    <header class="record-head">
+    <header class="record-head ticket">
         <div>
             <p class="eyebrow">Randevu kodu <span class="code">@Appointment.Code</span></p>
             <h1 id="record-title">@SalonFormat.Date(DateOnly.FromDateTime(Appointment.StartAt))</h1>
             <p class="record-time">
-                <strong>@SalonFormat.DayName(Appointment.StartAt.DayOfWeek) · @SalonFormat.ClockRange(Appointment.StartAt, Appointment.EndAt)</strong>
+                <strong>@SalonFormat.DayName(Appointment.StartAt.DayOfWeek), @SalonFormat.ClockRange(Appointment.StartAt, Appointment.EndAt)</strong>
                 <StatusBadge Appointment="Appointment" Now="Now" />
             </p>
         </div>
@@ -15,11 +15,6 @@
             </div>
         }
     </header>
-
-    @if (!Appointment.IsCancelled)
-    {
-        <DayComb Large Date="DateOnly.FromDateTime(Appointment.StartAt)" Booked="[new Block(Appointment.StartAt, Appointment.EndAt)]" />
-    }
 
     <div class="record-grid">
         <div class="record-side">
@@ -42,7 +37,7 @@
                 <dl class="record-list">
                     <div><dt>Ad soyad</dt><dd>@Appointment.CustomerName</dd></div>
                     <div><dt>E-posta</dt><dd>@Appointment.CustomerEmail</dd></div>
-                    <div><dt>Telefon</dt><dd>@Appointment.CustomerPhone</dd></div>
+                    <div><dt>Telefon</dt><dd>@SalonFormat.Phone(Appointment.CustomerPhone)</dd></div>
                 </dl>
             </section>
         </div>

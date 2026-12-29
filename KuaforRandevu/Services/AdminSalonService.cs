@@ -261,7 +261,7 @@ public sealed class AdminSalonService(
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return OperationResult.Ok($"{SalonFormat.Date(date)} {SalonFormat.Clock(form.Start)}–{SalonFormat.Clock(form.End)} kapatıldı. Müşteriler bu aralığı dolu görür.");
+        return OperationResult.Ok($"{SalonFormat.Date(date)} {SalonFormat.Clock(form.Start)}–{SalonFormat.Clock(form.End)} kapatıldı. Bu saatler müşteri takviminde artık çıkmaz.");
     }
 
     public async Task<OperationResult> DeleteBusySlotAsync(int employeeId, int busySlotId, CancellationToken cancellationToken = default)

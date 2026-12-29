@@ -80,7 +80,33 @@
     }
     else
     {
-        <div class="table-wrap">
+        <div class="list-tools">
+            <label class="search">
+                <Icon Name="ara" Size="20" />
+                <span class="visually-hidden">Hizmet ara</span>
+                <input type="search" placeholder="Hizmet ara" maxlength="80" @bind="_query" @bind:event="oninput" />
+            </label>
+            <div class="filters" role="group" aria-label="Kategori">
+                <button type="button" class="chip" aria-pressed="@(_category is null ? "true" : "false")" @onclick="() => _category = null">Tümü <span>(@_services.Count)</span></button>
+                @foreach (var category in ServiceCategories.All)
+                {
+                    <button type="button" class="chip" aria-pressed="@(_category == category ? "true" : "false")" @onclick="() => _category = category">
+                        @category <span>(@_services.Count(service => service.Category == category))</span>
+                    </button>
+                }
+            </div>
+        </div>
+        <div role="status">
+            @if (Shown.Count == 0)
+            {
+                <p class="muted">Aramanıza uyan hizmet yok. Yazdığınızı veya kategoriyi değiştirin.</p>
+            }
+            else if (Shown.Count < _services.Count)
+            {
+                <p class="note">@Shown.Count hizmet gösteriliyor.</p>
+            }
+        </div>
+        <div class="table-wrap" hidden="@(Shown.Count == 0)">
             <table class="admin-table services">
                 <thead>
                     <tr>
@@ -93,10 +119,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var service in _services)
+                    @foreach (var service in Shown)
                     {
                         <tr @key="service.Id" class="@(service.IsActive ? null : "is-inactive")">
-                            <td class="cell-name"><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</td>
+                            <td class="cell-name"><img src="@service.Image" alt="" loading="lazy" /><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</td>
                             <td>@service.Category</td>
                             <td class="num">@SalonFormat.Duration(service.DurationMinutes)</td>
                             <td class="num cell-price">@SalonFormat.Money(service.Price)</td>
@@ -104,9 +130,9 @@
                                 <span class="pill @(service.IsActive ? "is-on" : "is-off")">@(service.IsActive ? "Aktif" : "Pasif")</span>
                             </td>
                             <td class="row-actions">
-                                <button class="btn ghost small" type="button" disabled="@_busy" @ref="_editButtons[service.Id]"
+                                <button class="btn plain small" type="button" disabled="@_busy" @ref="_editButtons[service.Id]"
                                         aria-label="@($"{service.Name} düzenle")" @onclick="() => Edit(service)">Düzenle</button>
-                                <button class="btn ghost small" type="button" disabled="@_busy"
+                                <button class="btn plain small" type="button" disabled="@_busy"
                                         aria-label="@($"{service.Name}: {(service.IsActive ? "pasife al" : "aktif et")}")" @onclick="() => ToggleAsync(service)">
                                     @(service.IsActive ? "Pasife al" : "Aktif et")
                                 </button>
@@ -125,6 +151,8 @@
     private string? _message;
     private bool _ok;
     private bool _busy;
+    private string _query = "";
+    private string? _category;
     private readonly Dictionary<int, ElementReference> _editButtons = [];
     private ElementReference _newButton;
     private ElementReference _formHeading;
@@ -134,6 +162,13 @@
     private Func<ElementReference>? _focusNext;
 
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>Seçilen kategoride adı aramaya uyan hizmetler.</summary>
+    private List<ServiceItem> Shown =>
+        (_services ?? [])
+            .Where(service => _category is null || service.Category == _category)
+            .Where(service => SalonFormat.Matches(service.Name, _query))
+            .ToList();
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
@@ -178,7 +213,7 @@
     {
         var id = _form?.Id;
         _form = null;
-        _focusNext = () => id is { } edited && _editButtons.TryGetValue(edited, out var button) ? button : _newButton;
+        _focusNext = () => id is { } edited && Shown.Any(service => service.Id == edited) ? _editButtons[edited] : _newButton;
     }
 
     private async Task SaveAsync()

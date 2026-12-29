@@ -87,9 +87,9 @@ public class AdminTests
         Assert.True(free.Succeeded, free.Message);
         Assert.Equal(OperationStatus.Rejected, (await admin.AddBusySlotAsync(Ayse, new BusySlotForm { Date = Tuesday, Start = new(12, 0), End = new(13, 0) })).Status);
 
-        // Kapalı saat müşteriye dolu görünür ve randevu alınamaz.
-        var slots = await database.Schedule().GetSlotsAsync(Ayse, Tuesday, 30);
-        Assert.Equal(SlotState.Busy, slots.Single(slot => slot.Start == new TimeOnly(12, 0)).State);
+        // Kapalı saat müşterinin takviminde çıkmaz ve randevu alınamaz.
+        var week = await database.Schedule().GetWeekAsync(Ayse, Tuesday, 30);
+        Assert.DoesNotContain(week[0].Free, slot => slot.Start == new TimeOnly(12, 0));
         Assert.Equal(BookingOutcome.SlotUnavailable, (await database.Booking(customer).BookAsync(Request(Ayse, At(Tuesday, 12), Cut))).Outcome);
 
         // İptal edilen randevunun saati kapatılabilir.
@@ -175,7 +175,8 @@ public class AdminTests
         var booking = database.Booking(TestUser.Customer(CustomerA));
         Assert.Equal(BookingOutcome.SlotUnavailable, (await booking.BookAsync(Request(Ayse, At(Tuesday, 12), Cut))).Outcome);
         Assert.True((await booking.BookAsync(Request(Ayse, At(Tuesday, 13), Cut))).Succeeded);
-        Assert.DoesNotContain(DayOfWeek.Sunday, await database.Schedule().GetWorkingDaysAsync(Ayse));
+        var week = await database.Schedule().GetWeekAsync(Ayse, Tuesday, 30);
+        Assert.False(week.Single(day => day.Date.DayOfWeek == DayOfWeek.Sunday).Works);
 
         var detail = await admin.GetEmployeeAsync(Ayse);
         var tuesday = detail!.WorkingDays.Single(day => day.Day == DayOfWeek.Tuesday);

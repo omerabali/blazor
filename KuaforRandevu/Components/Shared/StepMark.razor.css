@@ -1,0 +1,26 @@
+.step {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--quiet);
+    color: var(--on-quiet);
+    font-family: var(--font);
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1;
+    transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.step.is-current {
+    background: var(--honey);
+    color: var(--ink);
+}
+
+.step.is-done {
+    background: var(--green);
+    color: var(--white);
+}

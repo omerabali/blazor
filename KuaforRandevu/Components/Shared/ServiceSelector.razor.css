@@ -1,149 +1,383 @@
+/* Randevu ekranındaki liste */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tab {
+    min-height: 44px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: var(--mist);
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab:hover {
+    background: var(--green-soft);
+}
+
+.tab[aria-pressed="true"] {
+    background: var(--green);
+    color: var(--white);
+}
+
+.tab .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    margin-inline-start: 4px;
+    border-radius: 6px;
+    background: var(--green-deep);
+    color: var(--white);
+    font-size: 0.82rem;
+}
+
+.rows {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+    min-height: 60px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.row:has(:disabled) {
+    cursor: not-allowed;
+}
+
+.row input {
+    grid-row: span 2;
+}
+
+.row-name,
+.row-price {
+    font-weight: 600;
+}
+
+.row-price {
+    white-space: nowrap;
+}
+
+.row:hover .row-name {
+    color: var(--green);
+}
+
+.row-time {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+/* Hizmetler sayfasındaki fiyat listesi: solda türün adı ve fotoğrafı, sağda satır satır hizmetler */
 .groups {
     display: grid;
-    gap: 56px;
+    gap: clamp(48px, 5vw, 84px);
 }
 
 .group {
     display: grid;
-    gap: 10px;
+    grid-template-columns: clamp(200px, 17.4vw, 310px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(28px, 2.8vw, 52px);
 }
 
-.group h2 {
-    font-size: 2.82rem;
-    scroll-margin-top: 5.5rem;
+/* Liste uzunsa fotoğraf, satırlar kayarken yanında kalır. */
+.group-side {
+    position: sticky;
+    top: calc(var(--header) + 20px);
 }
 
-.grid {
+.group-side h2 {
+    font-family: var(--display);
+    font-size: clamp(1.88rem, 2.9vw, 2.82rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+}
+
+.group-side p {
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+.frame {
+    position: relative;
+    margin-top: 18px;
+    overflow: hidden;
+    border-radius: var(--radius-photo);
+    background: var(--green-soft);
+    aspect-ratio: 1;
+}
+
+.frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    opacity: 0;
+    transition: opacity 240ms ease;
+}
+
+.frame img:first-child,
+.group:has(.item:nth-child(2):is(:hover, :focus-within)) .frame img:nth-child(2),
+.group:has(.item:nth-child(3):is(:hover, :focus-within)) .frame img:nth-child(3),
+.group:has(.item:nth-child(4):is(:hover, :focus-within)) .frame img:nth-child(4),
+.group:has(.item:nth-child(5):is(:hover, :focus-within)) .frame img:nth-child(5),
+.group:has(.item:nth-child(6):is(:hover, :focus-within)) .frame img:nth-child(6),
+.group:has(.item:nth-child(7):is(:hover, :focus-within)) .frame img:nth-child(7),
+.group:has(.item:nth-child(8):is(:hover, :focus-within)) .frame img:nth-child(8),
+.group:has(.item:nth-child(9):is(:hover, :focus-within)) .frame img:nth-child(9),
+.group:has(.item:nth-child(10):is(:hover, :focus-within)) .frame img:nth-child(10),
+.group:has(.item:nth-child(11):is(:hover, :focus-within)) .frame img:nth-child(11),
+.group:has(.item:nth-child(12):is(:hover, :focus-within)) .frame img:nth-child(12),
+.group:has(.item:nth-child(13):is(:hover, :focus-within)) .frame img:nth-child(13),
+.group:has(.item:nth-child(14):is(:hover, :focus-within)) .frame img:nth-child(14),
+.group:has(.item:nth-child(15):is(:hover, :focus-within)) .frame img:nth-child(15),
+.group:has(.item:nth-child(16):is(:hover, :focus-within)) .frame img:nth-child(16),
+.group:has(.item:nth-child(17):is(:hover, :focus-within)) .frame img:nth-child(17),
+.group:has(.item:nth-child(18):is(:hover, :focus-within)) .frame img:nth-child(18),
+.group:has(.item:nth-child(19):is(:hover, :focus-within)) .frame img:nth-child(19),
+.group:has(.item:nth-child(20):is(:hover, :focus-within)) .frame img:nth-child(20) {
+    opacity: 1;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+    list-style: none;
+}
+
+.item {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
-    gap: 0 56px;
+    grid-template-columns: minmax(0, 1fr) 5.4rem 4.8rem auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 76px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background-color var(--motion-fast);
 }
 
-.photo,
-.body {
+/* Satırın zemini, yazıyı kaydırmadan iki yana taşar. */
+.item::before {
+    content: "";
+    position: absolute;
+    inset: 0 -14px;
+    z-index: -1;
+    border-radius: var(--radius-control);
+    transition: background-color var(--motion-fast);
+}
+
+.item:hover::before {
+    background: var(--mist);
+}
+
+.item.is-selected::before {
+    background: var(--green-soft);
+}
+
+.list {
+    isolation: isolate;
+}
+
+.thumb {
+    display: none;
+}
+
+.item h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+}
+
+/* Ad, satırın yazı bölümünün tamamını kaplayan bir düğmedir. */
+.open {
+    padding: 0;
     border: 0;
-    background: transparent;
-    color: inherit;
+    font-weight: 600;
+    text-align: start;
     cursor: pointer;
 }
 
-.photo {
-    position: relative;
-    flex: none;
-    padding: 0;
-    border-radius: 6px;
-}
-
-.photo .price-photo {
-    display: block;
-}
-
-.letters {
-    display: grid !important;
-    place-items: center;
-    font-stretch: var(--narrow);
-    font-size: 1.8rem;
-    font-weight: 700;
-}
-
-.zoom {
+.open::after {
+    content: "";
     position: absolute;
-    right: -5px;
-    bottom: -5px;
-    width: 22px;
-    height: 22px;
-    padding: 2px;
-    border-radius: 50%;
-    background: var(--paper);
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2;
-    stroke-linecap: round;
+    inset: 0;
 }
 
-.photo:hover .zoom {
-    background: var(--ink);
-    stroke: #fff;
+.item:has(.open:hover) .open {
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
-.body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-height: 64px;
-    padding: 0;
-    border-radius: 6px;
+.open:focus-visible {
+    outline: none;
 }
 
-.flag {
-    display: grid;
-    place-items: center;
-    min-width: 96px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1.5px solid var(--edge);
-    border-radius: var(--radius-control);
-    background: var(--paper);
-    font-size: 0.9rem;
-    font-weight: 650;
+.item:has(.open:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-small);
+}
+
+.item-copy p {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+.item-time {
+    color: var(--muted);
+    text-align: end;
     white-space: nowrap;
 }
 
-.body:hover .flag {
-    border-color: var(--ink);
-    background: var(--closed);
+.item-price {
+    font-size: 1.12rem;
+    font-weight: 600;
+    text-align: end;
+    white-space: nowrap;
 }
 
-.is-selected {
-    --duration-text: var(--ink);
-    --duration-teeth: var(--ink);
+.tag {
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.45;
+}
+
+.pick {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--white);
+    color: var(--green);
+    cursor: pointer;
+    transition: border-color var(--motion-fast), background-color var(--motion-fast), transform var(--motion-fast);
+}
+
+.pick:hover:not(:disabled) {
+    border-color: var(--green);
+}
+
+.pick:active:not(:disabled) {
+    transform: scale(.92);
+}
+
+.pick[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--white);
+}
+
+.pick:disabled {
     border-color: transparent;
-    border-radius: 10px;
-    background: var(--lemon);
+    background: var(--quiet);
+    color: var(--edge);
+    cursor: not-allowed;
 }
 
-.is-selected .price-text,
-.is-selected .price-tag {
-    color: var(--ink);
+@media (max-width: 1180px) {
+    .group {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .group-side {
+        position: static;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    /* Fotoğraf çerçevesi yerine her satır kendi fotoğrafını taşır. */
+    .frame {
+        display: none;
+    }
+
+    .thumb {
+        display: block;
+        width: 72px;
+        height: 72px;
+        border-radius: var(--radius-control);
+        background: var(--green-soft);
+        object-fit: cover;
+        object-position: 50% 30%;
+    }
+
+    .item {
+        grid-template-columns: 72px minmax(0, 1fr) 5.4rem 4.8rem auto;
+    }
 }
 
-.is-selected .flag,
-.is-selected .body:hover .flag {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: #fff;
+@media (max-width: 1000px) {
+    .pick,
+    .item {
+        scroll-margin-block-end: 110px;
+    }
 }
 
 @media (max-width: 640px) {
-    .groups {
-        gap: var(--space-32);
+    .item {
+        grid-template-columns: 64px minmax(0, 1fr) auto;
+        gap: 4px 14px;
+        padding-block: 14px;
     }
 
-    .group h2 {
-        font-size: 2rem;
+    .thumb {
+        grid-row: span 2;
+        align-self: start;
+        width: 64px;
+        height: 64px;
     }
 
-    .price-row {
-        display: flex;
-        gap: 12px;
+    .item-copy {
+        grid-column: 2 / -1;
     }
 
-    .body {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 2px 12px;
-        min-height: 56px;
+    .item-time {
+        grid-area: 2 / 2;
+        justify-self: start;
     }
 
-    .price-cost {
-        grid-area: 2 / 1;
+    .item-price {
+        grid-area: 2 / 2;
+        justify-self: end;
     }
 
-    .flag {
-        grid-area: 1 / 2 / 3 / 3;
-        min-width: 84px;
-        padding-inline: 10px;
+    .pick {
+        grid-area: 2 / 3;
     }
 }

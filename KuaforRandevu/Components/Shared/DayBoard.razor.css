@@ -1,0 +1,262 @@
+/* Solda çalışan, sağda kapanışa kadar --slots tane yarım saatlik sütun */
+.board {
+    --person: clamp(218px, 18vw, 290px);
+    position: relative;
+    font-variant-numeric: tabular-nums;
+}
+
+.scale,
+.times {
+    display: grid;
+    grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+}
+
+.scale {
+    margin-inline-start: var(--person);
+    padding-bottom: 10px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.2;
+}
+
+.scale span {
+    grid-column: span 2;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: grid;
+    grid-template-columns: var(--person) minmax(0, 1fr);
+    align-items: stretch;
+    border-top: 1px solid var(--line);
+}
+
+li:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 9px 16px 9px 0;
+    line-height: 1.3;
+}
+
+.face {
+    flex: none;
+    width: 52px;
+}
+
+.face ::deep .portrait {
+    border-radius: 50%;
+    aspect-ratio: 1;
+}
+
+.person strong {
+    display: block;
+    font-weight: 600;
+}
+
+.person small {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+/* Saat başlarında ince çizgi vardır; boş saatler bunların üstüne bant olarak oturur. */
+.times,
+.none {
+    background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / calc(200% / var(--slots)) 100%;
+}
+
+.times {
+    align-items: center;
+}
+
+.none {
+    display: flex;
+    align-items: center;
+    padding-inline-start: 12px;
+    color: var(--muted);
+    font-size: 0.94rem;
+}
+
+.slot {
+    position: relative;
+    grid-column: var(--at);
+    grid-row: 1;
+    height: 46px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: var(--green-soft);
+    box-shadow: inset -1px 0 0 rgb(255 255 255 / 85%);
+    color: var(--green-deep);
+    font-size: clamp(0.76rem, 1vw, 0.94rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.slot.is-first {
+    border-start-start-radius: 10px;
+    border-end-start-radius: 10px;
+}
+
+.slot.is-last {
+    border-start-end-radius: 10px;
+    border-end-end-radius: 10px;
+    box-shadow: none;
+}
+
+.slot.is-half {
+    color: #2F6656;
+    font-weight: 500;
+}
+
+.slot:hover:not(:disabled),
+.slot:focus-visible {
+    background: var(--green);
+    color: var(--white);
+}
+
+/* Seçilecek randevunun ne kadar süreceği de görünür. */
+.slot:hover:not(:disabled) {
+    z-index: 1;
+}
+
+.slot:hover:not(:disabled)::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--length) * 100%);
+    border-radius: 10px;
+    background: rgb(12 90 69 / 16%);
+    box-shadow: inset 0 0 0 2px var(--green);
+    pointer-events: none;
+}
+
+.slot:focus-visible {
+    z-index: 1;
+}
+
+.slot:disabled {
+    cursor: wait;
+}
+
+.rest {
+    display: none;
+}
+
+.all {
+    margin-top: 18px;
+}
+
+/* Şu an: solunda kalan saatler geçmiştir. */
+.now {
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    left: calc(var(--person) + (100% - var(--person)) * var(--now) / (var(--slots) * 30));
+    width: 0;
+    border-inline-start: 2px solid var(--honey);
+    pointer-events: none;
+}
+
+.now span {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--honey);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+    transform: translateX(-50%);
+}
+
+/* Yirmi sütun sığmayınca her çalışanın ilk saatleri düğme olarak dizilir. */
+@media (max-width: 1180px) {
+    .scale,
+    .now {
+        display: none;
+    }
+
+    .times,
+    .none {
+        background: none;
+    }
+
+    .times {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-block: 10px;
+    }
+
+    .slot,
+    .rest {
+        display: grid;
+        place-items: center;
+        height: 44px;
+        min-width: 68px;
+        padding: 0 12px;
+        border-radius: 10px !important;
+        box-shadow: none;
+        font-size: 0.94rem;
+    }
+
+    .slot:hover:not(:disabled)::after {
+        display: none;
+    }
+
+    .slot:nth-of-type(n + 8):not(.rest) {
+        display: none;
+    }
+
+    .rest {
+        border: 0;
+        background: none;
+        color: var(--green);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .rest:hover {
+        text-decoration: underline;
+    }
+}
+
+@media (max-width: 760px) {
+    li {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 14px;
+    }
+
+    .person {
+        padding: 0;
+    }
+
+    .times {
+        padding-block: 12px 0;
+    }
+
+    .none {
+        padding: 8px 0 0;
+    }
+
+    .slot,
+    .rest {
+        min-width: 62px;
+        padding-inline: 9px;
+    }
+}

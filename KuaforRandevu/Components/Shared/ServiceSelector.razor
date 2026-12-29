@@ -1,69 +1,114 @@
-<div class="groups">
-    @foreach (var group in Groups)
-    {
-        <section class="group" aria-label="@group.Key">
-            <h2>@group.Key</h2>
-            <ul class="price-list grid">
-                @foreach (var service in group)
+@if (Compact)
+{
+    <div class="tabs" role="group" aria-label="Hizmet türü">
+        @foreach (var group in Groups)
+        {
+            var category = group.Key;
+            var chosen = group.Count(service => SelectedIds.Contains(service.Id));
+            <button type="button" class="tab" aria-pressed="@(category == _category ? "true" : "false")" @onclick="() => _category = category">
+                @category
+                @if (chosen > 0)
                 {
-                    var id = service.Id;
-                    var selected = SelectedIds.Contains(id);
-                    <li @key="id" class="price-row @(selected ? "is-selected" : null)">
-                        <button type="button" class="photo" aria-label="@($"{service.Name} incele")" title="İncele" @onclick="() => OnInspect.InvokeAsync(service)">
-                            @if (!string.IsNullOrWhiteSpace(service.Image))
-                            {
-                                <img class="price-photo" src="@service.Image" alt="" loading="lazy" />
-                            }
-                            else
-                            {
-                                <span class="price-photo letters">@(string.IsNullOrEmpty(service.Name) ? "?" : service.Name[..1])</span>
-                            }
-                            <svg class="zoom" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                                <circle cx="8.5" cy="8.5" r="4.5" />
-                                <path d="m12 12 4 4" />
-                            </svg>
-                        </button>
-                        <button type="button" class="body" aria-pressed="@(selected ? "true" : "false")" @onclick="() => OnToggle.InvokeAsync(id)">
-                            <span class="price-copy">
-                                <span class="price-name">
-                                    @service.Name
+                    <span class="count">@chosen<span class="visually-hidden"> seçili</span></span>
+                }
+            </button>
+        }
+    </div>
+    <ul class="rows">
+        @foreach (var service in Groups.Where(group => group.Key == _category).SelectMany(group => group))
+        {
+            var id = service.Id;
+            var selected = SelectedIds.Contains(id);
+            <li @key="id">
+                <label class="row">
+                    <input type="checkbox" checked="@selected" disabled="@(Disabled || !CanToggle(selected))" @onchange="() => OnToggle.InvokeAsync(id)" />
+                    <span class="row-name">@service.Name</span>
+                    <span class="row-price">@SalonFormat.Money(service.Price)</span>
+                    <span class="row-time">@SalonFormat.Duration(service.DurationMinutes)</span>
+                </label>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <div class="groups">
+        @foreach (var group in Groups)
+        {
+            <section class="group" aria-label="@group.Key">
+                <div class="group-side">
+                    <h2>@group.Key</h2>
+                    <p>@group.Count() hizmet</p>
+                    @* Listede üzerine gelinen hizmetin fotoğrafı bu çerçevede görünür. *@
+                    <div class="frame" aria-hidden="true">
+                        @foreach (var service in group)
+                        {
+                            <img src="@service.Image" alt="" loading="lazy" />
+                        }
+                    </div>
+                </div>
+                <ul class="list">
+                    @foreach (var service in group)
+                    {
+                        var id = service.Id;
+                        var selected = SelectedIds.Contains(id);
+                        <li @key="id" class="item @(selected ? "is-selected" : null)">
+                            <img class="thumb" src="@service.Image" alt="" loading="lazy" />
+                            <div class="item-copy">
+                                <h3>
+                                    <button type="button" class="open" aria-label="@($"{service.Name} ayrıntılarını aç")" @onclick="() => OnInspect.InvokeAsync(service)">@service.Name</button>
                                     @if (!string.IsNullOrWhiteSpace(service.Tag))
                                     {
-                                        <span class="price-tag">@service.Tag</span>
+                                        <span class="tag">@service.Tag</span>
                                     }
-                                </span>
-                                @if (!string.IsNullOrWhiteSpace(service.Description))
-                                {
-                                    <span class="price-text">@service.Description</span>
-                                }
-                            </span>
-                            <span class="price-cost">
-                                <strong>@SalonFormat.Money(service.Price)</strong>
-                                <DurationComb Minutes="service.DurationMinutes" />
-                            </span>
-                            <span class="flag" aria-hidden="true">@(selected ? "✓ Seçili" : "+ Ekle")</span>
-                        </button>
-                    </li>
-                }
-            </ul>
-        </section>
-    }
-</div>
+                                </h3>
+                                <p>@service.Description</p>
+                            </div>
+                            <span class="item-time">@SalonFormat.Duration(service.DurationMinutes)</span>
+                            <strong class="item-price">@SalonFormat.Money(service.Price)</strong>
+                            @if (Selectable)
+                            {
+                                <button type="button" class="pick" aria-pressed="@(selected ? "true" : "false")" disabled="@(Disabled || !CanToggle(selected))"
+                                        title="@(selected ? "Seçimi kaldır" : "Seç")" aria-label="@($"{service.Name}, {(selected ? "seçildi" : "seç")}")" @onclick="() => OnToggle.InvokeAsync(id)">
+                                    <Icon Name="@(selected ? "tik" : "arti")" Size="22" />
+                                </button>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+}
 
 @code {
-    private static readonly string[] CategoryOrder = ServiceCategories.All;
+    private string? _category;
 
     [Parameter] public IReadOnlyList<ServiceItem> Services { get; set; } = [];
     [Parameter] public IReadOnlyCollection<int> SelectedIds { get; set; } = [];
     [Parameter] public EventCallback<int> OnToggle { get; set; }
     [Parameter] public EventCallback<ServiceItem> OnInspect { get; set; }
 
+    /// <summary>Randevu ekranındaki dar sütun: fiyat listesi yerine, türlere ayrılmış işaretlenebilir liste.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    /// <summary>Personel hizmetleri görür ama seçemez.</summary>
+    [Parameter] public bool Selectable { get; set; } = true;
+
+    [Parameter] public bool Disabled { get; set; }
+
     private IEnumerable<IGrouping<string, ServiceItem>> Groups =>
         Services
-            .GroupBy(service => string.IsNullOrWhiteSpace(service.Category) ? "Diğer" : service.Category)
-            .OrderBy(group =>
-            {
-                var index = Array.IndexOf(CategoryOrder, group.Key);
-                return index < 0 ? CategoryOrder.Length : index;
-            });
+            .GroupBy(service => service.Category)
+            .OrderBy(group => Array.IndexOf(ServiceCategories.All, group.Key) is var index && index < 0 ? int.MaxValue : index);
+
+    /// <summary>Açılışta, seçili hizmetin bulunduğu tür açık gelir.</summary>
+    protected override void OnParametersSet()
+    {
+        if (Compact && !Services.Any(service => service.Category == _category))
+            _category = (Services.FirstOrDefault(service => SelectedIds.Contains(service.Id)) ?? Services.FirstOrDefault())?.Category;
+    }
+
+    /// <summary>Bir randevuya en çok sekiz hizmet sığar; sınırda yalnızca seçim kaldırılabilir.</summary>
+    private bool CanToggle(bool selected) => selected || SelectedIds.Count < BookingService.MaxServicesPerAppointment;
 }
