@@ -109,7 +109,7 @@
 }
 
 .is-today .day-head strong {
-    background: var(--honey);
+    background: var(--lime);
 }
 
 .is-selected .day-head strong {

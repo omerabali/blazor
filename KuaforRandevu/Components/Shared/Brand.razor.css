@@ -5,10 +5,10 @@
     line-height: 1;
 }
 
-/* "ö"nün noktaları bal rengidir. Harf yine harf olarak kalır; yalnızca üst bölümü başka renkle dolar. */
+/* "ö"nün noktaları neon limondur; beyaz menüde seçilsin diye limonun koyusu kullanılır (--spark). Harf yine harf olarak kalır; yalnızca üst bölümü başka renkle dolar. */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
     .spark {
-        background: linear-gradient(var(--honey) 38%, currentColor 38%);
+        background: linear-gradient(var(--spark) 38%, currentColor 38%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;

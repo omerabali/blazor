@@ -40,8 +40,10 @@ public class SeedTests
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             await db.Database.MigrateAsync();
+            await using var transaction = await db.Database.BeginTransactionAsync();
             await DbSeeder.SeedAsync(db, users, scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(),
                 new AvailabilityService(), now, Path.Combine(AppContext.BaseDirectory, "Data", "Seed"), CancellationToken.None);
+            await transaction.CommitAsync();
 
             Assert.True(await db.Services.CountAsync() >= 10);
             Assert.True(await db.Employees.CountAsync() >= 4);
@@ -74,6 +76,11 @@ public class SeedTests
             Assert.Contains(appointments, a => a.Status == AppointmentStatus.Cancelled);
             Assert.Contains(appointments, a => a.Status == AppointmentStatus.Active && a.StartAt > now);
             Assert.Contains(appointments, a => a.Status == AppointmentStatus.Active && a.StartAt <= now);
+
+            // Takvim bütün ekipte doludur; ikinci kez doldurulmak istenirse kayıt eklenmez.
+            Assert.True(appointments.Count >= 100);
+            Assert.Equal(16, appointments.Select(a => a.EmployeeId).Distinct().Count());
+            Assert.Equal(0, await DbSeeder.FillCalendarAsync(db, users, new AvailabilityService(), now, Path.Combine(AppContext.BaseDirectory, "Data", "Seed"), CancellationToken.None));
 
             // Örnek randevular kurallara uyar: toplamlar satırlarla tutarlı, çalışma saati içinde, çakışma yok.
             var availability = new AvailabilityService();

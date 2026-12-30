@@ -1,0 +1,19 @@
+.rolling {
+    position: relative;
+    display: inline-block;
+}
+
+.digit {
+    display: inline-block;
+    white-space: pre;
+    animation: roll 380ms cubic-bezier(.2, .9, .3, 1.15) backwards;
+    animation-delay: calc(var(--order) * 22ms);
+}
+
+@keyframes roll {
+    from {
+        opacity: 0;
+        filter: blur(3px);
+        transform: translateY(.7em);
+    }
+}

@@ -1,0 +1,22 @@
+@* Sayfa verisi gelene kadar, gelecek düzenin gri taslağı. Hızlı yüklemede yanıp sönmesin diye biraz geç belirir. *@
+<div class="skeleton is-@Shape">
+    <p class="visually-hidden" role="status">@Label</p>
+    <span class="bar title"></span>
+    <span class="bar line"></span>
+    <div class="blocks">
+        @for (var index = 0; index < Blocks; index++)
+        {
+            <span class="bar block"></span>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Ekran okuyucunun duyduğu bilgi.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>rows: alt alta kayıtlar, cards: yan yana kartlar.</summary>
+    [Parameter] public string Shape { get; set; } = "rows";
+
+    private int Blocks => Shape == "cards" ? 4 : 3;
+}

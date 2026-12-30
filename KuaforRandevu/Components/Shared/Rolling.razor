@@ -1,0 +1,11 @@
+@* Tutar değişince yalnızca değişen rakamlar aşağıdan yerine oturur. Ekran okuyucu tutarı tek parça okur. *@
+<span class="rolling"><span class="visually-hidden">@Value</span><span aria-hidden="true">@for (var index = 0; index < Value.Length; index++)
+{
+    var fromEnd = Value.Length - index;
+    var sign = Value[index];
+    <span class="digit" @key="(fromEnd, sign)" style="--order: @fromEnd">@sign</span>
+}</span></span>
+
+@code {
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+}

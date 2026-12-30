@@ -84,8 +84,8 @@ public sealed class TestDatabase : IAsyncDisposable
     private static async Task SeedAsync(AppDbContext db)
     {
         db.Users.AddRange(
-            User(CustomerA, "Deniz Tunç", "deniz.tunc.demo@gmail.com"),
-            User(CustomerB, "Ozan Ekinci", "ozan.ekinci.demo@hotmail.com"),
+            User(CustomerA, "Deniz Tunç", "deniztunc.atolye@gmail.com"),
+            User(CustomerB, "Ozan Ekinci", "ozanekinci.atolye@hotmail.com"),
             User(EmployeeUser1, "Ayşe Yılmaz", "ayse@atolye.test"),
             User(EmployeeUser2, "Mehmet Demir", "mehmet@atolye.test"),
             User(AdminUser, "Gizem Ateş", "yonetici@atolye.test"));
@@ -149,7 +149,7 @@ public sealed class TestDatabase : IAsyncDisposable
     public static CustomerInfo ValidCustomer() => new()
     {
         FullName = "Deniz Tunç",
-        Email = "deniz.tunc.demo@gmail.com",
+        Email = "deniztunc.atolye@gmail.com",
         Phone = "5551112233"
     };
 

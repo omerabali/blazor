@@ -4,30 +4,41 @@
     "text": "Fade, klasik kesim ve ustura tıraşı berber köşesinde yapılır.",
     "category": "Sakal",
     "shots": [
-      { "image": "images/gallery/g02.jpg", "alt": "Kuaför saç kurutma makinesiyle müşterinin saçını şekillendiriyor", "caption": "Erkek fönü" },
-      { "image": "images/gallery/g10.jpg", "alt": "Yeşil havlunun üzerinde tarak, makaslar, fırçalar ve tıraş makinesi", "caption": "Kuaför tezgâhı", "tall": true },
-      { "image": "images/gallery/g04.jpg", "alt": "Geriye yaslanmış müşterinin sakalı şekillendiriliyor", "caption": "Sakal şekillendirme" }
+      { "image": "images/services/s22.jpg", "alt": "Berber, müşterinin ensesini makineyle kademeli kısaltıyor", "caption": "Fade kesim" },
+      { "image": "images/gallery/g10.jpg", "alt": "Yeşil havlunun üzerinde tarak, makaslar, fırçalar ve tıraş makinesi", "caption": "Berber tezgâhı", "tall": true },
+      { "image": "images/gallery/g04.jpg", "alt": "Geriye yaslanmış müşterinin sakalı şekillendiriliyor", "caption": "Sakal şekillendirme" },
+      { "image": "images/gallery/g02.jpg", "alt": "Berber saç kurutma makinesiyle müşterinin saçını şekillendiriyor", "caption": "Erkek fönü" }
     ]
   },
   {
     "title": "Saç ve renk",
-    "text": "Kesim, boya, saç bakımı ve gelin başı için aydınlık bölüm.",
+    "text": "Kesim, boya ve saç bakımı için aydınlık bölüm.",
     "category": "Renk",
     "shots": [
-      { "image": "images/gallery/g08.jpg", "alt": "Kuaför, yıkama koltuğunda uzanan müşterinin saçını yıkıyor", "caption": "Bakım alanı" },
-      { "image": "images/gallery/g09.jpg", "alt": "Çiçekli saç aksesuarı takılmış gelin topuzu", "caption": "Gelin topuzu", "tall": true },
+      { "image": "images/gallery/g08.jpg", "alt": "Kuaför, yıkama koltuğunda uzanan müşterinin saçını yıkıyor", "caption": "Saç yıkama ve bakım" },
+      { "image": "images/gallery/g11.jpg", "alt": "Yuvarlak pirinç aynanın önünde yeşil salon koltuğu", "caption": "Kesim koltuğu", "tall": true },
       { "image": "images/gallery/g05.jpg", "alt": "Pembe dalgalı saçlarını savurarak gülümseyen kadın", "caption": "Pembe saç rengi" },
-      { "image": "images/gallery/g11.jpg", "alt": "Yuvarlak pirinç aynanın önünde yeşil salon koltuğu", "caption": "Aynalı çalışma alanı", "tall": true }
+      { "image": "images/services/s01.jpg", "alt": "Kuaför, düz saçın uçlarını tarak ve makasla kesiyor", "caption": "Saç kesimi", "tall": true }
     ]
   },
   {
-    "title": "El, cilt ve makyaj",
+    "title": "Gelin hazırlığı",
+    "text": "Prova ve düğün günü saçı aynı masada, acele etmeden hazırlanır.",
+    "category": "Saç",
+    "shots": [
+      { "image": "images/services/s36.jpg", "alt": "Kuaför aynanın karşısında gelinin duvağını yerleştiriyor", "caption": "Gelin provası" },
+      { "image": "images/gallery/g09.jpg", "alt": "Çiçekli saç aksesuarı takılmış gelin topuzu", "caption": "Gelin topuzu", "tall": true },
+      { "image": "images/gallery/g07.jpg", "alt": "Hazırlık masasında pirinç kapta makyaj fırçaları, pudra ve havlular", "caption": "Hazırlık masası" }
+    ]
+  },
+  {
+    "title": "El ve cilt",
     "text": "Manikür, protez tırnak ve cilt bakımı ayrı bir odada yapılır.",
     "category": "El ve cilt",
     "shots": [
       { "image": "images/gallery/g06.jpg", "alt": "Koyu yeşil ojeli, iki tırnağı ince altın çizgili manikür", "caption": "Desenli manikür" },
       { "image": "images/gallery/g12.jpg", "alt": "Uzman, uzanmış müşterinin şakaklarına masaj yapıyor", "caption": "Yüz bakımı" },
-      { "image": "images/gallery/g07.jpg", "alt": "Tezgâhta pirinç bir kapta duran makyaj fırçaları", "caption": "Makyaj fırçaları" }
+      { "image": "images/services/s27.jpg", "alt": "Uzman, ışıklı kurutucunun yanında müşterinin tırnağına jel sürüyor", "caption": "Protez tırnak" }
     ]
   }
 ]

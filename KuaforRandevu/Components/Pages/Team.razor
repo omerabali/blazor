@@ -16,7 +16,7 @@
     }
     else if (!_ready)
     {
-        <p class="status">Ekip yükleniyor…</p>
+        <Skeleton Label="Ekip yükleniyor…" Shape="cards" />
     }
     else
     {
@@ -44,7 +44,7 @@
             @foreach (var employee in _employees.Where(employee => _category is null || Works(employee, _category)))
             {
                 <li @key="employee.Id">
-                    <button type="button" class="person" aria-haspopup="dialog" @onclick="() => ShowProfile(employee)">
+                    <button type="button" class="person" data-lean aria-haspopup="dialog" @onclick="() => ShowProfile(employee)">
                         <Portrait Src="@employee.Image" Name="@employee.FullName" />
                         <strong>@employee.FullName</strong>
                         <span>@TitleLine(employee)</span>

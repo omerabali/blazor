@@ -1,7 +1,8 @@
 /* Atölye tasarım sistemi: vitrin.
    Tanıtım sayfaları beyaz, iş ekranları açık sisli zemindedir. Başlıklar vitrin camındaki yazı gibi Young Serif ile,
    geri kalan her şey Onest ile yazılır. Şişe yeşili her ekranda aynı şeyi anlatır: sizin seçiminiz ve boş saat.
-   Bal rengi "şimdi" ve "bugün"dür; randevuyu ilerleten asıl düğme de bal rengidir. */
+   Neon limon "şimdi" ve "bugün"dür; randevuyu ilerleten asıl düğme de neon limondur.
+   Limon açık zeminde seçilmez: orada ince çizgi ve noktalar yeşil çizilir, limon yalnızca içlerini doldurur. */
 :root {
     --white: #FFFFFF;
     --mist: #F2F6F4;
@@ -16,11 +17,12 @@
     --green-soft: #E2F0EA;
     --green-line: #2F6A58;
     --on-green: #D5E6DF;
-    --honey: #F2B63C;
-    --honey-deep: #E3A221;
+    --lime: #D4FF3A;
+    --lime-deep: #BDEB1C;
+    --spark: #86B800;
 
-    --wait: #FBE6B8;
-    --on-wait: #4A3300;
+    --wait: #E7F9A6;
+    --on-wait: #34420B;
     --quiet: #EDF1EF;
     --on-quiet: #4C5B54;
     --red: #A8321F;
@@ -274,12 +276,12 @@ h1 + p {
 .ticket {
     --muted: var(--on-green);
     --line: var(--green-line);
-    --focus: var(--honey);
+    --focus: var(--lime);
     background: var(--green-deep);
     color: var(--white);
 }
 
-/* Çalışanın ilk boş saati; bugünse yanında bal rengi nokta yanar. */
+/* Çalışanın ilk boş saati; bugünse yanında neon limon nokta yanar. */
 .free {
     display: flex;
     align-items: center;
@@ -298,8 +300,8 @@ h1 + p {
 }
 
 .free.is-today::before {
-    border-color: var(--honey-deep);
-    background: var(--honey);
+    border-color: var(--green);
+    background: var(--lime);
 }
 
 .status,
@@ -370,12 +372,12 @@ h1 + p {
 
 /* Randevuyu ilerleten asıl düğme: saat bul, çalışan ve saat seç, randevuyu oluştur, tamamlandı */
 .btn.accent {
-    background: var(--honey);
+    background: var(--lime);
     color: var(--ink);
 }
 
 .btn.accent:hover {
-    background: var(--honey-deep);
+    background: var(--lime-deep);
     color: var(--ink);
 }
 
@@ -643,6 +645,10 @@ input[type="checkbox"] {
         clip-path: polygon(12% 46%, 0 58%, 38% 94%, 100% 22%, 87% 10%, 37% 69%);
     }
 
+    input[type="checkbox"]:checked::before {
+        animation: tick 240ms ease-out;
+    }
+
     input[type="checkbox"]:checked {
         border-color: var(--green);
         background: var(--green);
@@ -730,51 +736,135 @@ input[type="checkbox"] {
     margin-top: 12px;
 }
 
-/* Oturum sayfaları (statik sunucu işlemesi) */
+/* Oturum sayfaları (statik sunucu işlemesi): solda salon, sağda form, tek parça bir kart */
 .auth {
     display: grid;
-    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
-    gap: 24px;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--white);
+}
+
+.auth-side {
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-width: 0;
+    padding: clamp(28px, 3vw, 48px);
+    overflow: hidden;
+    background: var(--green);
+    color: var(--white);
+    isolation: isolate;
+}
+
+/* Fotoğraf formun boyunu alır, satırı kendisi uzatmaz. */
+.auth-side > img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 38% 30%;
+}
+
+.auth-side:not(.is-plain)::after {
+    content: "";
+    position: absolute;
+    inset: 40% 0 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(8 45 35 / 92%), rgb(8 45 35 / 60%) 45%, transparent);
+}
+
+.auth-line {
+    max-width: 11em;
+    font-family: var(--display);
+    font-size: clamp(2rem, 3.1vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+}
+
+.auth-side.is-plain {
+    align-content: space-between;
+    gap: 28px;
 }
 
 .auth-card {
-    padding: clamp(24px, 2.8vw, 44px);
+    display: grid;
+    align-content: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: clamp(24px, 3.4vw, 56px);
 }
 
-.auth-card .page-head {
-    display: block;
-    margin-bottom: 24px;
+.auth-card header p {
+    margin-top: 10px;
+    color: var(--muted);
 }
 
-.auth-card .page-head p {
-    margin-top: 12px;
+.auth-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-self: start;
+    padding: 5px;
+    border-radius: 12px;
+    background: var(--mist);
+    isolation: isolate;
+}
+
+.auth-tabs a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: 24px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--motion-fast);
+}
+
+.auth-tabs a:hover {
+    color: var(--ink);
+}
+
+.auth-tabs a[aria-current] {
+    color: var(--ink);
+}
+
+.auth-glide {
+    position: absolute;
+    inset: 5px 50% 5px 5px;
+    z-index: -1;
+    border-radius: 8px;
+    background: var(--white);
+    box-shadow: 0 1px 3px rgb(8 30 23 / 16%);
+    transition: inset 320ms cubic-bezier(.3, 1.3, .5, 1);
+}
+
+.auth-tabs a:nth-child(2)[aria-current] ~ .auth-glide {
+    inset: 5px 5px 5px 50%;
 }
 
 .auth-form {
     display: grid;
     gap: 18px;
-    margin-top: 24px;
 }
 
 /* Kayıt formu: kısa alanlar ikişer yan yana */
-.auth.wide {
-    grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
-}
-
-.auth.wide .auth-form {
+.auth-form.is-double {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 20px;
+    gap: 18px 20px;
 }
 
-.auth.wide .auth-form > :is(.full, .btn) {
+.auth-form.is-double > :is(.full, .btn) {
     grid-column: 1 / -1;
-}
-
-.auth.wide .auth-form > .btn {
-    justify-self: start;
-    min-width: 15rem;
 }
 
 .auth-field {
@@ -786,14 +876,9 @@ input[type="checkbox"] {
     font-weight: 600;
 }
 
-.auth-field small,
 .auth-note {
     color: var(--muted);
     font-size: 0.92rem;
-}
-
-.banner + .auth-note {
-    margin-top: 12px;
 }
 
 .auth-check {
@@ -805,78 +890,174 @@ input[type="checkbox"] {
     cursor: pointer;
 }
 
-.auth-switch {
-    margin-top: 24px;
-}
-
-.auth-side {
+/* Şifre kutusu ve içindeki göz */
+.secret {
     position: relative;
-    display: grid;
-    align-content: end;
-    min-width: 0;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background: var(--green-deep);
 }
 
-/* Fotoğraf formun boyunu alır, satırı kendisi uzatmaz. */
-.auth-side > img {
+.reveal {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: 3px 3px 3px auto;
+    display: none;
+    place-items: center;
+    width: 46px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+@media (scripting: enabled) {
+    .reveal {
+        display: grid;
+    }
+
+    .secret > input:not([type="checkbox"], [type="radio"]) {
+        padding-inline-end: 54px;
+    }
+}
+
+.reveal:hover {
+    color: var(--ink);
+}
+
+.reveal .slash {
+    stroke-dasharray: 22;
+    transition: stroke-dashoffset 220ms ease;
+}
+
+.reveal[aria-pressed="true"] .slash {
+    stroke-dashoffset: 22;
+}
+
+/* Tarayıcının kendi gözü, bizimkiyle çift görünmesin. */
+input::-ms-reveal {
+    display: none;
+}
+
+.rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    list-style: none;
+}
+
+.rules li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color var(--motion-fast);
+}
+
+.rules .icon {
+    width: 20px;
+    height: 20px;
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--quiet);
+    color: var(--white);
+    stroke-width: 3.4;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 260ms ease 60ms, background-color var(--motion-fast);
+}
+
+.rules .is-met {
+    color: var(--green-deep);
+}
+
+.rules .is-met .icon {
+    background: var(--green);
+    stroke-dashoffset: 0;
+}
+
+/* Kayıt sayfası: üç fotoğraf yelpaze gibi açılır. */
+.fan {
+    display: grid;
+    place-items: center;
+    padding-block: clamp(20px, 3vw, 44px);
+}
+
+.fan img {
+    --turn: 0deg;
+    --shift: 0%;
+    grid-area: 1 / 1;
+    width: min(46%, 250px);
+    aspect-ratio: 3 / 4;
+    border: 5px solid var(--white);
+    border-radius: 14px;
     object-fit: cover;
-    object-position: 50% 30%;
+    box-shadow: 0 16px 36px rgb(4 30 22 / 34%);
+    transform: translateX(var(--shift)) rotate(var(--turn));
+    transform-origin: 50% 110%;
+    transition: transform 420ms cubic-bezier(.3, 1.4, .5, 1);
+    animation: fan-open 700ms cubic-bezier(.3, 1.3, .5, 1) backwards 120ms;
 }
 
-.demo-accounts {
-    position: relative;
-    margin: clamp(120px, 14vw, 220px) clamp(16px, 2.4vw, 32px) clamp(16px, 2.4vw, 32px);
-    padding: 24px 28px 16px;
-    border-radius: var(--radius-photo);
-    background: var(--white);
+.fan img:first-child {
+    --turn: -13deg;
+    --shift: -34%;
 }
 
-.demo-accounts p {
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 0.94rem;
+.fan img:nth-child(2) {
+    --turn: 13deg;
+    --shift: 34%;
 }
 
-.demo-accounts table {
-    width: 100%;
-    margin-top: 10px;
-    border-collapse: collapse;
-    font-size: 0.94rem;
+.fan:hover img:first-child {
+    --turn: -18deg;
+    --shift: -46%;
 }
 
-.demo-accounts th,
-.demo-accounts td {
-    padding: 9px 12px 9px 0;
-    border-bottom: 1px solid var(--line);
-    text-align: start;
-    vertical-align: top;
+.fan:hover img:nth-child(2) {
+    --turn: 18deg;
+    --shift: 46%;
 }
 
-.demo-accounts th {
-    color: var(--muted);
-    font-weight: 500;
+@keyframes fan-open {
+    from {
+        transform: none;
+    }
 }
 
-.demo-accounts tr:last-child td {
-    border-bottom: 0;
-}
-
-.demo-accounts td small {
-    display: block;
-    color: var(--muted);
-    font-size: 0.88rem;
-}
-
-.demo-accounts code {
-    font-family: inherit;
+/* Üst üste duran yüzler; üzerine gelinen ve komşuları dalga gibi yükselir. */
+.crew {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
     font-weight: 600;
-    overflow-wrap: anywhere;
+}
+
+.crew-faces {
+    display: flex;
+}
+
+.crew-faces img {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--green);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    transition: transform 260ms cubic-bezier(.3, 1.5, .5, 1);
+}
+
+.crew-faces img + img {
+    margin-inline-start: -14px;
+}
+
+.crew-faces img:hover {
+    transform: translateY(-10px);
+}
+
+.crew-faces img:hover + img,
+.crew-faces img:has(+ img:hover) {
+    transform: translateY(-5px);
 }
 
 /* Yönetici paneli */
@@ -1171,13 +1352,30 @@ input[type="checkbox"] {
         --header: 68px;
     }
 
-    .auth,
-    .auth.wide {
+    .auth {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .auth-side:not(:has(.demo-accounts)) {
+    /* Dar ekranda önce form görünür; salondan yalnızca ince bir şerit kalır. */
+    .auth-side {
+        min-height: 150px;
+        padding: 22px;
+    }
+
+    .auth-side.is-plain {
+        min-height: 0;
+    }
+
+    .auth-side:not(.is-plain)::after {
+        inset: 0;
+    }
+
+    .fan {
         display: none;
+    }
+
+    .auth-line {
+        font-size: 1.75rem;
     }
 
     .form-grid {
@@ -1203,17 +1401,16 @@ input[type="checkbox"] {
         grid-column: 1 / -1;
     }
 
-    .auth.wide .auth-form {
+    .auth-form.is-double {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .auth.wide .auth-form > .btn {
-        justify-self: stretch;
+    .crew {
+        display: none;
     }
 
-    .demo-accounts {
-        margin: 140px 12px 12px;
-        padding: 18px 16px 8px;
+    .auth-tabs {
+        justify-self: stretch;
     }
 
     .dialog-body {
@@ -1415,6 +1612,73 @@ input[type="checkbox"] {
     top: 14px;
     right: 20px;
     cursor: pointer;
+}
+
+/* Ortak küçük geçişler */
+@keyframes tick {
+    from {
+        clip-path: polygon(12% 46%, 0 58%, 0 58%, 12% 46%, 12% 46%, 12% 46%);
+    }
+
+    45% {
+        clip-path: polygon(12% 46%, 0 58%, 38% 94%, 38% 94%, 37% 69%, 37% 69%);
+    }
+}
+
+@keyframes draw {
+    from {
+        stroke-dashoffset: 24;
+    }
+}
+
+@keyframes icon-turn {
+    from {
+        transform: rotate(-90deg) scale(.4);
+    }
+}
+
+@keyframes shake {
+    20%, 60% {
+        transform: translateX(-6px);
+    }
+
+    40%, 80% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes shine {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: 0 0;
+    }
+}
+
+/* Hatalı alan ve reddedilen giriş bir kez titrer. */
+input.invalid,
+select.invalid,
+textarea.invalid,
+.auth-card > .banner {
+    animation: shake 340ms ease-in-out;
+}
+
+/* Süren işlemin yazısından ışık geçer. */
+.shine {
+    background: linear-gradient(100deg, currentColor 42%, var(--spark) 50%, currentColor 58%) 0 0 / 300% 100%;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 1.5s linear infinite;
+}
+
+.btn > .icon {
+    transition: transform var(--motion-fast);
+}
+
+.btn:hover > .icon {
+    transform: translateX(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {

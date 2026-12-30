@@ -301,6 +301,12 @@
     color: var(--white);
 }
 
+/* Artı, onay işaretine döner: simge dönerek gelir, işaret çizilir. */
+.pick[aria-pressed="true"] ::deep .icon {
+    stroke-dasharray: 24;
+    animation: icon-turn 260ms cubic-bezier(.3, 1.4, .5, 1), draw 300ms ease 60ms backwards;
+}
+
 .pick:disabled {
     border-color: transparent;
     background: var(--quiet);

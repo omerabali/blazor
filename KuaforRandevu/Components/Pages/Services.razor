@@ -15,7 +15,7 @@
 }
 else if (_services is null)
 {
-    <p class="status">Hizmetler yükleniyor…</p>
+    <Skeleton Label="Hizmetler yükleniyor…" />
 }
 else
 {
@@ -69,7 +69,7 @@ else
                         @if (Chosen.Count > 0)
                         {
                             <span>@Chosen.Count hizmet, @SalonFormat.Duration(Chosen.Sum(service => service.DurationMinutes))</span>
-                            <strong>@SalonFormat.Money(Chosen.Sum(service => service.Price))</strong>
+                            <strong><Rolling Value="@SalonFormat.Money(Chosen.Sum(service => service.Price))" /></strong>
                         }
                     </p>
                     @if (Chosen.Count > 0)

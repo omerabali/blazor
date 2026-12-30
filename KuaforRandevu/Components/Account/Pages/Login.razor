@@ -2,20 +2,24 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
-@using KuaforRandevu.Data.Seed
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @inject ILogger<Login> Logger
 @inject IdentityRedirectManager RedirectManager
-@inject IWebHostEnvironment Environment
 
 <PageTitle>Giriş yap</PageTitle>
 
 <div class="page work">
 <div class="auth">
-    <section class="panel auth-card">
-        <header class="page-head">
-            <h1>Giriş yap</h1>
+    <div class="auth-side">
+        <img src="images/hero.jpg" alt="" />
+        <p class="auth-line">Koltuğunuz sizi bekliyor.</p>
+    </div>
+
+    <section class="auth-card">
+        <AuthTabs ReturnUrl="@ReturnUrl" />
+        <header>
+            <h1>Tekrar hoş geldiniz</h1>
             <p>Randevu almak, takviminizi görmek veya salonu yönetmek için hesabınızla girin.</p>
         </header>
 
@@ -37,47 +41,19 @@
             </div>
             <div class="auth-field">
                 <label for="login-password">Şifre</label>
-                <InputText id="login-password" type="password" @bind-Value="Input.Password" autocomplete="current-password" aria-required="true" />
+                <div class="secret">
+                    <InputText id="login-password" type="password" @bind-Value="Input.Password" autocomplete="current-password" aria-required="true" />
+                    <RevealButton For="login-password" />
+                </div>
                 <ValidationMessage For="() => Input.Password" />
             </div>
             <label class="auth-check">
                 <InputCheckbox @bind-Value="Input.RememberMe" />
                 <span>Beni hatırla</span>
             </label>
-            <button class="btn" type="submit">Giriş yap</button>
+            <button class="btn" type="submit">Giriş yap <Icon Name="ileri" Size="20" /></button>
         </EditForm>
-
-        <p class="auth-switch">
-            Hesabınız yok mu?
-            <a href="@RegisterHref">Müşteri olarak kayıt olun</a>
-        </p>
     </section>
-
-    <div class="auth-side">
-        <img src="images/hero.jpg" alt="" />
-        @if (Environment.IsDevelopment())
-        {
-            <div class="demo-accounts">
-                <h2>Deneme hesapları</h2>
-                <p>Yalnızca geliştirme ortamında gösterilir. Bilgiler kurgusaldır.</p>
-                <table>
-                    <thead>
-                        <tr><th scope="col">Rol</th><th scope="col">Kullanıcı adı</th><th scope="col">Şifre</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var account in DbSeeder.Accounts)
-                        {
-                            <tr>
-                                <td>@Roles.DisplayName(account.Role)<small>@account.FullName</small></td>
-                                <td><code>@account.UserName</code></td>
-                                <td><code>@account.Password</code></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </div>
 </div>
 </div>
 
@@ -92,10 +68,6 @@
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
-
-    private string RegisterHref => ReturnUrls.Sanitize(ReturnUrl) is { } url
-        ? $"Account/Register?ReturnUrl={Uri.EscapeDataString(url)}"
-        : "Account/Register";
 
     protected override async Task OnInitializedAsync()
     {

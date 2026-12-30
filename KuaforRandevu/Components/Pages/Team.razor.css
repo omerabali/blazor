@@ -43,6 +43,8 @@
 /* Listede kare kesim: yüzler yan yana aynı boyda durur, ilk boş saat de ilk ekranda görünür. */
 .person ::deep .portrait {
     aspect-ratio: 1;
+    transform: perspective(900px) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+    transition: transform 180ms ease-out;
 }
 
 .person ::deep .portrait img {

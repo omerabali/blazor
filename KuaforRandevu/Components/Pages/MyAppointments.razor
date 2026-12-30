@@ -3,6 +3,7 @@
 @inject CustomerAppointmentService Appointments
 @inject BookingStateService Booking
 @inject SalonClock Clock
+@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>Randevularım</PageTitle>
@@ -11,7 +12,7 @@
     <header class="page-head">
         <div>
             <h1>Randevularım</h1>
-            <p>Yalnızca size ait kayıtlar listelenir. Başlamamış randevuları iptal edebilirsiniz; iptal edilen kayıt geçmişte kalır.</p>
+            <p>Yaklaşan ve geçmiş randevularınız burada. Başlamamış olanları iptal edebilirsiniz.</p>
         </div>
         @if (_items.Count > 0)
         {
@@ -22,7 +23,10 @@
     <div role="status">
         @if (_createdCode is not null)
         {
-            <p class="ok-banner">Randevunuz oluşturuldu. Kodunuz <strong class="code">@_createdCode</strong>. <a href="@($"my-appointments/{_createdCode}")">Ayrıntıları gör</a></p>
+            <div class="ok-banner notice">
+                <span class="notice-mark"><Icon Name="tik" Size="20" /></span>
+                <p>Randevunuz oluşturuldu. Kodunuz <strong class="code">@_createdCode</strong>. <a href="@($"my-appointments/{_createdCode}")">Ayrıntıları gör</a></p>
+            </div>
         }
     </div>
 
@@ -40,7 +44,7 @@
     }
     else if (!_ready)
     {
-        <p class="status" role="status">Randevular yükleniyor…</p>
+        <Skeleton Label="Randevular yükleniyor…" />
     }
     else if (_items.Count == 0)
     {
@@ -132,7 +136,7 @@
                                 @if (_confirmCode == itemCode)
                                 {
                                     <button class="btn danger small" type="button" disabled="@(_workingCode is not null)" @onclick="() => CancelAsync(itemCode)">
-                                        @(_workingCode == itemCode ? "İptal ediliyor…" : "İptali onayla")
+                                        <SwapText Text="@(_workingCode == itemCode ? "İptal ediliyor…" : "İptali onayla")" Busy="@(_workingCode == itemCode)" />
                                     </button>
                                     <button class="btn ghost small" type="button" disabled="@(_workingCode is not null)" @ref="_dismissButton" @onclick="CancelConfirm">Vazgeç</button>
                                 }
@@ -194,6 +198,7 @@
     private bool _disposed;
     private bool _ready;
     private string? _createdCode;
+    private bool _celebrated;
 
     protected override async Task OnInitializedAsync()
     {
@@ -215,11 +220,30 @@
         if (firstRender && _loadError is null)
             _ = RefreshPeriodicallyAsync();
 
+        if (_ready && _createdCode is not null && !_celebrated)
+        {
+            _celebrated = true;
+            await CelebrateAsync();
+        }
+
         if (_focusNext is not { } next)
             return;
 
         _focusNext = null;
         await next().FocusAsync();
+    }
+
+    /// <summary>Yeni oluşan randevu için konfeti. Yalnızca süstür; çizilemezse sayfa çalışmayı sürdürür.</summary>
+    private async Task CelebrateAsync()
+    {
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/confetti.js");
+            await module.InvokeVoidAsync("burst");
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+        }
     }
 
     private async Task RefreshPeriodicallyAsync()

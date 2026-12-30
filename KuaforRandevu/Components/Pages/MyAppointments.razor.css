@@ -307,3 +307,35 @@ h3 span {
         padding: 24px 20px;
     }
 }
+
+/* Yeni randevu bildirimi: üstten iner, işareti çizilir. */
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: notice-in 460ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.notice-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--white);
+}
+
+.notice-mark ::deep .icon {
+    stroke-width: 2.6;
+    stroke-dasharray: 24;
+    animation: draw 420ms ease 280ms backwards;
+}
+
+@keyframes notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(-22px) scale(.97);
+    }
+}

@@ -166,7 +166,7 @@ li:last-child {
     bottom: 0;
     left: calc(var(--person) + (100% - var(--person)) * var(--now) / (var(--slots) * 30));
     width: 0;
-    border-inline-start: 2px solid var(--honey);
+    border-inline-start: 2px solid var(--green-deep);
     pointer-events: none;
 }
 
@@ -176,7 +176,7 @@ li:last-child {
     left: 0;
     padding: 2px 9px;
     border-radius: 6px;
-    background: var(--honey);
+    background: var(--lime);
     color: var(--ink);
     font-size: 0.82rem;
     font-weight: 600;

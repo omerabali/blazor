@@ -16,8 +16,13 @@
 }
 
 .step.is-current {
-    background: var(--honey);
+    background: var(--lime);
     color: var(--ink);
+}
+
+.step.is-done ::deep .icon {
+    stroke-dasharray: 24;
+    animation: draw 320ms ease backwards;
 }
 
 .step.is-done {

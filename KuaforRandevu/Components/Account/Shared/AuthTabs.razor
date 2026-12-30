@@ -1,0 +1,17 @@
+@* Giriş ile kayıt arasında geçiş; seçili sekmenin zemini diğerine kayar. *@
+<nav class="auth-tabs" aria-label="Hesap">
+    <a href="@Href("Account/Login")" aria-current="@(Register ? null : "page")">Giriş yap</a>
+    <a href="@Href("Account/Register")" aria-current="@(Register ? "page" : null)">Kayıt ol</a>
+    <span class="auth-glide" aria-hidden="true"></span>
+</nav>
+
+@code {
+    /// <summary>Açık olan sayfa kayıt sayfası mı?</summary>
+    [Parameter] public bool Register { get; set; }
+
+    [Parameter] public string? ReturnUrl { get; set; }
+
+    private string Href(string page) => ReturnUrls.Sanitize(ReturnUrl) is { } url
+        ? $"{page}?ReturnUrl={Uri.EscapeDataString(url)}"
+        : page;
+}

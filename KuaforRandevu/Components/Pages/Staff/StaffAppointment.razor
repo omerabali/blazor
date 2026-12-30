@@ -7,12 +7,12 @@
 
 @if (_access is null)
 {
-    <div class="page"><p class="status" role="status">Kayıt yükleniyor…</p></div>
+    <div class="page"><Skeleton Label="Kayıt yükleniyor…" /></div>
 }
 else if (_access.Status == AccessStatus.Forbidden)
 {
     <AccessDeniedNotice Title="Bu randevu size ait değil."
-                        Message="@($"{NormalizedCode} kodlu kayıt başka bir çalışanın takviminde. Sunucu kaydı göstermedi, işlem yapılamaz ve deneme kayda alındı.")"
+                        Message="@($"{NormalizedCode} kodlu randevu başka bir çalışanın takviminde, bu yüzden gösterilmiyor.")"
                         BackHref="staff/calendar"
                         BackText="Takvimime dön" />
 }

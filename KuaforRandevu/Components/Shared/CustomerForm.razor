@@ -9,16 +9,14 @@
         </div>
         <div class="field">
             <label for="customer-phone">Telefon</label>
-            <small class="field-hint" id="customer-phone-hint">0 olmadan 10 hane</small>
             <InputText @ref="_phone" id="customer-phone" type="tel" @bind-Value="Model.Phone" maxlength="10" inputmode="numeric"
-                       autocomplete="tel-national" aria-required="true" aria-describedby="customer-phone-hint customer-phone-error" disabled="@Busy" />
+                       autocomplete="tel-national" aria-required="true" aria-describedby="customer-phone-error" disabled="@Busy" />
             <div class="field-message" id="customer-phone-error"><ValidationMessage For="() => Model.Phone" /></div>
         </div>
         <div class="field">
             <label for="customer-email">E-posta</label>
-            <small class="field-hint" id="customer-email-hint">gmail veya hotmail</small>
             <InputText @ref="_email" id="customer-email" type="email" @bind-Value="Model.Email" maxlength="120"
-                       autocomplete="email" aria-required="true" aria-describedby="customer-email-hint customer-email-error" disabled="@Busy" />
+                       autocomplete="email" aria-required="true" aria-describedby="customer-email-error" disabled="@Busy" />
             <div class="field-message" id="customer-email-error"><ValidationMessage For="() => Model.Email" /></div>
         </div>
     </div>
@@ -37,7 +35,7 @@
             }
         </div>
     }
-    <button class="btn accent" type="submit" disabled="@(Busy || !Ready)">@(Busy ? "Kaydediliyor…" : "Randevuyu oluştur")</button>
+    <button class="btn accent" type="submit" disabled="@(Busy || !Ready)"><SwapText Text="@(Busy ? "Kaydediliyor…" : "Randevuyu oluştur")" Busy="Busy" /></button>
     <p class="note">@(Ready ? "Başlayana kadar iptal edebilirsiniz." : "Önce takvimden boş bir saat seçin.")</p>
 </EditForm>
 

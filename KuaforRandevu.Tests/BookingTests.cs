@@ -158,10 +158,10 @@ public class BookingTests
     }
 
     [Theory]
-    [InlineData("De", "deniz.tunc.demo@gmail.com", "5551112233")]
+    [InlineData("De", "deniztunc.atolye@gmail.com", "5551112233")]
     [InlineData("Deniz Tunç", "deniz@ornek.com", "5551112233")]
-    [InlineData("Deniz Tunç", "deniz.tunc.demo@gmail.com", "05551112233")]
-    [InlineData("Deniz Tunç", "deniz.tunc.demo@gmail.com", "4551112233")]
+    [InlineData("Deniz Tunç", "deniztunc.atolye@gmail.com", "05551112233")]
+    [InlineData("Deniz Tunç", "deniztunc.atolye@gmail.com", "4551112233")]
     public async Task Musteri_bilgileri_sunucuda_dogrulanir(string name, string email, string phone)
     {
         await using var database = await CreateAsync();

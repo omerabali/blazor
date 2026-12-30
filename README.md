@@ -125,6 +125,14 @@ Veritabanını silip örnek verilerle baştan kurmak için (deneme kayıtları s
 dotnet run --project KuaforRandevu -- --reset-db
 ```
 
+Var olan kayıtları silmeden takvime 40 müşteri ve randevularını eklemek için (yeni kurulumda kendiliğinden eklenir, ikinci çalıştırmada bir şey değişmez):
+
+```powershell
+dotnet run --project KuaforRandevu -- --fill-calendar
+```
+
+Veritabanının içine bakmak için `KuaforRandevu/App_Data/kuafor.db` dosyası [DB Browser for SQLite](https://sqlitebrowser.org) ile açılabilir (`Browse Data` sekmesi).
+
 Otomatik testler:
 
 ```powershell
@@ -147,15 +155,15 @@ HTTPS ile çalıştırmak için `dotnet run --project KuaforRandevu --launch-pro
 
 ## 4. Deneme hesapları
 
-Bilgilerin tamamı kurgusaldır. Giriş sayfası geliştirme ortamında bu tabloyu da gösterir. Kullanıcı adı ya da e-posta ile giriş yapılabilir.
+Bilgilerin tamamı kurgusaldır. Uygulamanın hiçbir ekranında gösterilmez, yalnızca bu belgede yazar. Kullanıcı adı ya da e-posta ile giriş yapılabilir.
 
 | Rol | Kullanıcı adı | Şifre | Ad soyad | Not |
 |---|---|---|---|---|
 | Yönetici | `yonetici` | `Yonetici123!` | Gizem Ateş | `/admin/salon` |
 | Çalışan | `calisan1` | `Calisan123!` | Ayşe Yılmaz | Çalışan kaydı 1'e bağlı, `/staff/calendar` |
 | Çalışan | `calisan2` | `Calisan123!` | Mehmet Demir | Çalışan kaydı 2'ye bağlı |
-| Müşteri | `musteri1` | `Musteri123!` | Deniz Tunç | `deniz.tunc.demo@gmail.com`, 5551112233 |
-| Müşteri | `musteri2` | `Musteri123!` | Ozan Ekinci | `ozan.ekinci.demo@hotmail.com`, 5554445566 |
+| Müşteri | `musteri1` | `Musteri123!` | Deniz Tunç | `deniztunc.atolye@gmail.com`, 5551112233 |
+| Müşteri | `musteri2` | `Musteri123!` | Ozan Ekinci | `ozanekinci.atolye@hotmail.com`, 5554445566 |
 
 - `/Account/Register` ile yeni müşteri hesabı açılabilir (rol: Müşteri). E-posta yalnızca gmail.com veya hotmail.com olabilir, telefon 5 ile başlayan 10 rakamdır, şifre en az 8 karakter ve büyük harf, küçük harf, rakam, sembol içerir.
 - Art arda 5 hatalı şifre girilirse hesap 5 dakika kilitlenir.
@@ -164,7 +172,8 @@ Bilgilerin tamamı kurgusaldır. Giriş sayfası geliştirme ortamında bu tablo
 - 36 hizmet, 5 kategori (Saç 11, Renk 7, Sakal 5, Bakım 4, El ve cilt 9).
 - 16 çalışan, 140 çalışan–hizmet eşleşmesi; her çalışanın haftalık çalışma saatleri var (izin günü, molalı vardiya, 10:00'da başlayan ve 17:00'de biten vardiyalar).
 - 396 dolu saat, 16 çalışana ve 112 güne yayılmış. Dolu saatler uygulamanın kurulduğu tarihe tam hafta kaydırılarak yerleştirilir; böylece haftanın günleri korunur ve bugünün çevresinde her zaman veri olur.
-- 6 örnek randevu (`KFR-DEMO01` … `KFR-DEMO06`): tamamlanmış, başlamış ve tamamlanmayı bekleyen, iptal edilmiş ve ileri tarihli kayıtlar. İki müşterinin ve iki çalışan hesabının takviminde kayıt vardır.
+- 6 örnek randevu (`KFR-7H2MQX` … `KFR-B8ZT5K`): tamamlanmış, başlamış ve tamamlanmayı bekleyen, iptal edilmiş ve ileri tarihli kayıtlar. İki müşterinin ve iki çalışan hesabının takviminde kayıt vardır.
+- 40 müşteri (`customers.json`) ve bütün ekibe yayılmış, bir hafta öncesinden on gün sonrasına kadar yaklaşık 165 randevu. Bu müşterilerin şifresi yoktur, giriş yapamazlar. 5. bölümdeki sonuçlar bu kayıtlar eklenmeden önce alındığı için takvimdeki sayılar farklı görünebilir.
 
 ---
 
@@ -186,7 +195,7 @@ Deneme tarihi: **25 Aralık 2026 (Cuma), 09:41–09:46**, yeni kurulan bir verit
 | 10:00 seçildi | Özet: 28 Aralık Pazartesi 10:00–11:00, toplam 1 sa, 700 ₺; ad, telefon ve e-posta profilden geldi |
 | "Randevuyu oluştur" | "Randevunuz oluşturuldu. Kodunuz **KFR-S373JL**". Ayrıntıda Saç Kesimi 30 dk 450 ₺, Fön 30 dk 250 ₺, toplam 1 sa 700 ₺ |
 | calisan1 ile `/staff/calendar`, sonraki hafta | 28 Aralık 10:00–11:00 "Saç Kesimi, Fön", Deniz Tunç; seçilince sağdaki panelde KFR-S373JL |
-| Uygulama durduruldu, `--reset-db` **olmadan** yeniden başlatıldı | Günlük: "No migrations were applied. The database is already up to date."; örnek veriler yeniden yüklenmedi. KFR-S373JL ayrıntısı ve Ayşe Yılmaz'ın takvimi aynı bilgilerle geldi; önceden tamamlanan KFR-DEMO02 "Tamamlandı" olarak kaldı |
+| Uygulama durduruldu, `--reset-db` **olmadan** yeniden başlatıldı | Günlük: "No migrations were applied. The database is already up to date."; örnek veriler yeniden yüklenmedi. KFR-S373JL ayrıntısı ve Ayşe Yılmaz'ın takvimi aynı bilgilerle geldi; önceden tamamlanan KFR-K9T4WB "Tamamlandı" olarak kaldı |
 
 Sonuç: **Başarılı.** Otomatik test: `BookingTests.Gecerli_randevu_benzersiz_kod_ve_onay_anindaki_sure_ucretle_kaydedilir`.
 
@@ -211,10 +220,10 @@ Sonuç: **Başarılı.** Otomatik testler: `BookingTests.Ayni_saate_eszamanli_ik
 
 | Adım | Gözlenen sonuç |
 |---|---|
-| calisan1 ile giriş | Doğrudan `/staff/calendar` açıldı. 21–27 Aralık haftasında yalnızca Ayşe Yılmaz'ın randevuları ve kapalı saatleri var; Pazar "İzinli". Özet: 0 yaklaşan, 1 tamamlanmayı bekliyor, 0 tamamlandı. Mehmet Demir'in kayıtları (ör. KFR-DEMO05) takvimde yok |
-| 24 Aralık 14:00 KFR-DEMO02 (başlamış, aktif) → "Tamamlandı" | "Randevu tamamlandı olarak işaretlendi." Özet: 0 tamamlanmayı bekliyor, 1 tamamlandı. İleri tarihli KFR-S373JL seçildiğinde "Tamamlandı" düğmesi çıkmadı |
-| Adres çubuğundan `/staff/appointments/KFR-DEMO05` (Mehmet Demir'in kaydı) | HTTP 403: "Bu randevu size ait değil. KFR-DEMO05 kodlu kayıt başka bir çalışanın takviminde. Sunucu kaydı göstermedi, işlem yapılamaz ve deneme kayda alındı." Tamamlama düğmesi yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: calisan1 çalışanı başka bir çalışanın KFR-DEMO05 randevusunu açmak istedi.` |
-| `/staff/appointments/KFR-DEMO04` (Ayşe'nin iptal edilmiş kaydı) | "İptal edilmiş randevu tamamlanamaz. Kayıt geçmişte kalır, saat yeniden açılmıştır." |
+| calisan1 ile giriş | Doğrudan `/staff/calendar` açıldı. 21–27 Aralık haftasında yalnızca Ayşe Yılmaz'ın randevuları ve kapalı saatleri var; Pazar "İzinli". Özet: 0 yaklaşan, 1 tamamlanmayı bekliyor, 0 tamamlandı. Mehmet Demir'in kayıtları (ör. KFR-W4GF7Y) takvimde yok |
+| 24 Aralık 14:00 KFR-K9T4WB (başlamış, aktif) → "Tamamlandı" | "Randevu tamamlandı olarak işaretlendi." Özet: 0 tamamlanmayı bekliyor, 1 tamamlandı. İleri tarihli KFR-S373JL seçildiğinde "Tamamlandı" düğmesi çıkmadı |
+| Adres çubuğundan `/staff/appointments/KFR-W4GF7Y` (Mehmet Demir'in kaydı) | HTTP 403: "Bu randevu size ait değil. KFR-W4GF7Y kodlu randevu başka bir çalışanın takviminde, bu yüzden gösterilmiyor." Tamamlama düğmesi yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: calisan1 çalışanı başka bir çalışanın KFR-W4GF7Y randevusunu açmak istedi.` |
+| `/staff/appointments/KFR-R6VC2J` (Ayşe'nin iptal edilmiş kaydı) | "İptal edilmiş randevu tamamlanamaz. Kayıt geçmişte kalır, saat yeniden açılmıştır." |
 | calisan1 ile `/admin/salon` | "403, erişim reddedildi. Bu sayfa için yetkiniz yok." |
 
 Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Calisan_zamani_gelmis_aktif_kendi_randevusunu_tamamlar` (başka çalışan: reddedilir ve kayıt değişmez; başlamamış, iptal edilmiş ya da zaten tamamlanmış randevu: reddedilir), `AccessTests.Calisan_yalnizca_kendi_takvimini_gorur`.
@@ -225,7 +234,7 @@ Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Calisan_zamani_gelmis_ak
 
 | Adım | Gözlenen sonuç |
 |---|---|
-| musteri2 oturumunda adres çubuğuna `/my-appointments/KFR-S373JL` (musteri1'in randevusu) | HTTP 403: "Bu randevu size ait değil. KFR-S373JL kodlu kayıt başka bir müşteriye ait. Sunucu bu kaydı göstermedi ve deneme kayda alındı." Sayfada müşteri bilgisi ve iptal düğmesi yok; kayıt musteri2'nin listesinde de yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: musteri2 kullanıcısı başka bir müşterinin KFR-S373JL randevusunu açmak istedi.` |
+| musteri2 oturumunda adres çubuğuna `/my-appointments/KFR-S373JL` (musteri1'in randevusu) | HTTP 403: "Bu randevu size ait değil. KFR-S373JL kodlu randevu başka bir müşteriye ait, bu yüzden gösterilmiyor." Sayfada müşteri bilgisi ve iptal düğmesi yok; kayıt musteri2'nin listesinde de yok. Sunucu günlüğü: `Yetkisiz erişim engellendi: musteri2 kullanıcısı başka bir müşterinin KFR-S373JL randevusunu açmak istedi.` |
 | Değiştirme denemesi | Arayüz başkasının kaydı için işlem göstermez; iptal servisi sahipliği sunucuda yeniden denetler. Otomatik testte musteri2'nin iptal isteği `Forbidden` döndü, kayıt "Aktif" kaldı |
 | musteri1 oturumunda KFR-S373JL | Kayıt değişmemiş: 28 Aralık 10:00–11:00, 700 ₺, iptal edilebilir |
 | Oturum açmadan `/appointments/new` | Giriş sayfasına yönlendirdi; girişten sonra aynı sayfaya döndü |

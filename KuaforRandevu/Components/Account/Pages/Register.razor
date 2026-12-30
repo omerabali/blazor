@@ -5,15 +5,38 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject ILogger<Register> Logger
 @inject IdentityRedirectManager RedirectManager
+@inject CatalogService Catalog
 
 <PageTitle>Kayıt ol</PageTitle>
 
 <div class="page work">
-<div class="auth wide">
-    <section class="panel auth-card">
-        <header class="page-head">
-            <h1>Kayıt ol</h1>
-            <p>Ad soyad, e-posta ve telefonunuz randevu formuna otomatik gelir. İsterseniz randevuda değiştirebilirsiniz.</p>
+<div class="auth">
+    <div class="auth-side is-plain">
+        <p class="auth-line">Hesabınızı açın, saatinizi seçin.</p>
+        <div class="fan" aria-hidden="true">
+            <img src="images/gallery/g05.jpg" alt="" />
+            <img src="images/services/s19.jpg" alt="" />
+            <img src="images/gallery/g02.jpg" alt="" />
+        </div>
+        @if (_team.Count > 0)
+        {
+            <div class="crew">
+                <span class="crew-faces" aria-hidden="true">
+                    @foreach (var person in _team.Where(person => !string.IsNullOrWhiteSpace(person.Image)).Take(CrewFaces))
+                    {
+                        <img src="@person.Image" alt="" />
+                    }
+                </span>
+                <span>@_team.Count kişilik ekip</span>
+            </div>
+        }
+    </div>
+
+    <section class="auth-card">
+        <AuthTabs Register ReturnUrl="@ReturnUrl" />
+        <header>
+            <h1>Aramıza katılın</h1>
+            <p>Bilgileriniz randevu formuna kendiliğinden gelir. İsterseniz randevuda değiştirebilirsiniz.</p>
         </header>
 
         @if (_errors.Count > 0)
@@ -26,7 +49,7 @@
             </div>
         }
 
-        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" OnInvalidSubmit="ClearPasswords" FormName="register" class="auth-form" novalidate>
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" OnInvalidSubmit="ClearPasswords" FormName="register" class="auth-form is-double" novalidate>
             <DataAnnotationsValidator />
             <div class="auth-field full">
                 <label for="register-name">Ad soyad</label>
@@ -36,35 +59,39 @@
             <div class="auth-field">
                 <label for="register-email">E-posta</label>
                 <InputText id="register-email" type="email" @bind-Value="Input.Email" maxlength="120" autocomplete="email" aria-required="true" />
-                <small>Yalnızca gmail.com veya hotmail.com. Girişte kullanıcı adınız olur.</small>
                 <ValidationMessage For="() => Input.Email" />
             </div>
             <div class="auth-field">
                 <label for="register-phone">Telefon</label>
                 <InputText id="register-phone" type="tel" @bind-Value="Input.Phone" maxlength="10" inputmode="numeric" autocomplete="tel-national" aria-required="true" />
-                <small>Başında 0 olmadan, ör. 5321234567.</small>
                 <ValidationMessage For="() => Input.Phone" />
             </div>
             <div class="auth-field">
                 <label for="register-password">Şifre</label>
-                <InputText id="register-password" type="password" @bind-Value="Input.Password" autocomplete="new-password" aria-required="true" />
-                <small>En az 8 karakter; büyük harf, küçük harf, rakam ve sembol içermeli.</small>
+                <div class="secret">
+                    <InputText id="register-password" type="password" @bind-Value="Input.Password" autocomplete="new-password" aria-required="true" aria-describedby="register-rules" />
+                    <RevealButton For="register-password" />
+                </div>
                 <ValidationMessage For="() => Input.Password" />
             </div>
             <div class="auth-field">
                 <label for="register-confirm">Şifre (tekrar)</label>
-                <InputText id="register-confirm" type="password" @bind-Value="Input.ConfirmPassword" autocomplete="new-password" aria-required="true" />
+                <div class="secret">
+                    <InputText id="register-confirm" type="password" @bind-Value="Input.ConfirmPassword" autocomplete="new-password" aria-required="true" />
+                    <RevealButton For="register-confirm" />
+                </div>
                 <ValidationMessage For="() => Input.ConfirmPassword" />
             </div>
-            <button class="btn" type="submit">Hesabı oluştur</button>
+            @* Şifre yazıldıkça karşılanan her kuralın onay işareti çizilir. *@
+            <ul class="rules full" id="register-rules" data-rules="register-password">
+                @foreach (var (key, text) in PasswordRules)
+                {
+                    <li data-rule="@key"><Icon Name="tik" Size="14" />@text</li>
+                }
+            </ul>
+            <button class="btn" type="submit">Hesabı oluştur <Icon Name="ileri" Size="20" /></button>
         </EditForm>
-
-        <p class="auth-switch">Zaten hesabınız var mı? <a href="@LoginHref">Giriş yapın</a></p>
     </section>
-
-    <div class="auth-side">
-        <img src="images/gallery/g01.jpg" alt="" />
-    </div>
 </div>
 </div>
 
@@ -77,9 +104,20 @@
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
-    private string LoginHref => ReturnUrls.Sanitize(ReturnUrl) is { } url
-        ? $"Account/Login?ReturnUrl={Uri.EscapeDataString(url)}"
-        : "Account/Login";
+    private const int CrewFaces = 6;
+
+    private static readonly (string Key, string Text)[] PasswordRules =
+    [
+        ("length", "En az 8 karakter"),
+        ("upper", "Büyük harf"),
+        ("lower", "Küçük harf"),
+        ("digit", "Rakam"),
+        ("symbol", "Sembol")
+    ];
+
+    private IReadOnlyList<EmployeeItem> _team = [];
+
+    protected override async Task OnInitializedAsync() => _team = await Catalog.GetEmployeesAsync();
 
     /// <summary>Girilen şifreler, hatalı denemede sayfaya geri yazılmaz.</summary>
     private void ClearPasswords() => Input.Password = Input.ConfirmPassword = "";

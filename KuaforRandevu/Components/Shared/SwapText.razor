@@ -1,0 +1,19 @@
+@* Metni değişince yenisi bulanıktan netleşerek gelir; işlem sürerken üzerinden ışık geçer. *@
+<span class="swap @(_changed ? "is-changed" : null) @(Busy ? "shine" : null)" @key="Text">@Text</span>
+
+@code {
+    private string? _shown;
+    private bool _changed;
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>Kayıt sürüyor.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_shown is not null && _shown != Text)
+            _changed = true;
+        _shown = Text;
+    }
+}

@@ -9,7 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 // "dotnet run -- --reset-db" veritabanını silip örnek verilerle yeniden oluşturur.
 var resetDatabase = args.Contains("--reset-db");
-args = args.Where(arg => arg != "--reset-db").ToArray();
+// "dotnet run -- --fill-calendar" var olan kayıtlara dokunmadan takvime müşteri ve randevu ekler.
+var fillCalendar = args.Contains("--fill-calendar");
+args = args.Where(arg => arg is not ("--reset-db" or "--fill-calendar")).ToArray();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,7 +73,7 @@ builder.Services.AddScoped<BookingStateService>();
 var app = builder.Build();
 
 // Migration'ları uygula, veritabanı boşsa örnek verileri yükle.
-await DbSeeder.InitializeAsync(app.Services, connectionString, resetDatabase);
+await DbSeeder.InitializeAsync(app.Services, connectionString, resetDatabase, fillCalendar);
 
 if (app.Environment.IsDevelopment())
 {

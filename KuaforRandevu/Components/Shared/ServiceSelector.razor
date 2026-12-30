@@ -70,7 +70,7 @@ else
                             {
                                 <button type="button" class="pick" aria-pressed="@(selected ? "true" : "false")" disabled="@(Disabled || !CanToggle(selected))"
                                         title="@(selected ? "Seçimi kaldır" : "Seç")" aria-label="@($"{service.Name}, {(selected ? "seçildi" : "seç")}")" @onclick="() => OnToggle.InvokeAsync(id)">
-                                    <Icon Name="@(selected ? "tik" : "arti")" Size="22" />
+                                    <Icon @key="selected" Name="@(selected ? "tik" : "arti")" Size="22" />
                                 </button>
                             }
                         </li>

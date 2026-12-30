@@ -1,6 +1,6 @@
 /* Karşılama: solda tabela yazısı, sağda salondan bir an. Randevu defteri ikisinin üstüne biner. */
 .hero {
-    --focus: var(--honey);
+    --focus: var(--lime);
     container-type: inline-size;
     display: grid;
     grid-template-columns: 46fr 54fr;
@@ -24,6 +24,28 @@
     font-size: clamp(3rem, 7.3cqw, 7.8rem);
     line-height: 1.03;
     letter-spacing: -0.03em;
+}
+
+/* Başlık parça parça açılır. */
+.hero h1 span {
+    display: inline-block;
+    animation: title-in 620ms cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.hero h1 span:nth-child(2) {
+    animation-delay: 90ms;
+}
+
+.hero h1 span:nth-child(3) {
+    animation-delay: 180ms;
+}
+
+@keyframes title-in {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(.35em);
+    }
 }
 
 .hero p {
@@ -216,6 +238,7 @@
 
 .kinds li {
     grid-column: span 2;
+    perspective: 900px;
 }
 
 .kinds li:first-child {
@@ -232,6 +255,8 @@
     color: var(--white);
     text-decoration: none;
     isolation: isolate;
+    transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+    transition: transform 180ms ease-out;
 }
 
 .kinds img {
@@ -414,13 +439,13 @@
 
 .stars svg {
     fill: none;
-    stroke: #A87400;
+    stroke: var(--green);
     stroke-width: 1.2;
     stroke-linejoin: round;
 }
 
 .stars .is-full {
-    fill: var(--honey);
+    fill: var(--lime);
 }
 
 /* Salon: fotoğraf ekranı boydan boya kaplar, bilgiler üstünde bir kartta durur. */

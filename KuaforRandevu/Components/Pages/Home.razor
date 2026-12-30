@@ -19,14 +19,14 @@
 else if (!_ready)
 {
     <div class="page">
-        <p class="status">Salon açılıyor…</p>
+        <Skeleton Label="Salon açılıyor…" Shape="cards" />
     </div>
 }
 else
 {
     <section class="hero @(_canBook ? "has-book" : null)">
         <div class="hero-copy">
-            <h1>Saçınıza iyi bakan bir salon.</h1>
+            <h1><span>Saçınıza</span> <span>iyi bakan</span> <span>bir salon.</span></h1>
             <p>Kesim, renk, sakal ve bakım aynı çatı altında. Boş saatleri görün, yerinizi hemen ayırın.</p>
         </div>
         <img class="hero-photo" src="images/gallery/g03.jpg" alt="Kuaför, aydınlık salonda müşterisinin saçına gülümseyerek fön çekiyor" fetchpriority="high" decoding="sync" />
@@ -75,7 +75,7 @@ else
 
                 <div class="book-page">
                     <header>
-                        <h2 id="book-heading" class="section-title" tabindex="-1" @ref="_bookHeading">@BoardTitle</h2>
+                        <h2 id="book-heading" class="section-title" tabindex="-1" @ref="_bookHeading"><SwapText Text="@BoardTitle" /></h2>
                         <p role="status">@BoardSummary</p>
                     </header>
                     @if (FreeCount == 0)
@@ -108,7 +108,7 @@ else
             <ul class="kinds">
                 @foreach (var group in _services.GroupBy(service => service.Category))
                 {
-                    <li @key="group.Key">
+                    <li @key="group.Key" data-lean>
                         <a href="@($"services?kategori={Uri.EscapeDataString(group.Key)}")">
                             <img src="@KindPhotos.GetValueOrDefault(group.Key, group.First().Image)" alt="" loading="lazy" />
                             <span>

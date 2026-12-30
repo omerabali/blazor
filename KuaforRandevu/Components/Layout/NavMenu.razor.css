@@ -26,6 +26,41 @@
     color: var(--green);
 }
 
+/* Menüde tek çizgi vardır; üzerine gelinen bağlantıya esneyerek akar, bırakınca açık sayfaya döner. */
+@supports (anchor-name: --menu) {
+    .menu {
+        position: relative;
+    }
+
+    .menu ::deep .link.active {
+        box-shadow: none;
+        anchor-name: --menu;
+    }
+
+    .menu:has(.link:hover) ::deep .link.active {
+        anchor-name: none;
+    }
+
+    .menu ::deep .link:hover,
+    .menu:has(.link:hover) ::deep .link.active:hover {
+        anchor-name: --menu;
+    }
+
+    .menu:has(.link.active, .link:hover)::after {
+        content: "";
+        position: absolute;
+        position-anchor: --menu;
+        right: anchor(right);
+        bottom: anchor(bottom);
+        left: anchor(left);
+        height: 3px;
+        border-radius: 3px;
+        background: var(--green);
+        pointer-events: none;
+        transition: left 360ms cubic-bezier(.3, 1, .4, 1), right 240ms cubic-bezier(.3, 1, .4, 1);
+    }
+}
+
 .session {
     display: flex;
     align-items: center;

@@ -9,16 +9,15 @@
     min-width: 0;
 }
 
-/* Koyu zeminde odak çerçevesi bal rengidir; mürekkep rengi orada seçilmez. */
+/* Sayfayı üstten ve alttan açık nane çerçeveler. */
 .strip,
 .foot {
-    --focus: var(--honey);
-    background: var(--green-deep);
+    background: var(--green-soft);
+    color: var(--green-deep);
 }
 
 /* Ziyaretçiye salonun saati, adresi ve telefonu */
 .strip {
-    color: #DDEBE5;
     font-size: 0.88rem;
 }
 
@@ -37,9 +36,8 @@
     gap: 8px;
 }
 
-/* Salonun o anki durumu: açıkken nokta bal rengi, kapalıyken yalnızca çemberdir. */
+/* Salonun o anki durumu: açıkken nokta yeşil, kapalıyken yalnızca çemberdir. */
 .open-state {
-    color: var(--white);
     font-weight: 600;
 }
 
@@ -47,19 +45,19 @@
     content: "";
     width: 10px;
     height: 10px;
-    border: 2px solid #8FB3A6;
+    border: 2px solid var(--edge);
     border-radius: 50%;
 }
 
 .open-state.is-open::before {
-    border-color: var(--honey);
-    background: var(--honey);
+    border-color: var(--green);
+    background: var(--green);
 }
 
 .strip a {
     min-height: 32px;
     margin-inline-start: auto;
-    color: var(--white);
+    color: inherit;
     font-weight: 600;
     text-decoration: none;
 }
@@ -90,10 +88,6 @@
     text-decoration: none;
 }
 
-.foot {
-    color: #BFD6CD;
-}
-
 .foot .wrap {
     padding-block: 72px 36px;
 }
@@ -113,7 +107,6 @@
 
 .foot h2 {
     margin-bottom: 10px;
-    color: var(--white);
     font-size: 0.94rem;
     letter-spacing: 0;
 }
@@ -121,7 +114,6 @@
 /* Ad burada tabela boyundadır; sayfa onunla kapanır. */
 .foot-brand {
     margin: -0.08em 0 22px -0.04em;
-    color: var(--white);
     font-size: clamp(4.2rem, 8.4vw, 8.4rem);
     line-height: 1;
 }
@@ -139,14 +131,13 @@
 }
 
 .foot a:hover {
-    color: var(--white);
     text-decoration: underline;
 }
 
 .foot-copy {
     margin-top: 56px;
     padding-top: 24px;
-    border-top: 1px solid #2A5A4B;
+    border-top: 1px solid #BCD5CA;
     font-size: 0.88rem;
 }
 
