@@ -6,6 +6,8 @@ Ders: Web Programlama · Final projesi
 
 Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalışandan uygun saate randevu alır. Çalışanlar yalnızca kendi takvimini görür ve başlamış randevularını tamamlar. Yönetici hizmetleri, çalışan yetkinliklerini, çalışma saatlerini ve kapalı saatleri yönetir. Tüm kalıcı kayıtlar aynı ilişkisel veritabanında tutulur.
 
+**Kurulum:** yalnızca .NET 9 SDK gerekir, SQLite kendiliğinden gelir. Projeyi bir yapay zekâ aracına verdiyseniz [3. bölümdeki](#3-çalıştırma-adımları) adımları izlemesini söyleyin.
+
 | Ana sayfa | Hizmetler |
 |---|---|
 | ![Ana sayfa: başlık ve salon fotoğrafı; altında hizmet, çalışan ve gün seçimi ile bugün kimde hangi saatin boş olduğunu gösteren çizelge](docs/ekranlar/ana-sayfa.jpg) | ![Hizmetler sayfası: türlere ayrılmış fiyat listesi, solda hizmetin fotoğrafı, sağda seçilen hizmetler ve toplam](docs/ekranlar/hizmetler.jpg) |
@@ -96,6 +98,53 @@ Müşteri, çalışan ve yönetici ekranları aynı veritabanını kullanır; bi
 ---
 
 ## 3. Çalıştırma adımları
+
+### Yapay zekâ aracıyla kurulum ve SQLite
+
+Bu bölüm, projeyi bir yapay zekâ kodlama aracına (agent) verenler içindir; adımlar elle de aynen izlenebilir.
+
+**SQLite için ayrı bir kurulum yoktur.** Veritabanı motoru `Microsoft.EntityFrameworkCore.Sqlite` NuGet paketiyle gelir ve ilk derlemede kendiliğinden iner. SQL Server, Docker, `sqlite3` programı ya da bağlantı dizesi ayarı gerekmez. Tabloları ve örnek verileri uygulama ilk açılışta kendisi kurar; `dotnet ef database update` çalıştırmak ya da `.db` dosyasını elle oluşturmak gerekmez.
+
+1. .NET 9 SDK'yı denetle. Listede `9.0.` ile başlayan bir satır olmalı:
+
+   ```powershell
+   dotnet --list-sdks
+   ```
+
+2. Yoksa kullanıcının onayıyla kur, sonra terminali kapatıp yeniden aç (Windows; diğer sistemlerde [indirme sayfası](https://dotnet.microsoft.com/download/dotnet/9.0)):
+
+   ```powershell
+   winget install --id Microsoft.DotNet.SDK.9 -e
+   ```
+
+3. `KuaforRandevu.sln` dosyasının bulunduğu klasörde uygulamayı başlat. Komut uygulama açık kaldığı sürece bitmez; arka planda ya da ayrı bir terminalde çalıştır:
+
+   ```powershell
+   dotnet run --project KuaforRandevu
+   ```
+
+4. Kurulumu doğrula:
+   - İlk açılışta günlükte `Örnek veriler yüklendi: 36 hizmet, 16 çalışan, 5 hesap.` satırı görünür.
+   - `KuaforRandevu/App_Data/kuafor.db` dosyası oluşur.
+   - `http://localhost:5124` açılır ve 4. bölümdeki `musteri1`, `calisan1` ve `yonetici` hesaplarıyla giriş yapılır.
+
+| Sorun | Çözüm |
+|---|---|
+| `dotnet` komutu bulunamıyor | SDK kurulu değil ya da terminal kurulumdan önce açılmış; 1. ve 2. adım |
+| `NETSDK1045` hatası | Kurulu SDK 9'dan eski; 2. adım |
+| Paketler inmiyor (`NU1301`) | İlk derleme internet ister; bağlantıyı denetleyip yeniden çalıştır |
+| `address already in use` | Uygulama zaten açık. Onu kapat ya da komutun sonuna `--urls http://localhost:5200` ekle ve bu adresi aç |
+| Derlemede dosya kilitli (`MSB3027`) | Çalışan uygulamayı `Ctrl+C` ile kapatıp yeniden başlat |
+| `no such table` ya da bozuk veritabanı | Uygulamayı kapat, `dotnet run --project KuaforRandevu -- --reset-db` |
+
+**Araç için kurallar**
+- `--reset-db` o bilgisayardaki bütün kayıtları (açılan hesaplar ve alınan randevular) siler. Kullanıcıya sormadan çalıştırma.
+- Projede `package.json` yoktur; `npm` komutları kullanılmaz.
+- `App_Data` klasörünü depoya ekleme. Her bilgisayarın veritabanı ayrıdır, kayıtlar bilgisayarlar arasında eşitlenmez.
+- Veri modelini değiştirirsen tabloyu elle düzenleme, bu bölümün sonundaki komutla yeni migration ekle; uygulama onu sonraki açılışta uygular.
+- Kod değişikliğinden sonra `dotnet test` çalıştır.
+
+### Elle çalıştırma
 
 Gereksinim: [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0); ilk derlemede NuGet paketleri indirildiği için internet bağlantısı gerekir. İsteğe bağlı: Visual Studio 2022 (17.12 veya üstü) ya da VS Code ve C# Dev Kit.
 
