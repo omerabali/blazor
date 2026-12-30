@@ -133,6 +133,14 @@ dotnet run --project KuaforRandevu -- --fill-calendar
 
 Veritabanının içine bakmak için `KuaforRandevu/App_Data/kuafor.db` dosyası [DB Browser for SQLite](https://sqlitebrowser.org) ile açılabilir (`Browse Data` sekmesi).
 
+Ekipteki kayıtların bir kopyası `docs/veritabani/kuafor.db` dosyasındadır; kişisel e-posta, telefon ve şifre bilgisi çıkarılmıştır. Uygulama bu dosyayı kendisi okumaz. Aynı kayıtlarla başlamak için uygulamayı kapatıp şu komutları çalıştırın (o bilgisayardaki kayıtların yerine geçer):
+
+```powershell
+New-Item -ItemType Directory -Force KuaforRandevu\App_Data
+Remove-Item KuaforRandevu\App_Data\kuafor.db-*
+Copy-Item docs\veritabani\kuafor.db KuaforRandevu\App_Data\
+```
+
 Otomatik testler:
 
 ```powershell
@@ -370,7 +378,7 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 
 ## 12. Teslim paketi
 
-ZIP içinde kaynak kod, çözüm ve proje dosyaları, migration'lar, örnek veri dosyaları (`Data/Seed/*.json`), ilişki diyagramı, ekran görüntüleri ve bu doküman bulunur. Veritabanı ilk çalıştırmada kendiliğinden kurulduğu için `App_Data` eklenmez; derleme çıktıları (`bin`, `obj`) ve `.vs` de eklenmez. Depo kök klasöründe şu komut temiz bir paket oluşturur (Windows 10 ve üstündeki `tar` ile):
+ZIP içinde kaynak kod, çözüm ve proje dosyaları, migration'lar, örnek veri dosyaları (`Data/Seed/*.json`), ilişki diyagramı, ekran görüntüleri ve bu doküman bulunur. Veritabanı ilk çalıştırmada kendiliğinden kurulduğu için `App_Data` eklenmez, paylaşılan kopya `docs/veritabani` içindedir; derleme çıktıları (`bin`, `obj`) ve `.vs` de eklenmez. Depo kök klasöründe şu komut temiz bir paket oluşturur (Windows 10 ve üstündeki `tar` ile):
 
 ```powershell
 tar -a -c -f KuaforRandevu-teslim.zip --exclude=bin --exclude=obj --exclude=.vs --exclude=App_Data --exclude=TestResults .config .gitignore README.md docs KuaforRandevu.sln KuaforRandevu KuaforRandevu.Tests
