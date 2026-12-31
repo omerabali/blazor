@@ -427,8 +427,8 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 
 ## 12. Teslim paketi
 
-ZIP içinde kaynak kod, çözüm ve proje dosyaları, migration'lar, örnek veri dosyaları (`Data/Seed/*.json`), ilişki diyagramı, ekran görüntüleri ve bu doküman bulunur. Veritabanı ilk çalıştırmada kendiliğinden kurulduğu için `App_Data` eklenmez, paylaşılan kopya `docs/veritabani` içindedir; derleme çıktıları (`bin`, `obj`) ve `.vs` de eklenmez. Depo kök klasöründe şu komut temiz bir paket oluşturur (Windows 10 ve üstündeki `tar` ile):
+ZIP içinde kaynak kod, çözüm ve proje dosyaları, migration'lar, örnek veri dosyaları (`Data/Seed/*.json`), ilişki diyagramı, ekran görüntüleri, bu doküman ve kısa özeti `proje.txt` bulunur. Veritabanı ilk çalıştırmada kendiliğinden kurulduğu için `App_Data` eklenmez, paylaşılan kopya `docs/veritabani` içindedir; derleme çıktıları (`bin`, `obj`) ve `.vs` de eklenmez. Depo kök klasöründe şu komut temiz bir paket oluşturur (Windows 10 ve üstündeki `tar` ile):
 
 ```powershell
-tar -a -c -f KuaforRandevu-teslim.zip --exclude=bin --exclude=obj --exclude=.vs --exclude=App_Data --exclude=TestResults .config .gitignore README.md docs KuaforRandevu.sln KuaforRandevu KuaforRandevu.Tests
+tar -a -c -f KuaforRandevu-teslim.zip --exclude=bin --exclude=obj --exclude=.vs --exclude=App_Data --exclude=TestResults .config .gitignore README.md proje.txt docs KuaforRandevu.sln KuaforRandevu KuaforRandevu.Tests
 ```

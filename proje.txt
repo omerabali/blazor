@@ -1,0 +1,114 @@
+Kırklareli Üniversitesi
+Mühendislik Fakültesi
+Yazılım Mühendisliği Bölümü
+Ders: Web Programlama
+Final projesi: Online Kuaför Randevu ve Hizmet Rezervasyon Uygulaması (Atölye)
+
+Ayrıntılı anlatım, ekran görüntüleri ve veritabanı diyagramı proje klasöründeki README.md dosyasındadır.
+
+
+1. GRUP ÜYELERİ VE GÖREV PAYLAŞIMI
+
+Üye 1
+Öğrenci numarası: 1230505006
+Ad soyad: Ömer Abalı
+Üstlendiği görevler: Randevu kuralları, uygunluk hesabı ve eşzamanlı onay
+- AvailabilityService: 09:00–19:00 salon saati, 30 dakikalık başlangıçlar, çalışma aralığına sığma, çakışma ve geçmiş saat kuralları
+- ScheduleService: çalışma saatleri, dolu saatler ve aktif randevulardan boş saatlerin hesaplanması
+- BookingService: onay anında hizmet, ücret, süre ve uygunluğun sunucuda yeniden denetlenmesi; aynı saate iki randevunun engellenmesi; benzersiz randevu kodu
+- BookingStateService: geçici seçimlerin sayfalar arasında taşınması
+- /appointments/new sayfası, AppointmentCalendar ve AppointmentSummary; ana sayfadaki boş saat araması
+- Testler: AvailabilityTests, BookingTests, BookingScreenTests, ScheduleTests
+
+Üye 2
+Öğrenci numarası: 1230505060
+Ad soyad: Murat Aydoğan
+Üstlendiği görevler: Veritabanı, örnek veriler ve yönetici paneli
+- Data klasörü: varlıklar, AppDbContext, ilişkiler, benzersiz indeksler ve migration
+- DbSeeder ve Data/Seed içindeki JSON dosyaları: hizmet, çalışan, çalışma saati, dolu saat, hesap ve örnek randevular
+- CatalogService ve AdminSalonService
+- /admin/salon sayfası; ServiceEditor, SkillsEditor, WorkingHoursEditor ve BusySlotEditor
+- /services sayfası, ServiceSelector ve EmployeeSelector
+- Veritabanı ilişki diyagramı (docs/veritabani-iliskileri.svg)
+- Testler: AdminTests, SeedTests
+
+Üye 3
+Öğrenci numarası: 1230505031
+Ad soyad: Kerem Yıldız
+Üstlendiği görevler: Oturum ve roller, müşteri kayıtları, çalışan takvimi
+- ASP.NET Core Identity ile giriş, kayıt, çıkış, roller ve erişim reddi
+- CurrentUser, CustomerAppointmentService ve StaffCalendarService: rol ve kayıt sahipliğinin sunucuda denetlenmesi
+- /my-appointments ve /staff/calendar sayfaları ile randevu ayrıntı sayfaları
+- CustomerForm, AppointmentRecord ve StatusBadge
+- Testler: AccessTests, ReturnUrlTests
+
+Ortak: kabul senaryolarının denenmesi, dokümantasyon ve anlatım videosu
+
+
+2. SDK VE VERİTABANI BİLGİLERİ
+
+- Platform: Blazor Web App, .NET 9, Interactive Server
+- SDK: .NET SDK 9.0.318 ile geliştirildi (herhangi bir .NET 9 SDK yeterli)
+- Veritabanı: SQLite, dosya: KuaforRandevu/App_Data/kuafor.db
+- ORM: Entity Framework Core 9.0.23, code-first migration
+- Oturum: ASP.NET Core Identity; roller Musteri, Calisan ve Yonetici
+- Test: xUnit, 112 otomatik test
+
+SQLite için ayrı bir kurulum gerekmez. Uygulama ilk açılışta veritabanını oluşturur ve örnek verileri yükler: 36 hizmet, 16 çalışan, 396 dolu saat, deneme hesapları ve örnek randevular. Sonraki açılışlarda var olan kayıtlar korunur.
+
+
+3. ÇALIŞTIRMA ADIMLARI
+
+1) .NET 9 SDK kurulu olmalıdır: https://dotnet.microsoft.com/download/dotnet/9.0
+   İlk derlemede paketler indirildiği için internet bağlantısı gerekir.
+2) KuaforRandevu.sln dosyasının bulunduğu klasörde terminal açılır.
+3) Uygulama başlatılır:
+   dotnet run --project KuaforRandevu
+4) Tarayıcıda http://localhost:5124 adresi açılır.
+
+Veritabanını silip örnek verilerle baştan kurmak için (bütün kayıtlar silinir):
+   dotnet run --project KuaforRandevu -- --reset-db
+
+Otomatik testler için:
+   dotnet test
+
+
+4. DENEME HESAPLARI (bilgiler kurgusaldır)
+
+Rol        Kullanıcı adı   Şifre           Ad soyad
+Yönetici   yonetici        Yonetici123!    Gizem Ateş
+Çalışan    calisan1        Calisan123!     Ayşe Yılmaz
+Çalışan    calisan2        Calisan123!     Mehmet Demir
+Müşteri    musteri1        Musteri123!     Deniz Tunç
+Müşteri    musteri2        Musteri123!     Ozan Ekinci
+
+
+5. KABUL SENARYOLARI VE SONUÇLARI
+
+Deneme tarihi: 25 Aralık 2026. Adımların ayrıntısı README.md dosyasının 5. bölümündedir.
+İki ayrı oturum için ikinci hesap gizli pencerede ya da http://127.0.0.1:5124 adresinde açılır.
+
+Senaryo 1 - Geçerli randevu (musteri1, calisan1)
+Adımlar: Saç Kesimi ve Fön seçildi; Ayşe Yılmaz, 28 Aralık 10:00 için randevu onaylandı. Uygulama kapatılıp yeniden açıldı.
+Sonuç: Toplam 60 dakika ve 700 TL hesaplandı, yalnızca iki hizmeti de veren 6 çalışan listelendi. KFR-S373JL kodlu randevu oluştu. Yeniden başlatınca müşteri kaydı ve çalışan takvimi aynı kaldı. BAŞARILI
+
+Senaryo 2 - Çakışan saatler (musteri1 ve musteri2, iki ayrı oturum)
+Adımlar: musteri1 aynı çalışandan 14:00–15:30, musteri2 ise 15:00–15:30 saatini seçti; ikisi art arda onayladı.
+Sonuç: Yalnızca musteri1'in randevusu kaydedildi. musteri2 "Bu saat az önce doldu. Takvim güncellendi; başka bir saat seçin." mesajını gördü. İlk randevu iptal edilince saat yeniden açıldı ve musteri2 randevuyu aldı. BAŞARILI
+
+Senaryo 3 - Çalışan takvimi (calisan1)
+Adımlar: Çalışan, zamanı gelmiş kendi randevusunu tamamladı. Sonra başka bir çalışanın randevusunu adres çubuğundan açmayı denedi.
+Sonuç: Kendi randevusu "Tamamlandı" oldu. Diğer çalışanın kaydı 403 ile reddedildi. BAŞARILI
+
+Senaryo 4 - Kayıt erişimi (musteri1 ve musteri2)
+Adımlar: musteri2, musteri1'in randevu ayrıntısını adres çubuğundan açmayı denedi. Başkasının kaydını iptal etme isteği otomatik testle denendi.
+Sonuç: İki istek de reddedildi (sayfada 403), kayıt değişmedi. BAŞARILI
+
+
+6. EKSİK İŞLEVLER VE SINIRLAMALAR
+
+- E-posta doğrulama ve şifre sıfırlama yoktur; uygulama e-posta göndermez.
+- Yönetici panelinden yeni çalışan ya da çalışan hesabı eklenemez.
+- Randevu ertelenemez; müşteri iptal edip yeni randevu alır.
+- Oturumlar arasında anlık bildirim yoktur; Randevularım ve çalışan takvimi 30 saniyede bir yenilenir.
+- Saatler, uygulamanın çalıştığı bilgisayarın yerel saatine göre hesaplanır.
