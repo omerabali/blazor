@@ -33,7 +33,7 @@
     outline: 2px solid var(--green);
 }
 
-.field:has(::deep input.invalid) {
+.field:has(input.invalid) {
     background: var(--red-soft);
 }
 
