@@ -201,8 +201,12 @@ else
     private async Task ReloadAsync()
     {
         await LoadCatalogAsync();
-        if (_ready)
-            await StartAsync();
+        if (_loadError is not null)
+            return;
+
+        // İlk yükleme başarısız olduysa taslak henüz okunmamıştır; okunmadan ekran açılmaz.
+        await Booking.RestoreAsync();
+        await StartAsync();
     }
 
     private async Task LoadCatalogAsync()

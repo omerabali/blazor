@@ -15,6 +15,7 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
     private bool _touched;
 
     public IReadOnlyList<int> SelectedServiceIds => _serviceIds;
+    public bool CanAddService => _serviceIds.Count < BookingService.MaxServicesPerAppointment;
     public int? EmployeeId { get; private set; }
     public DateOnly? Date { get; private set; }
     public TimeOnly? StartTime { get; private set; }
@@ -61,12 +62,17 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
 
     /// <summary>
     /// Hizmeti seçime ekler veya çıkarır. Çalışan ve saat burada silinmez: yeni süreye hâlâ uyuyorlarsa kalırlar,
-    /// uymuyorlarsa randevu ekranı ikisini de temizler.
+    /// uymuyorlarsa randevu ekranı ikisini de temizler. Sınır doluyken yeni hizmet eklenmez.
     /// </summary>
     public void ToggleService(int serviceId)
     {
         if (!_serviceIds.Remove(serviceId))
+        {
+            if (!CanAddService)
+                return;
             _serviceIds.Add(serviceId);
+        }
+
         Commit();
     }
 
@@ -140,7 +146,7 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
     private void Apply(BookingDraft draft)
     {
         _serviceIds.Clear();
-        _serviceIds.AddRange(draft.ServiceIds.Distinct());
+        _serviceIds.AddRange(draft.ServiceIds.Distinct().Take(BookingService.MaxServicesPerAppointment));
         EmployeeId = draft.EmployeeId;
         Date = draft.Date;
         StartTime = draft.StartTime;

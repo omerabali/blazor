@@ -222,6 +222,26 @@ public class BookingScreenTests
         Assert.Equal(Today, state.Date);
     }
 
+    [Fact]
+    public async Task Sekiz_hizmet_seciliyken_dokuzuncusu_eklenmez_ama_secim_kaldirilabilir()
+    {
+        var browser = new FakeBrowser();
+        var state = browser.NewState();
+        for (var id = 1; id <= BookingService.MaxServicesPerAppointment + 1; id++)
+            state.ToggleService(id);
+
+        Assert.Equal(Enumerable.Range(1, 8), state.SelectedServiceIds);
+        Assert.False(state.CanAddService);
+
+        state.ToggleService(1);
+        state.ToggleService(9);
+        Assert.Equal(Enumerable.Range(2, 8), state.SelectedServiceIds);
+
+        var restored = browser.NewState();
+        await restored.RestoreAsync();
+        Assert.Equal(Enumerable.Range(2, 8), restored.SelectedServiceIds);
+    }
+
     private static ServiceItem Service(int id, string category) =>
         new(id, $"Hizmet {id}", category, "", 30, 450m, "", "", true);
 

@@ -98,10 +98,18 @@ else
                 <p>@inspected.Description</p>
                 <p class="inspect-price"><strong>@SalonFormat.Money(inspected.Price)</strong> @SalonFormat.Duration(inspected.DurationMinutes)</p>
                 <p class="muted">@StaffLine(inspected)</p>
+                @{
+                    var picked = Booking.SelectedServiceIds.Contains(inspected.Id);
+                    var full = !picked && !Booking.CanAddService;
+                }
+                @if (_canBook && full)
+                {
+                    <p class="note">Bir randevuya en çok @BookingService.MaxServicesPerAppointment hizmet sığar.</p>
+                }
                 <form class="dialog-actions" method="dialog">
                     @if (_canBook)
                     {
-                        <button class="btn" type="button" @onclick="() => Booking.ToggleService(inspected.Id)">@(Booking.SelectedServiceIds.Contains(inspected.Id) ? "Seçimi kaldır" : "Hizmeti seç")</button>
+                        <button class="btn" type="button" disabled="@full" @onclick="() => Booking.ToggleService(inspected.Id)">@(picked ? "Seçimi kaldır" : "Hizmeti seç")</button>
                     }
                     <button class="btn ghost" type="submit" autofocus>Kapat</button>
                 </form>

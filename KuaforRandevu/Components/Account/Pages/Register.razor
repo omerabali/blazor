@@ -144,10 +144,37 @@
             return;
         }
 
-        await UserManager.AddToRoleAsync(user, Roles.Customer);
+        if (!await TryAddToCustomerRoleAsync(user))
+        {
+            _errors.Add("Hesabınız oluşturulamadı. Lütfen tekrar deneyin.");
+            return;
+        }
+
         Logger.LogInformation("Yeni müşteri hesabı oluşturuldu: {User}.", user.UserName);
         await SignInManager.SignInAsync(user, isPersistent: false);
         RedirectManager.RedirectTo(ReturnUrls.Sanitize(ReturnUrl) ?? "services");
+    }
+
+    /// <summary>Rolü olmayan hesap randevu alamaz; rol verilemezse hesap silinir ki aynı e-postayla yeniden denenebilsin.</summary>
+    private async Task<bool> TryAddToCustomerRoleAsync(ApplicationUser user)
+    {
+        try
+        {
+            var result = await UserManager.AddToRoleAsync(user, Roles.Customer);
+            if (result.Succeeded)
+                return true;
+
+            Logger.LogError("Müşteri rolü verilemedi: {Errors}", string.Join(" ", result.Errors.Select(error => error.Description)));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Müşteri rolü verilemedi.");
+        }
+
+        var deleted = await UserManager.DeleteAsync(user);
+        if (!deleted.Succeeded)
+            Logger.LogError("Rolü verilemeyen hesap silinemedi: {User}.", user.UserName);
+        return false;
     }
 
     private sealed class InputModel

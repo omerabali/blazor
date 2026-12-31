@@ -315,7 +315,7 @@ Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Musteri_baskasinin_kaydi
 
 ## 6. Otomatik testler
 
-`dotnet test` → **111 test, 111 başarılı** (yaklaşık 10 saniye). Testler gerçek servisleri, gerçek migration ile oluşturulan geçici SQLite veritabanları üzerinde çalıştırır.
+`dotnet test` → **112 test, 112 başarılı** (yaklaşık 20 saniye). Testler gerçek servisleri, gerçek migration ile oluşturulan geçici SQLite veritabanları üzerinde çalıştırır.
 
 | Test sınıfı | Kapsadığı kurallar |
 |---|---|
