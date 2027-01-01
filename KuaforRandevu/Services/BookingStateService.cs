@@ -5,9 +5,11 @@ namespace KuaforRandevu.Services;
 /// <summary>
 /// Müşterinin henüz onaylanmamış seçimleri (hizmetler, çalışan, gün, saat). Kalıcı bir iş kaydı değildir:
 /// devre (circuit) boyunca scoped serviste, sayfa yenilenince veya oturum açma yönlendirmesinde kaybolmaması için
-/// de tarayıcının sessionStorage alanında şifreli olarak tutulur.
+/// de tarayıcının sessionStorage alanında şifreli olarak tutulur. Taslak onu hazırlayan hesaba aittir: aynı sekmede
+/// başka biri oturum açarsa gösterilmez. Ziyaretçinin taslağı, giriş yapan hesaba geçer.
 /// </summary>
-public sealed class BookingStateService(ProtectedSessionStorage storage, SalonClock clock, ILogger<BookingStateService> logger)
+public sealed class BookingStateService(
+    ProtectedSessionStorage storage, ICurrentUser currentUser, SalonClock clock, ILogger<BookingStateService> logger)
 {
     private const string StorageKey = "kuafor.taslak";
     private readonly List<int> _serviceIds = [];
@@ -33,7 +35,15 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
         {
             var stored = await storage.GetAsync<BookingDraft>(StorageKey);
             if (!_touched && stored.Success && stored.Value is { } draft)
-                Apply(draft);
+            {
+                var userId = (await currentUser.GetAsync()).UserId;
+                if (draft.OwnerId is null || draft.OwnerId == userId)
+                    Apply(draft);
+
+                // Ziyaretçinin taslağı hesaba bağlanır, başkasının taslağı ise silinir.
+                if (draft.OwnerId != userId)
+                    await SaveAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -171,7 +181,8 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
     {
         try
         {
-            await storage.SetAsync(StorageKey, new BookingDraft([.. _serviceIds], EmployeeId, Date, StartTime));
+            var ownerId = (await currentUser.GetAsync()).UserId;
+            await storage.SetAsync(StorageKey, new BookingDraft([.. _serviceIds], EmployeeId, Date, StartTime, ownerId));
         }
         catch (Exception ex)
         {
@@ -179,5 +190,5 @@ public sealed class BookingStateService(ProtectedSessionStorage storage, SalonCl
         }
     }
 
-    public sealed record BookingDraft(List<int> ServiceIds, int? EmployeeId, DateOnly? Date, TimeOnly? StartTime);
+    public sealed record BookingDraft(List<int> ServiceIds, int? EmployeeId, DateOnly? Date, TimeOnly? StartTime, string? OwnerId = null);
 }

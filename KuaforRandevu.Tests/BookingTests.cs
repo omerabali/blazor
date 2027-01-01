@@ -1,5 +1,6 @@
 using KuaforRandevu.Data;
 using KuaforRandevu.Models;
+using KuaforRandevu.Services;
 using Microsoft.EntityFrameworkCore;
 using static KuaforRandevu.Tests.TestDatabase;
 
@@ -44,6 +45,91 @@ public class BookingTests
         Assert.True(first.Succeeded, first.Message);
         Assert.Equal(BookingOutcome.SlotUnavailable, overlapping.Outcome);
         Assert.True(adjacent.Succeeded, adjacent.Message);
+    }
+
+    [Fact]
+    public async Task Ayni_musteri_ayni_saatte_baska_calisandan_da_randevu_alamaz()
+    {
+        await using var database = await CreateAsync();
+        var customer = database.Booking(TestUser.Customer(CustomerA));
+
+        var first = await customer.BookAsync(Request(Ayse, At(Tuesday, 10), Color)); // 10:00–11:30
+        var overlapping = await customer.BookAsync(Request(Mehmet, At(Tuesday, 11), Beard));
+        var other = await database.Booking(TestUser.Customer(CustomerB)).BookAsync(Request(Mehmet, At(Tuesday, 11), Beard));
+        var adjacent = await customer.BookAsync(Request(Mehmet, At(Tuesday, 11, 30), Beard));
+
+        Assert.True(first.Succeeded, first.Message);
+        Assert.Equal(BookingOutcome.CustomerConflict, overlapping.Outcome);
+        Assert.Contains("10:00–11:30 arasında Ayşe Yılmaz", overlapping.Message);
+        Assert.True(other.Succeeded, other.Message);
+        Assert.True(adjacent.Succeeded, adjacent.Message);
+    }
+
+    [Fact]
+    public async Task Iptal_edilen_randevu_musterinin_ayni_saatini_engellemez()
+    {
+        await using var database = await CreateAsync();
+        var user = TestUser.Customer(CustomerA);
+        var first = await database.Booking(user).BookAsync(Request(Ayse, At(Tuesday, 10), Cut));
+        await using (var db = database.Factory.CreateDbContext())
+            await db.Appointments.Where(item => item.Code == first.Code)
+                .ExecuteUpdateAsync(set => set.SetProperty(item => item.Status, AppointmentStatus.Cancelled));
+
+        var second = await database.Booking(user).BookAsync(Request(Mehmet, At(Tuesday, 10), Beard));
+
+        Assert.True(second.Succeeded, second.Message);
+    }
+
+    [Fact]
+    public async Task Ayni_musterinin_iki_oturumundan_ayni_saate_yalnizca_biri_kaydedilir()
+    {
+        await using var database = await CreateAsync();
+
+        for (var hour = 14; hour < 18; hour++)
+        {
+            var start = At(Tuesday, hour);
+            var results = await Task.WhenAll(
+                Task.Run(() => database.Booking(TestUser.Customer(CustomerA)).BookAsync(Request(Ayse, start, Cut))),
+                Task.Run(() => database.Booking(TestUser.Customer(CustomerA)).BookAsync(Request(Mehmet, start, Beard))));
+
+            Assert.Single(results, result => result.Succeeded);
+        }
+    }
+
+    [Fact]
+    public async Task Bir_yildan_sonrasina_randevu_alinamaz()
+    {
+        await using var database = await CreateAsync();
+        var booking = database.Booking(TestUser.Customer(CustomerA));
+        var lastDay = AvailabilityService.LastDay(DateOnly.FromDateTime(DefaultNow));
+
+        var last = await booking.BookAsync(Request(Mehmet, At(lastDay, 10), Beard));
+        var tooFar = await booking.BookAsync(Request(Mehmet, At(lastDay.AddDays(1), 10), Beard));
+
+        Assert.True(last.Succeeded, last.Message);
+        Assert.Equal(BookingOutcome.SlotUnavailable, tooFar.Outcome);
+        Assert.Contains("bir yıl", tooFar.Message);
+    }
+
+    [Theory]
+    [InlineData("Deniz Tunç", "DENIZ@GMAIL.COM", true)]
+    [InlineData("Işıl Çağrı-Öz", "Isil@Hotmail.com", true)]
+    [InlineData("12345", "deniz@gmail.com", false)]
+    [InlineData("!!!", "deniz@gmail.com", false)]
+    [InlineData("Deniz Tunç", "deniz@gmail.com.tr", false)]
+    public void Ad_ve_eposta_kurallari_turkce_kulturde_de_dogru_calisir(string name, string email, bool valid)
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new("tr-TR");
+            var errors = BookingService.Validate(new CustomerInfo { FullName = name, Email = email, Phone = "5551112233" });
+            Assert.Equal(valid, errors.Count == 0);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+        }
     }
 
     [Fact]

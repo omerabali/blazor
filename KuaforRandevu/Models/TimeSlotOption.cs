@@ -5,6 +5,7 @@ public enum SlotState
     Available,
     Busy,
     Past,
+    TooFar,
     Closed
 }
 
@@ -16,6 +17,7 @@ public sealed record TimeSlotOption(TimeOnly Start, DateTime StartAt, DateTime E
     {
         SlotState.Busy => "Dolu",
         SlotState.Past => "Geçti",
+        SlotState.TooFar => "Henüz açılmadı",
         SlotState.Closed => "Kapalı",
         _ => "Uygun"
     };
@@ -31,6 +33,7 @@ public sealed record DayAvailability(DateOnly Date, bool Works, IReadOnlyList<Ti
         !Works ? "İzinli"
         : Slots.Any(slot => slot.State == SlotState.Busy) ? "Dolu"
         : Slots.Any(slot => slot.State == SlotState.Past) ? "Saatler geçti"
+        : Slots.Any(slot => slot.State == SlotState.TooFar) ? "Henüz açılmadı"
         : "Süre sığmıyor";
 }
 

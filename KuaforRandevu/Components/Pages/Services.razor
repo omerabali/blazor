@@ -91,7 +91,7 @@ else
     @if (_inspect is { } inspected)
     {
         <div class="dialog-body">
-            <img class="dialog-photo" src="@inspected.Image" alt="" />
+            <img class="dialog-photo" src="@inspected.Photo" alt="" />
             <div class="dialog-copy">
                 <p class="eyebrow">@inspected.Category</p>
                 <h2 id="inspect-title">@inspected.Name</h2>
@@ -127,7 +127,7 @@ else
     private string? _loadError;
     private bool _canBook;
     private ServiceItem? _inspect;
-    private int? _appliedServiceQuery;
+    private string? _appliedServiceQuery;
     private bool _openDialog;
     private ElementReference _dialog;
     private ElementReference _heading;
@@ -137,7 +137,7 @@ else
     public string? Kategori { get; set; }
 
     [SupplyParameterFromQuery(Name = "hizmet")]
-    public int? Hizmet { get; set; }
+    public string? Hizmet { get; set; }
 
     private IReadOnlyList<ServiceItem> Visible =>
         _category == "Tümü"
@@ -196,7 +196,7 @@ else
             return;
 
         _appliedServiceQuery = Hizmet;
-        if (_services.FirstOrDefault(service => service.Id == Hizmet) is { } service)
+        if (_services.FirstOrDefault(service => service.Id.ToString() == Hizmet) is { } service)
             Open(service);
     }
 

@@ -283,6 +283,41 @@ public class BookingScreenTests
             [nameof(ServiceSelector.Compact)] = true
         });
 
+    [Fact]
+    public async Task Taslak_ayni_sekmede_giris_yapan_baska_musteriye_gecmez()
+    {
+        var browser = new FakeBrowser();
+        await browser.NewState().StartAsync(serviceId: 1, employeeId: 2, Today, new TimeOnly(10, 0));
+
+        // Ziyaretçinin seçimi, giriş yapan ilk müşteriye geçer.
+        var first = browser.NewState(TestUser.Customer("musteri-a"));
+        await first.RestoreAsync();
+        Assert.Equal([1], first.SelectedServiceIds);
+        Assert.Equal(new TimeOnly(10, 0), first.StartTime);
+
+        // O müşteri çıkınca seçim ne ziyaretçiye ne de sıradaki müşteriye görünür.
+        foreach (var next in new ICurrentUser[] { TestUser.Anonymous(), TestUser.Customer("musteri-b") })
+        {
+            var state = browser.NewState(next);
+            await state.RestoreAsync();
+            Assert.Empty(state.SelectedServiceIds);
+            Assert.Null(state.EmployeeId);
+            Assert.Null(state.StartTime);
+        }
+    }
+
+    [Fact]
+    public async Task Gorselsiz_hizmette_turunun_fotografi_gosterilir()
+    {
+        var html = await RenderAsync<ServiceSelector>(new()
+        {
+            [nameof(ServiceSelector.Services)] = new[] { Service(1, "Renk") with { Image = "" } }
+        });
+
+        Assert.Contains($"src=\"{ServiceCategories.PhotoOf("Renk")}\"", html);
+        Assert.DoesNotContain("src=\"\"", html);
+    }
+
     private sealed record ButtonInfo(string Label, bool Disabled, bool Pressed);
 
     /// <summary>Verilen sınıftaki düğmeler; ekran okuyucunun okuyacağı adla birlikte.</summary>
@@ -319,8 +354,8 @@ public class BookingScreenTests
         private readonly Dictionary<string, string> _items = [];
         private readonly EphemeralDataProtectionProvider _protection = new();
 
-        public BookingStateService NewState() =>
-            new(new ProtectedSessionStorage(this, _protection), new SalonClock(new TestClock(Today.ToDateTime(new TimeOnly(9, 0)))),
+        public BookingStateService NewState(ICurrentUser? user = null) =>
+            new(new ProtectedSessionStorage(this, _protection), user ?? TestUser.Anonymous(), new SalonClock(new TestClock(Today.ToDateTime(new TimeOnly(9, 0)))),
                 NullLogger<BookingStateService>.Instance);
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)

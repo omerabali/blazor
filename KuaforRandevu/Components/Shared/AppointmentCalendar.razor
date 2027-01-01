@@ -102,7 +102,7 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private DateOnly First => Days[0].Date;
-    private DateOnly LastDay => FirstDay.AddYears(1);
+    private DateOnly LastDay => AvailabilityService.LastDay(FirstDay);
     private int FreeCount => Days.Sum(day => day.Free.Count());
 
     /// <summary>Çizelge, haftanın ilk boş saatinden son boş aralığın bitişine kadar uzanır; bütün günler aynı satırları paylaşır.</summary>

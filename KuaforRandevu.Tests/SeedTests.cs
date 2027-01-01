@@ -91,7 +91,11 @@ public class SeedTests
                 var day = await ScheduleService.LoadDayAsync(db, appointment.EmployeeId, DateOnly.FromDateTime(appointment.StartAt), CancellationToken.None);
                 var others = day.Blocks.Where(block => block.Start != appointment.StartAt || block.End != appointment.EndAt).ToList();
                 if (appointment.Status != AppointmentStatus.Cancelled)
-                    Assert.Equal(SlotCheck.Ok, availability.Check(appointment.StartAt, appointment.TotalMinutes, day.Ranges, others, DateTime.MinValue));
+                    Assert.Equal(SlotCheck.Ok, availability.Check(appointment.StartAt, appointment.TotalMinutes, day.Ranges, others, appointment.StartAt.Date));
+                Assert.DoesNotContain(appointments, other => other != appointment
+                    && other.CustomerId == appointment.CustomerId
+                    && other.Status != AppointmentStatus.Cancelled && appointment.Status != AppointmentStatus.Cancelled
+                    && other.StartAt < appointment.EndAt && other.EndAt > appointment.StartAt);
             }
         }
         finally

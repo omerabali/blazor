@@ -140,7 +140,11 @@
         var result = await UserManager.CreateAsync(user, password);
         if (!result.Succeeded)
         {
-            _errors.AddRange(result.Errors.Select(error => error.Description));
+            // Kullanıcı adı e-postanın kendisidir; aynı sorun iki ayrı cümleyle yazılmaz.
+            var emailTaken = result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.DuplicateEmail));
+            _errors.AddRange(result.Errors
+                .Where(error => !emailTaken || error.Code != nameof(IdentityErrorDescriber.DuplicateUserName))
+                .Select(error => error.Description));
             return;
         }
 
@@ -182,6 +186,7 @@
         [Required(ErrorMessage = "Ad soyad boş bırakılamaz.")]
         [StringLength(80, ErrorMessage = "Ad soyad en fazla 80 karakter olabilir.")]
         [TrimmedLength(3, 80, EmptyMessage = "Ad soyad boş bırakılamaz.", ErrorMessage = "Ad soyad 3 ile 80 karakter arasında olmalı.")]
+        [RegularExpression(CustomerInfo.NamePattern, ErrorMessage = CustomerInfo.NameError)]
         public string FullName { get; set; } = "";
 
         [Required(ErrorMessage = "E-posta boş bırakılamaz.")]

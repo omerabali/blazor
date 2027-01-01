@@ -78,7 +78,7 @@ else
                     {
                         <li @key="service.Id">
                             <button type="button" disabled="@_saving" @onclick="() => ToggleServiceAsync(service.Id)">
-                                <img src="@service.Image" alt="" />
+                                <img src="@service.Photo" alt="" />
                                 <strong>@service.Name</strong>
                                 <span>@SalonFormat.Duration(service.DurationMinutes), @SalonFormat.Money(service.Price)</span>
                             </button>
@@ -350,6 +350,7 @@ else
             switch (result.Outcome)
             {
                 case BookingOutcome.SlotUnavailable:
+                case BookingOutcome.CustomerConflict:
                 case BookingOutcome.Busy:
                     Booking.ClearStart();
                     await LoadWeeksAsync();

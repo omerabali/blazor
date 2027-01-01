@@ -81,8 +81,8 @@ else
                     @if (FreeCount == 0)
                     {
                         <div class="book-empty">
-                            <p>@(_employeeId is null ? "Bu hizmeti yapan herkesin günü dolu ya da izinli." : "Seçtiğiniz çalışanın bu gün için boş saati yok.")</p>
-                            @if (_dayIndex < _days.Count - 1)
+                            <p>@(!EligibleEmployees.Any() ? "Bu hizmeti şu anda yapan çalışan yok. Başka bir hizmet seçin." : _employeeId is null ? "Bu hizmeti yapan herkesin günü dolu ya da izinli." : "Seçtiğiniz çalışanın bu gün için boş saati yok.")</p>
+                            @if (_dayIndex < _days.Count - 1 && EligibleEmployees.Any())
                             {
                                 <button class="btn ghost small" type="button" @onclick="NextDayAsync">Sonraki güne bak</button>
                             }
@@ -110,7 +110,7 @@ else
                 {
                     <li @key="group.Key" data-lean>
                         <a href="@($"services?kategori={Uri.EscapeDataString(group.Key)}")">
-                            <img src="@KindPhotos.GetValueOrDefault(group.Key, group.First().Image)" alt="" loading="lazy" />
+                            <img src="@ServiceCategories.PhotoOf(group.Key)" alt="" loading="lazy" />
                             <span>
                                 <strong>@group.Key</strong>
                                 <small>@group.Count() hizmet, @SalonFormat.Money(group.Min(service => service.Price)) ve üzeri</small>
@@ -195,16 +195,6 @@ else
     private const int QuoteCount = 4;
     private const int DayCount = 14;
     private static readonly System.Globalization.CultureInfo Turkish = new("tr-TR");
-
-    /// <summary>Hizmet türlerinin ana sayfadaki fotoğrafları.</summary>
-    private static readonly Dictionary<string, string> KindPhotos = new()
-    {
-        ["Saç"] = "images/gallery/g02.jpg",
-        ["Renk"] = "images/gallery/g05.jpg",
-        ["Bakım"] = "images/gallery/g08.jpg",
-        ["Sakal"] = "images/services/s19.jpg",
-        ["El ve cilt"] = "images/gallery/g06.jpg"
-    };
 
     private IReadOnlyList<ServiceItem> _services = [];
     private IReadOnlyList<EmployeeItem> _employees = [];

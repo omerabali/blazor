@@ -244,7 +244,7 @@ public static class DbSeeder
                     var preferred = AvailabilityService.Opens.AddMinutes(AvailabilityService.StepMinutes * random.Next(18));
                     var time = CandidateTimes(preferred)
                         .Select(candidate => (TimeOnly?)candidate)
-                        .FirstOrDefault(candidate => availability.Check(date.ToDateTime(candidate!.Value), minutes, day.Ranges, blocks, DateTime.MinValue) == SlotCheck.Ok);
+                        .FirstOrDefault(candidate => availability.Check(date.ToDateTime(candidate!.Value), minutes, day.Ranges, blocks, date.ToDateTime(TimeOnly.MinValue)) == SlotCheck.Ok);
                     if (time is null)
                         continue;
 
@@ -381,7 +381,7 @@ public static class DbSeeder
                 .Concat(seeded.Where(item => item.EmployeeId == plan.EmployeeId && item.Status != AppointmentStatus.Cancelled)
                     .Select(item => new Block(item.StartAt, item.EndAt)))
                 .ToList();
-            var clock = plan.Past ? DateTime.MinValue : now;
+            var clock = plan.Past ? date.ToDateTime(TimeOnly.MinValue) : now;
 
             foreach (var time in CandidateTimes(plan.Time))
             {

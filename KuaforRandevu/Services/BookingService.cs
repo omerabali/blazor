@@ -8,7 +8,7 @@ namespace KuaforRandevu.Services;
 
 /// <summary>
 /// Randevu onayı. Ekrandan gelen seçim sunucuda baştan doğrulanır: hizmetler, çalışan yetkinliği, süre, ücret,
-/// çalışma saati ve çakışma. Kayıt, aynı çalışana eşzamanlı gelen iki isteğin birden onaylanmasını engelleyecek
+/// çalışma saati, çalışanın ve müşterinin başka randevusuyla çakışma. Kayıt, aynı çalışana eşzamanlı gelen iki isteğin birden onaylanmasını engelleyecek
 /// şekilde yapılır:
 /// 1) Uygunluk kontrolü ve kayıt tek bir serializable veritabanı işleminde (SQLite'ta BEGIN IMMEDIATE) yürür.
 /// 2) Çalışanın ScheduleVersion alanı eşzamanlılık belirtecidir; araya başka bir kayıt girerse
@@ -101,6 +101,20 @@ public sealed class BookingService(
                     ? "Bu saat az önce doldu. Takvim güncellendi; başka bir saat seçin."
                     : AvailabilityService.Describe(check));
 
+        // Müşteri aynı anda iki koltukta olamaz: kendi randevularıyla da çakışma aranır.
+        var end = start.AddMinutes(totalMinutes);
+        var own = await db.Appointments.AsNoTracking()
+            .Where(other => other.CustomerId == customerId
+                            && other.Status != AppointmentStatus.Cancelled
+                            && other.StartAt < end
+                            && other.EndAt > start)
+            .OrderBy(other => other.StartAt)
+            .Select(other => new { other.StartAt, other.EndAt, Employee = other.Employee.FullName })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (own is not null)
+            return new BookingResult(BookingOutcome.CustomerConflict,
+                $"{SalonFormat.ClockRange(own.StartAt, own.EndAt)} arasında {own.Employee} ile başka bir randevunuz var. Başka bir saat seçin.");
+
         var code = await NewCodeAsync(db, cancellationToken);
         var customer = request.Customer;
         var appointment = new Appointment
@@ -109,7 +123,7 @@ public sealed class BookingService(
             CustomerId = customerId,
             EmployeeId = employee.Id,
             StartAt = start,
-            EndAt = start.AddMinutes(totalMinutes),
+            EndAt = end,
             TotalMinutes = totalMinutes,
             TotalPrice = totalPrice,
             Status = AppointmentStatus.Active,

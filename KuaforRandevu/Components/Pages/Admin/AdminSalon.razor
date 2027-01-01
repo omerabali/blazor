@@ -16,7 +16,7 @@
         <a class="tab" href="admin/salon" aria-current="@(IsServices ? "page" : null)">
             Hizmetler <span>(@_serviceCount)</span>
         </a>
-        <a class="tab" href="@EmployeeHref(_selectedId ?? _employees.FirstOrDefault()?.Id)" aria-current="@(IsServices ? null : "page")">
+        <a class="tab" href="@EmployeeHref(_detail?.Id ?? _employees.FirstOrDefault()?.Id)" aria-current="@(IsServices ? null : "page")">
             Çalışanlar <span>(@_employees.Count)</span>
         </a>
     </nav>
@@ -56,7 +56,7 @@
             <div class="employee-detail">
                 @if (_detail is null)
                 {
-                    <p class="status">@(_selectedId is null ? "Düzenlemek için bir çalışan seçin." : "Çalışan yükleniyor…")</p>
+                    <p class="status">@(_selectedId is null ? "Düzenlemek için bir çalışan seçin." : _notFound ? "Bu çalışan bulunamadı. Listeden birini seçin." : "Çalışan yükleniyor…")</p>
                 }
                 else
                 {
@@ -83,6 +83,7 @@
     private IReadOnlyList<ServiceItem> _services = [];
     private AdminEmployeeDetail? _detail;
     private int? _selectedId;
+    private bool _notFound;
     private int _serviceCount;
     private string? _loadError;
 
@@ -90,7 +91,7 @@
     public string? Sekme { get; set; }
 
     [SupplyParameterFromQuery(Name = "calisan")]
-    public int? Calisan { get; set; }
+    public string? Calisan { get; set; }
 
     private bool IsServices => !string.Equals(Sekme, "calisanlar", StringComparison.OrdinalIgnoreCase);
 
@@ -99,7 +100,8 @@
         try
         {
             await LoadListsAsync();
-            _selectedId = IsServices ? _selectedId : Calisan ?? _employees.FirstOrDefault()?.Id;
+            _selectedId = IsServices ? _selectedId : string.IsNullOrEmpty(Calisan) ? _employees.FirstOrDefault()?.Id
+                : int.TryParse(Calisan, out var id) ? id : 0;
             if (!IsServices)
                 await ReloadDetailAsync();
         }
@@ -119,6 +121,7 @@
     private async Task ReloadDetailAsync()
     {
         _detail = _selectedId is { } id ? await Admin.GetEmployeeAsync(id) : null;
+        _notFound = _selectedId is not null && _detail is null;
         _employees = await Admin.GetEmployeesAsync();
     }
 

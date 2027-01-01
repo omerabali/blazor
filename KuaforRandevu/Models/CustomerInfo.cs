@@ -5,11 +5,21 @@ namespace KuaforRandevu.Models;
 public sealed class CustomerInfo
 {
     private const string PhoneError = "5 ile başlayan 10 rakam girin.";
-    public const string EmailPattern = @"^(?i)[^@\s]+@(gmail\.com|hotmail\.com)$";
+
+    /// <summary>
+    /// Büyük-küçük harf farkı gözetilmez. (?i) yerine harfler tek tek yazılır: Türkçe kültürde "I" ile "i" eş sayılmadığı için
+    /// (?i) GMAIL.COM adresini reddediyordu.
+    /// </summary>
+    public const string EmailPattern = @"^[^@\s]+@([gG][mM][aA][iI][lL]|[hH][oO][tT][mM][aA][iI][lL])\.[cC][oO][mM]$";
+
+    /// <summary>Harfle başlar; harf, boşluk, nokta, kesme işareti ve kısa çizgi içerebilir. Boş değer TrimmedLength'e bırakılır.</summary>
+    public const string NamePattern = @"^\s*([\p{L}\p{M}][\p{L}\p{M}\s.'’-]*)?$";
+    public const string NameError = "Ad soyad yalnızca harflerden oluşmalı.";
 
     [Required(ErrorMessage = "Ad soyad boş bırakılamaz.")]
     [StringLength(80, ErrorMessage = "Ad soyad en fazla 80 karakter olabilir.")]
     [TrimmedLength(3, 80, EmptyMessage = "Ad soyad boş bırakılamaz.", ErrorMessage = "Ad soyad 3 ile 80 karakter arasında olmalı.")]
+    [RegularExpression(NamePattern, ErrorMessage = NameError)]
     public string FullName { get; set; } = "";
 
     [Required(ErrorMessage = "E-posta boş bırakılamaz.")]

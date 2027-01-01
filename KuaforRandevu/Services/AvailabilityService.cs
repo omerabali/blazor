@@ -8,6 +8,7 @@ public enum SlotCheck
     InvalidDuration,
     NotOnGrid,
     Past,
+    TooFar,
     OutsideSalonHours,
     OutsideWorkingHours,
     Conflict
@@ -31,6 +32,9 @@ public sealed class AvailabilityService
         var today = DateOnly.FromDateTime(now);
         return TimeOnly.FromDateTime(now) < Closes.AddMinutes(-StepMinutes) ? today : today.AddDays(1);
     }
+
+    /// <summary>Randevu alınabilecek son gün: ilk günden bir yıl sonrası. Takvim de onay da bu sınırı kullanır.</summary>
+    public static DateOnly LastDay(DateOnly firstDay) => firstDay.AddYears(1);
 
     /// <summary>09:00'dan başlayarak 30 dakikalık başlangıç saatlerini ve her birinin durumunu üretir.</summary>
     public IReadOnlyList<TimeSlotOption> GetSlots(
@@ -57,6 +61,7 @@ public sealed class AvailabilityService
                 SlotCheck.Ok => SlotState.Available,
                 SlotCheck.Past => SlotState.Past,
                 SlotCheck.Conflict => SlotState.Busy,
+                SlotCheck.TooFar => SlotState.TooFar,
                 _ => SlotState.Closed
             };
             result.Add(new TimeSlotOption(cursor, start, end, state));
@@ -89,6 +94,9 @@ public sealed class AvailabilityService
         if (start <= now)
             return SlotCheck.Past;
 
+        if (DateOnly.FromDateTime(start) > LastDay(FirstDay(now)))
+            return SlotCheck.TooFar;
+
         var endClock = TimeOnly.FromDateTime(end);
         if (!workingRanges.Any(range => range.Start <= startClock && endClock <= range.End))
             return SlotCheck.OutsideWorkingHours;
@@ -105,6 +113,7 @@ public sealed class AvailabilityService
         SlotCheck.InvalidDuration => "Seçilen hizmetlerin toplam süresi salonun açık kaldığı süreyi aşıyor.",
         SlotCheck.NotOnGrid => "Başlangıç saati 30 dakikalık aralıklardan biri olmalı.",
         SlotCheck.Past => "Geçmiş bir saate randevu alınamaz.",
+        SlotCheck.TooFar => "En fazla bir yıl sonrasına randevu alınabilir.",
         SlotCheck.OutsideSalonHours => "Randevu 09:00–19:00 salon saatleri içinde kalmalı.",
         SlotCheck.OutsideWorkingHours => "Randevunun tamamı çalışanın çalışma saatleri içinde kalmalı.",
         SlotCheck.Conflict => "Bu saat çalışanın başka bir randevusu veya kapalı saatiyle çakışıyor.",

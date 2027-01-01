@@ -52,7 +52,7 @@ Ortak: kabul senaryolarının denenmesi, dokümantasyon ve anlatım videosu
 - Veritabanı: SQLite, dosya: KuaforRandevu/App_Data/kuafor.db
 - ORM: Entity Framework Core 9.0.23, code-first migration
 - Oturum: ASP.NET Core Identity; roller Musteri, Calisan ve Yonetici
-- Test: xUnit, 112 otomatik test
+- Test: xUnit, 123 otomatik test
 
 SQLite için ayrı bir kurulum gerekmez. Uygulama ilk açılışta veritabanını oluşturur ve örnek verileri yükler: 36 hizmet, 16 çalışan, 396 dolu saat, deneme hesapları ve örnek randevular. Sonraki açılışlarda var olan kayıtlar korunur.
 

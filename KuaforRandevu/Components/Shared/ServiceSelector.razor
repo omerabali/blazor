@@ -43,7 +43,7 @@ else
                     <div class="frame" aria-hidden="true">
                         @foreach (var service in group)
                         {
-                            <img src="@service.Image" alt="" loading="lazy" />
+                            <img src="@service.Photo" alt="" loading="lazy" />
                         }
                     </div>
                 </div>
@@ -53,7 +53,7 @@ else
                         var id = service.Id;
                         var selected = SelectedIds.Contains(id);
                         <li @key="id" class="item @(selected ? "is-selected" : null)">
-                            <img class="thumb" src="@service.Image" alt="" loading="lazy" />
+                            <img class="thumb" src="@service.Photo" alt="" loading="lazy" />
                             <div class="item-copy">
                                 <h3>
                                     <button type="button" class="open" aria-label="@($"{service.Name} ayrıntılarını aç")" @onclick="() => OnInspect.InvokeAsync(service)">@service.Name</button>

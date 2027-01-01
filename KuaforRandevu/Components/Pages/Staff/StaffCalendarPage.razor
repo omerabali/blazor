@@ -220,6 +220,7 @@ else
     protected override async Task OnParametersSetAsync()
     {
         var week = DateOnly.TryParseExact(Hafta, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+                   && Math.Abs(parsed.Year - Clock.Today.Year) <= 100
             ? parsed
             : Clock.Today;
         _weekStart = WeekOf(week);

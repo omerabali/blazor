@@ -122,7 +122,7 @@
                     @foreach (var service in Shown)
                     {
                         <tr @key="service.Id" class="@(service.IsActive ? null : "is-inactive")">
-                            <td class="cell-name"><img src="@service.Image" alt="" loading="lazy" /><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</td>
+                            <td class="cell-name"><img src="@service.Photo" alt="" loading="lazy" /><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</td>
                             <td>@service.Category</td>
                             <td class="num">@SalonFormat.Duration(service.DurationMinutes)</td>
                             <td class="num cell-price">@SalonFormat.Money(service.Price)</td>

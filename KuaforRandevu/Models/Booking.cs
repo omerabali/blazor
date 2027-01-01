@@ -26,6 +26,7 @@ public enum BookingOutcome
     TotalsChanged,
     EmployeeNotEligible,
     SlotUnavailable,
+    CustomerConflict,
     Busy
 }
 

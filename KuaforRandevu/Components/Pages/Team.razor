@@ -101,7 +101,7 @@
     private IReadOnlyList<ServiceItem> _services = [];
     private readonly Dictionary<int, DateTime?> _firstFree = [];
     private EmployeeItem? _profile;
-    private int? _appliedProfile;
+    private string? _appliedProfile;
     private bool _openDialog;
     private ElementReference _dialog;
     private ElementReference _heading;
@@ -114,7 +114,7 @@
     private string? _category;
 
     [SupplyParameterFromQuery(Name = "calisan")]
-    public int? Calisan { get; set; }
+    public string? Calisan { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -141,7 +141,7 @@
             return;
 
         _appliedProfile = Calisan;
-        if (_employees.FirstOrDefault(employee => employee.Id == Calisan) is { } employee)
+        if (_employees.FirstOrDefault(employee => employee.Id.ToString() == Calisan) is { } employee)
             ShowProfile(employee);
     }
 

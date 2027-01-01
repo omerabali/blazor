@@ -222,7 +222,7 @@ Bilgilerin tamamı kurgusaldır. Uygulamanın hiçbir ekranında gösterilmez, y
 | Müşteri | `musteri1` | `Musteri123!` | Deniz Tunç | `deniztunc.atolye@gmail.com`, 5551112233 |
 | Müşteri | `musteri2` | `Musteri123!` | Ozan Ekinci | `ozanekinci.atolye@hotmail.com`, 5554445566 |
 
-- `/Account/Register` ile yeni müşteri hesabı açılabilir (rol: Müşteri). E-posta yalnızca gmail.com veya hotmail.com olabilir, telefon 5 ile başlayan 10 rakamdır, şifre en az 8 karakter ve büyük harf, küçük harf, rakam, sembol içerir.
+- `/Account/Register` ile yeni müşteri hesabı açılabilir (rol: Müşteri). Ad soyad yalnızca harflerden oluşur, e-posta yalnızca gmail.com veya hotmail.com olabilir (büyük-küçük harf fark etmez), telefon 5 ile başlayan 10 rakamdır, şifre en az 8 karakter ve büyük harf, küçük harf, rakam, sembol içerir.
 - Art arda 5 hatalı şifre girilirse hesap 5 dakika kilitlenir.
 
 **Örnek veriler** (`--reset-db` sonrası):
@@ -315,16 +315,16 @@ Sonuç: **Başarılı.** Otomatik testler: `AccessTests.Musteri_baskasinin_kaydi
 
 ## 6. Otomatik testler
 
-`dotnet test` → **112 test, 112 başarılı** (yaklaşık 20 saniye). Testler gerçek servisleri, gerçek migration ile oluşturulan geçici SQLite veritabanları üzerinde çalıştırır.
+`dotnet test` → **123 test, 123 başarılı** (yaklaşık 20 saniye). Testler gerçek servisleri, gerçek migration ile oluşturulan geçici SQLite veritabanları üzerinde çalıştırır.
 
 | Test sınıfı | Kapsadığı kurallar |
 |---|---|
 | `AvailabilityTests` | 10:00–11:30 örneği (11:00 red, 11:30 kabul), 30 dakikalık ızgara, salon saatleri, tek çalışma aralığına sığma, geçmiş saat, saat durumları (Uygun/Dolu/Geçti/Kapalı), çalışanın tüm hizmetleri vermesi |
-| `BookingTests` | Benzersiz kod ve onay anındaki süre/ücret, eşzamanlı iki onaydan yalnızca birinin başarısı, fiyat değişince yeniden onay, pasif hizmet ve yetkisiz çalışan, mola/izin/kapalı saat, geçmiş saat, yalnızca müşteri rolü, sunucuda müşteri bilgisi doğrulaması, hatalı hizmet seçimi |
+| `BookingTests` | Benzersiz kod ve onay anındaki süre/ücret, eşzamanlı iki onaydan yalnızca birinin başarısı, aynı müşterinin aynı saate ikinci randevu alamaması, en fazla bir yıl sonrası, ad ve e-posta kuralları, fiyat değişince yeniden onay, pasif hizmet ve yetkisiz çalışan, mola/izin/kapalı saat, geçmiş saat, yalnızca müşteri rolü, sunucuda müşteri bilgisi doğrulaması, hatalı hizmet seçimi |
 | `AccessTests` | İptalin geçmişte kalması ve saati boşaltması, başkasının kaydını okuma/iptal etme yasağı, başlamış randevunun iptal edilememesi, çalışanın yalnızca kendi takvimi, tamamlama kuralları, aynı anda gelen iptal ve tamamlamadan yalnızca birinin işlenmesi, yönetici olmayanların salon ayarlarını değiştirememesi |
 | `AdminTests` | Fiyat değişikliğinin eski randevuyu etkilememesi, hizmet formu doğrulaması ve benzersiz ad, pasif hizmetin katalogdan çıkması, yetkinlik güncellemesi, kapalı saat kuralları, çalışma saati doğrulaması, saat hatasının yalnızca ilgili form alanında gösterilmesi, yönetici kaydının aynı anda alınan randevuyla çarpışmaması, kuruşlu ücretin gösterimi |
 | `ScheduleTests` | Haftanın yedi gününün boş saatleri ve boş saati olmayan günün nedeni, bir randevunun yalnızca o çalışanın saatini kapatması, "Fark etmez" seçilince en erken boş çalışanın bulunması, çalışanın ilk boş saati, son başlangıç geçince takvimin yarından başlaması, gün adlarının ve telefon numarasının gösterimi, hizmet aramasının Türkçe karaktere takılmaması |
-| `BookingScreenTests` | Randevu ekranı ve ana sayfadaki çizelge: takvimde yalnızca boş saatlerin düğme olması, seçilen randevunun bitişine kadar tek blok olması, ilk haftadan geriye gidilememesi, yalnızca seçilen hizmetlerin tamamını veren çalışanların ilk boş saatleriyle listelenmesi, ana sayfada basılan saatin randevu ekranına taşınması, en çok sekiz hizmet, özetin bitiş saatini ve toplamı yazması, girişe gidip dönünce seçimlerin kaybolmaması, çalışan değişince saatin bırakılması |
+| `BookingScreenTests` | Randevu ekranı ve ana sayfadaki çizelge: takvimde yalnızca boş saatlerin düğme olması, seçilen randevunun bitişine kadar tek blok olması, ilk haftadan geriye gidilememesi, yalnızca seçilen hizmetlerin tamamını veren çalışanların ilk boş saatleriyle listelenmesi, ana sayfada basılan saatin randevu ekranına taşınması, en çok sekiz hizmet, özetin bitiş saatini ve toplamı yazması, girişe gidip dönünce seçimlerin kaybolmaması, hesap değişince öncekinin seçiminin görünmemesi, görselsiz hizmette türün fotoğrafı, çalışan değişince saatin bırakılması |
 | `SeedTests` | En az 10 hizmet, 4 çalışan, günlere yayılmış dolu saatler, 2 müşteri + 1 çalışan + 1 yönetici hesabı, örnek randevuların kurallara uyması; kurulum haftanın hangi günü yapılırsa yapılsın aynı sonuç |
 | `ReturnUrlTests` | Girişten sonra yalnızca uygulama içi adreslere dönülmesi (açık yönlendirme engeli) |
 
@@ -363,7 +363,7 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 - Veri erişimi `IDbContextFactory<AppDbContext>` ile her işlem için kısa ömürlü `DbContext` açarak yapılır.
 - **Arayüz:** önce bilgisayar ekranı için kuruldu. Zemin beyaz, ana renk koyu yeşil. Yeşil, boş saatleri ve seçileni; bal sarısı bugünü, şu anı ve randevuyu bir sonraki adıma taşıyan düğmeyi gösterir. Ana sayfada hizmet, çalışan ve gün seçilir; altındaki çizelge o gün kimde hangi saatin boş olduğunu gösterir ve basılan saat bütün seçimlerle randevu ekranına taşınır. Randevu ekranında hizmetler, haftanın boş saatleri ve özet yan yanadır. Art arda gelen boş saatler tek bir bant olur; boş saati olmayan günün altında nedeni yazar (dolu, izinli, geçti). Çalışan takviminde randevular saatine ve süresine göre yerleşir; bugünün sütunu ve şu anki saat işaretlidir.
 - Renk, yazı ve boşluk ölçüleri `wwwroot/css/app.css` başındaki değişkenlerdedir; her bileşenin kendi biçimi yanındaki `.razor.css` dosyasındadır.
-- Geçici seçimler (hizmetler, çalışan, gün, saat) kapsamlı `BookingStateService` ve sekmeye özel `ProtectedSessionStorage` içinde tutulur; randevu, iptal ve tamamlama gibi kalıcı kayıtlar yalnızca veritabanına yazılır.
+- Geçici seçimler (hizmetler, çalışan, gün, saat) kapsamlı `BookingStateService` ve sekmeye özel `ProtectedSessionStorage` içinde tutulur. Seçim onu yapan hesaba bağlıdır, aynı sekmede başka biri giriş yaparsa görünmez; randevu, iptal ve tamamlama gibi kalıcı kayıtlar yalnızca veritabanına yazılır.
 
 ---
 
@@ -372,7 +372,8 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 - Başlangıçlar 30 dakikada bir; salon 09:00–19:00 açık, randevunun bitişi 19:00'ı geçemez.
 - Randevunun tamamı çalışanın tek bir çalışma aralığına sığmalıdır (mola ve izin günleri dahil).
 - Çakışma kuralı: `yeniBaşlangıç < mevcutBitiş` ve `yeniBitiş > mevcutBaşlangıç`. Aktif randevular ve kapalı saatler dikkate alınır, iptal edilenler alınmaz. Örnek: 10:00–11:30 randevusu varken 11:00 reddedilir, 11:30 kabul edilir.
-- Geçmiş saat seçilemez. Çalışan seçilen hizmetlerin tamamını vermelidir; pasif hizmet seçilemez.
+- Bir müşterinin iki aktif randevusu, çalışanlar farklı olsa da aynı saatlere denk gelemez; onayda hangi randevuyla çakıştığı yazılır.
+- Geçmiş saat seçilemez; en fazla bir yıl sonrasına randevu alınır. Çalışan seçilen hizmetlerin tamamını vermelidir; pasif hizmet seçilemez.
 - **Onay anında sunucu her şeyi yeniden denetler:** hizmetlerin aktifliği, güncel süre ve ücret (değiştiyse kullanıcı yeni toplamı onaylar), çalışanın yetkinliği, saatin hâlâ uygun olması ve müşteri bilgileri.
 - **Eşzamanlılık:** onay `Serializable` işlem içinde yapılır (SQLite'ta yazma kilidi alınır). Çalışanın `ScheduleVersion` alanı eşzamanlılık belirtecidir; her yeni randevuda ve yöneticinin o çalışan için yaptığı her değişiklikte artar. Araya başka bir kayıt girerse işlem geri alınır ve güncel veriyle yeniden denenir (toplam en fazla üç deneme). Saat artık doluysa kullanıcıya "Bu saat az önce doldu" denir. Randevu kodunda benzersiz indeks vardır.
 - İptal, tamamlama ve yöneticinin çalışan takvimi değişiklikleri de aynı türden işlem içinde yapılır: müşteri iptal ederken çalışan aynı randevuyu tamamlarsa yalnızca biri geçerli olur.
