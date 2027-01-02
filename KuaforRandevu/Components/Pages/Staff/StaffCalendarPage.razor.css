@@ -383,7 +383,8 @@
     font-weight: 600;
 }
 
-@media (max-width: 1180px) {
+/* Yedi gün, seçili randevunun paneliyle yan yana sığmayınca panel alta iner. */
+@media (max-width: 1320px) {
     .board {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -394,6 +395,41 @@
 
     .detail h2 {
         scroll-margin-block: calc(var(--header) + 60px) 24rem;
+    }
+}
+
+/* Tablette hafta kaydırmadan sığar: sütunlar daralır, saatler uzar, yazılar kısalmak yerine alt satıra geçer. */
+@media (min-width: 760.02px) and (max-width: 1320px) {
+    .timetable {
+        --hour: 104px;
+    }
+
+    .grid {
+        grid-template-columns: 54px repeat(7, minmax(0, 1fr));
+        min-width: 0;
+    }
+
+    .hours span {
+        right: 6px;
+        font-size: 0.82rem;
+    }
+
+    .block {
+        padding: 4px 5px;
+        font-size: clamp(0.76rem, 1.35vw, 0.84rem);
+        line-height: 17px;
+    }
+
+    .block span,
+    .block .is-long {
+        display: block;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .closed span {
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }
 

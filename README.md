@@ -6,7 +6,7 @@ Ders: Web Programlama · Final projesi
 
 Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalışandan uygun saate randevu alır. Çalışanlar yalnızca kendi takvimini görür ve başlamış randevularını tamamlar. Yönetici hizmetleri, çalışan yetkinliklerini, çalışma saatlerini ve kapalı saatleri yönetir. Tüm kalıcı kayıtlar aynı ilişkisel veritabanında tutulur.
 
-**Kurulum:** yalnızca .NET 9 SDK gerekir, SQLite kendiliğinden gelir. Projeyi bir yapay zekâ aracına verdiyseniz [3. bölümdeki](#3-çalıştırma-adımları) adımları izlemesini söyleyin.
+**Kurulum:** yalnızca .NET 9 SDK gerekir, SQLite kendiliğinden gelir. Adımlar [3. bölümdedir](#3-çalıştırma-adımları).
 
 | Ana sayfa | Hizmetler |
 |---|---|
@@ -52,7 +52,7 @@ Müşteriler birden çok hizmet seçip o hizmetlerin tamamını verebilen çalı
 - `/my-appointments`, `/my-appointments/{kod}`, `/staff/calendar`, `/staff/appointments/{kod}`; `CustomerForm`, `AppointmentRecord`, `StatusBadge`.
 - Testler: `AccessTests`, `ReturnUrlTests`.
 
-**Ortak:** kabul senaryolarının denenmesi, bu doküman ve anlatım videosu.
+**Ortak:** Ekip (`/ekip`) ve Salon (`/salon`) sayfaları, sitenin genel tasarımı ve menüsü (`Components/Layout`, `wwwroot/css/app.css`), kabul senaryolarının denenmesi, bu doküman ve anlatım videosu.
 
 ---
 
@@ -99,31 +99,29 @@ Müşteri, çalışan ve yönetici ekranları aynı veritabanını kullanır; bi
 
 ## 3. Çalıştırma adımları
 
-### Yapay zekâ aracıyla kurulum ve SQLite
-
-Bu bölüm, projeyi bir yapay zekâ kodlama aracına (agent) verenler içindir; adımlar elle de aynen izlenebilir.
+### Kurulum ve SQLite
 
 **SQLite için ayrı bir kurulum yoktur.** Veritabanı motoru `Microsoft.EntityFrameworkCore.Sqlite` NuGet paketiyle gelir ve ilk derlemede kendiliğinden iner. SQL Server, Docker, `sqlite3` programı ya da bağlantı dizesi ayarı gerekmez. Tabloları ve örnek verileri uygulama ilk açılışta kendisi kurar; `dotnet ef database update` çalıştırmak ya da `.db` dosyasını elle oluşturmak gerekmez.
 
-1. .NET 9 SDK'yı denetle. Listede `9.0.` ile başlayan bir satır olmalı:
+1. .NET 9 SDK'yı denetleyin. Listede `9.0.` ile başlayan bir satır olmalı:
 
    ```powershell
    dotnet --list-sdks
    ```
 
-2. Yoksa kullanıcının onayıyla kur, sonra terminali kapatıp yeniden aç (Windows; diğer sistemlerde [indirme sayfası](https://dotnet.microsoft.com/download/dotnet/9.0)):
+2. Yoksa kurun, sonra terminali kapatıp yeniden açın (Windows; diğer sistemlerde [indirme sayfası](https://dotnet.microsoft.com/download/dotnet/9.0)):
 
    ```powershell
    winget install --id Microsoft.DotNet.SDK.9 -e
    ```
 
-3. `KuaforRandevu.sln` dosyasının bulunduğu klasörde uygulamayı başlat. Komut uygulama açık kaldığı sürece bitmez; arka planda ya da ayrı bir terminalde çalıştır:
+3. `KuaforRandevu.sln` dosyasının bulunduğu klasörde uygulamayı başlatın. Komut uygulama açık kaldığı sürece bitmez; kapatmak için `Ctrl+C` kullanılır:
 
    ```powershell
    dotnet run --project KuaforRandevu
    ```
 
-4. Kurulumu doğrula:
+4. Kurulumu doğrulayın:
    - İlk açılışta günlükte `Örnek veriler yüklendi: 36 hizmet, 16 çalışan, 5 hesap.` satırı görünür.
    - `KuaforRandevu/App_Data/kuafor.db` dosyası oluşur.
    - `http://localhost:5124` açılır ve 4. bölümdeki `musteri1`, `calisan1` ve `yonetici` hesaplarıyla giriş yapılır.
@@ -132,19 +130,19 @@ Bu bölüm, projeyi bir yapay zekâ kodlama aracına (agent) verenler içindir; 
 |---|---|
 | `dotnet` komutu bulunamıyor | SDK kurulu değil ya da terminal kurulumdan önce açılmış; 1. ve 2. adım |
 | `NETSDK1045` hatası | Kurulu SDK 9'dan eski; 2. adım |
-| Paketler inmiyor (`NU1301`) | İlk derleme internet ister; bağlantıyı denetleyip yeniden çalıştır |
-| `address already in use` | Uygulama zaten açık. Onu kapat ya da komutun sonuna `--urls http://localhost:5200` ekle ve bu adresi aç |
-| Derlemede dosya kilitli (`MSB3027`) | Çalışan uygulamayı `Ctrl+C` ile kapatıp yeniden başlat |
-| `no such table` ya da bozuk veritabanı | Uygulamayı kapat, `dotnet run --project KuaforRandevu -- --reset-db` |
+| Paketler inmiyor (`NU1301`) | İlk derleme internet ister; bağlantıyı denetleyip yeniden çalıştırın |
+| `address already in use` | Uygulama zaten açık. Onu kapatın ya da komutun sonuna `--urls http://localhost:5200` ekleyip bu adresi açın |
+| Derlemede dosya kilitli (`MSB3027`) | Çalışan uygulamayı `Ctrl+C` ile kapatıp yeniden başlatın |
+| `no such table` ya da bozuk veritabanı | Uygulamayı kapatıp şunu çalıştırın: `dotnet run --project KuaforRandevu -- --reset-db` |
 
-**Araç için kurallar**
-- `--reset-db` o bilgisayardaki bütün kayıtları (açılan hesaplar ve alınan randevular) siler. Kullanıcıya sormadan çalıştırma.
+**Dikkat edilecekler**
+- `--reset-db` o bilgisayardaki bütün kayıtları (açılan hesaplar ve alınan randevular) siler.
 - Projede `package.json` yoktur; `npm` komutları kullanılmaz.
-- `App_Data` klasörünü depoya ekleme. Her bilgisayarın veritabanı ayrıdır, kayıtlar bilgisayarlar arasında eşitlenmez.
-- Veri modelini değiştirirsen tabloyu elle düzenleme, bu bölümün sonundaki komutla yeni migration ekle; uygulama onu sonraki açılışta uygular.
-- Kod değişikliğinden sonra `dotnet test` çalıştır.
+- `App_Data` klasörü depoya eklenmez. Her bilgisayarın veritabanı ayrıdır, kayıtlar bilgisayarlar arasında eşitlenmez.
+- Veri modeli değişirse tablo elle düzenlenmez, bu bölümün sonundaki komutla yeni migration eklenir; uygulama onu sonraki açılışta uygular.
+- Kod değişikliğinden sonra `dotnet test` çalıştırılır.
 
-### Elle çalıştırma
+### GitHub'dan indirme ve diğer komutlar
 
 Gereksinim: [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0); ilk derlemede NuGet paketleri indirildiği için internet bağlantısı gerekir. İsteğe bağlı: Visual Studio 2022 (17.12 veya üstü) ya da VS Code ve C# Dev Kit.
 
@@ -403,7 +401,7 @@ docs/                 Veritabanı ilişki diyagramı ve ekran görüntüleri
 - Oturumlar arasında anlık bildirim yok: "Randevularım" ve çalışan takvimi 30 saniyede bir yenilenir; ana sayfadaki ve randevu ekranındaki saatler seçim değiştiğinde, randevu ekranındakiler ayrıca başarısız bir onaydan sonra güncellenir. Onay anındaki sunucu denetimi her durumda çalışır.
 - Saatler sunucunun yerel saat dilimine göre hesaplanır; salon ile sunucunun aynı saat diliminde olduğu varsayılır.
 - SQLite `decimal` değerleri metin olarak sakladığı için ücret toplamı ve ücrete göre sıralama uygulama tarafında yapılır.
-- Sitedeki bütün fotoğraflar (çalışan portreleri, salon, hizmetler ve galeri) yapay zekâ (ChatGPT) ile üretildi; fotoğraflardaki kişiler gerçek değildir.
+- Sitedeki bütün fotoğraflar (çalışan portreleri, salon, hizmetler ve galeri) temsilidir; fotoğraflardaki kişiler gerçek değildir.
 - Yazı tipleri (başlıklarda Young Serif, metinlerde Onest) Google Fonts'tan yüklenir; internet yoksa sayfalar bilgisayardaki yazı tipleriyle açılır.
 - Sayfalar önce sunucuda ön çizildiği (prerender) için bir yetkisiz erişim denemesi günlükte iki satır olarak görünür.
 - Örnek veriler kurulum tarihine göre yerleşir; uzun süre sonra demo yapılacaksa veritabanını `--reset-db` ile yenileyin.

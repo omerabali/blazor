@@ -387,3 +387,20 @@
         grid-area: 2 / 3;
     }
 }
+
+/* En küçük telefonda uzun süre ile ücret aynı satıra sığsın. */
+@media (max-width: 359px) {
+    .item {
+        grid-template-columns: 52px minmax(0, 1fr) auto;
+        column-gap: 10px;
+    }
+
+    .thumb {
+        width: 52px;
+        height: 52px;
+    }
+
+    .item-time {
+        font-size: 0.88rem;
+    }
+}

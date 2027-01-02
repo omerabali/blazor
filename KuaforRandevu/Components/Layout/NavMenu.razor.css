@@ -136,3 +136,16 @@
         display: none;
     }
 }
+
+/* Telefonda beş bağlantı kaydırmadan tek satıra sığar. */
+@media (max-width: 480px) {
+    .menu:has(> :nth-child(5)) {
+        justify-content: space-between;
+        gap: 6px;
+        padding-inline: 14px;
+    }
+
+    .menu:has(> :nth-child(5)) ::deep .link {
+        font-size: clamp(0.72rem, 3.85vw, 1rem);
+    }
+}

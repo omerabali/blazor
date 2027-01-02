@@ -42,7 +42,7 @@ Ad soyad: Kerem Yıldız
 - CustomerForm, AppointmentRecord ve StatusBadge
 - Testler: AccessTests, ReturnUrlTests
 
-Ortak: kabul senaryolarının denenmesi, dokümantasyon ve anlatım videosu
+Ortak: Ekip (/ekip) ve Salon (/salon) sayfaları, sitenin genel tasarımı ve menüsü, kabul senaryolarının denenmesi, dokümantasyon ve anlatım videosu
 
 
 2. SDK VE VERİTABANI BİLGİLERİ

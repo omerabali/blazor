@@ -101,7 +101,7 @@ else
                                 }
                                 @foreach (var item in day.Appointments.Where(item => !item.IsCancelled))
                                 {
-                                    <button @key="item.Code" type="button" class="block @StyleOf(item, now)" style="@Place(TimeOnly.FromDateTime(item.StartAt), TimeOnly.FromDateTime(item.EndAt))"
+                                    <button @key="item.Code" type="button" class="block @StyleOf(item, now)" title="@($"{item.ServiceNames}, {item.CustomerName}")" style="@Place(TimeOnly.FromDateTime(item.StartAt), TimeOnly.FromDateTime(item.EndAt))"
                                             aria-pressed="@(item.Code == _selected ? "true" : "false")" @onclick="() => Select(item.Code)">
                                         <span><strong>@(item.TotalMinutes <= 30 ? SalonFormat.Clock(item.StartAt) : SalonFormat.ClockRange(item.StartAt, item.EndAt))</strong> @(item.TotalMinutes <= 30 ? item.ServiceNames : null)</span>
                                         @if (item.TotalMinutes > 30)

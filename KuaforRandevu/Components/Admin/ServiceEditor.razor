@@ -39,12 +39,12 @@
                 </div>
                 <div class="admin-field">
                     <label for="svc-duration">Süre (dakika)</label>
-                    <InputNumber id="svc-duration" @bind-Value="_form.DurationMinutes" step="15" min="15" max="600" />
+                    <InputNumber id="svc-duration" @bind-Value="_form.DurationMinutes" step="15" min="15" max="600" ParsingErrorMessage="Süreyi dakika olarak, tam sayıyla girin." />
                     <ValidationMessage For="() => _form.DurationMinutes" />
                 </div>
                 <div class="admin-field">
                     <label for="svc-price">Ücret (₺)</label>
-                    <InputNumber id="svc-price" @bind-Value="_form.Price" step="10" min="1" />
+                    <InputNumber id="svc-price" @bind-Value="_form.Price" step="10" min="1" ParsingErrorMessage="Ücreti rakamla girin." />
                     <ValidationMessage For="() => _form.Price" />
                 </div>
                 <div class="admin-field">
@@ -122,7 +122,7 @@
                     @foreach (var service in Shown)
                     {
                         <tr @key="service.Id" class="@(service.IsActive ? null : "is-inactive")">
-                            <td class="cell-name"><img src="@service.Photo" alt="" loading="lazy" /><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</td>
+                            <td class="cell-name"><div><img src="@service.Photo" alt="" loading="lazy" /><span><strong>@service.Name</strong>@if (!string.IsNullOrWhiteSpace(service.Tag)) {<small class="tag">@service.Tag</small>}</span></div></td>
                             <td>@service.Category</td>
                             <td class="num">@SalonFormat.Duration(service.DurationMinutes)</td>
                             <td class="num cell-price">@SalonFormat.Money(service.Price)</td>

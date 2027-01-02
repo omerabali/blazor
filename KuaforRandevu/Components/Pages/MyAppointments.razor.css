@@ -308,6 +308,33 @@ h3 span {
     }
 }
 
+/* Telefonda durum etiketi tarihin altına, işlemler ücretin altına iner; hiçbiri diğerinin üstüne binmez. */
+@media (max-width: 480px) {
+    .when {
+        grid-column: 1 / -1;
+    }
+
+    .state {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    li.ticket {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "when"
+            "state"
+            "booked"
+            "price"
+            "actions";
+        gap: 16px;
+    }
+
+    .ticket .actions {
+        justify-content: flex-start;
+    }
+}
+
 /* Yeni randevu bildirimi: üstten iner, işareti çizilir. */
 .notice {
     display: flex;

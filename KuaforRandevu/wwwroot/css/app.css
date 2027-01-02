@@ -1180,6 +1180,7 @@ input::-ms-reveal {
 }
 
 .table-wrap {
+    container-type: inline-size;
     position: relative;
     overflow-x: auto;
 }
@@ -1215,12 +1216,18 @@ input::-ms-reveal {
 .admin-table .cell-name img {
     width: 60px;
     height: 44px;
-    margin-inline-end: 14px;
+    flex: none;
     border-radius: 6px;
     background: var(--mist);
     object-fit: cover;
     object-position: 50% 30%;
-    vertical-align: middle;
+}
+
+/* Uzun hizmet adı resmin altına değil, yanında alt satıra geçer. */
+.admin-table .cell-name > div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
 .admin-table .num + :not(.num) {
@@ -1437,8 +1444,10 @@ input::-ms-reveal {
     .busy-list .btn {
         grid-area: 1 / 2 / 3 / 3;
     }
+}
 
-    /* Dar ekranda yönetici tablolarının satırları alt alta dizilen kayıtlara dönüşür; yana kaydırmak gerekmez. */
+@container (max-width: 725px) {
+    /* Tabloya ayrılan yer daralınca yönetici tablolarının satırları alt alta dizilen kayıtlara dönüşür; yana kaydırmak gerekmez. */
     .admin-table,
     .admin-table tbody,
     .admin-table tbody th,
@@ -1536,6 +1545,49 @@ input::-ms-reveal {
         display: inline;
         color: var(--muted);
         font-size: 0.92rem;
+    }
+}
+
+/* Tablette bir günün saatleri tek satırda, molası altındaki satırda durur. */
+@container (min-width: 520px) and (max-width: 725px) {
+    .admin-table.hours tbody tr {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: end;
+    }
+
+    .admin-table.hours tbody th {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .admin-table.hours .cell-works {
+        justify-self: start;
+    }
+
+    .admin-table.hours .cell-check:not(.cell-works) {
+        grid-column: 2;
+    }
+}
+
+/* Tablonun ancak sığdığı genişlikte boşluklar daralır, son düğme kesilmez. */
+@container (min-width: 725.02px) and (max-width: 810px) {
+    .admin-table.services th,
+    .admin-table.services td {
+        padding-inline-end: 8px;
+    }
+
+    .admin-table.services .num + :not(.num) {
+        padding-inline-start: 12px;
+    }
+
+    .admin-table.services .row-actions {
+        padding-inline-end: 0;
+    }
+
+    .admin-table.services .row-actions .btn {
+        margin: 0;
+        padding-inline: 8px;
     }
 }
 
